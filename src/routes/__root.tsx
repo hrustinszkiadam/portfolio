@@ -10,7 +10,7 @@ import { SITE_URL } from '../site';
 import type { ReactNode } from 'react';
 
 // English: given name first. The Hungarian locale uses 'Hrustinszki Ádám'.
-const title = 'Ádám Hrustinszki';
+const title = 'Adam Hrustinszki';
 const description = 'Fullstack web developer. New site coming soon.';
 
 export const Route = createRootRoute({
