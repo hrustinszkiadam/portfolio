@@ -236,9 +236,11 @@ const MID_LIT = litFaces(MID_KEYS, MID, 27, 760);
 
 /* the inn stands on the far shore; the woods leave room for it and the tower */
 const INN_X = 540;
+const VILLAGE_X = 1336;
 const CLEARINGS: [number, number][] = [
   [TOWER_X, 46],
   [INN_X + 72, 92],
+  [VILLAGE_X + 6, 72],
 ];
 
 const FOREST = (() => {
@@ -512,22 +514,40 @@ function Layer({
   d,
   children,
   className,
+  inner,
+  delay,
 }: {
   d: number;
   children: ReactNode;
   className?: string;
+  /* a class for a wrapper inside the layer, to animate the whole painting
+     on the compositor apart from the parallax transform */
+  inner?: string;
+  delay?: number;
 }) {
+  const svg = (
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      preserveAspectRatio='xMidYMax slice'
+    >
+      {children}
+    </svg>
+  );
   return (
     <div
       className={className ? `layer ${className}` : 'layer'}
       style={{ '--d': d } as CSSProperties}
     >
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        preserveAspectRatio='xMidYMax slice'
-      >
-        {children}
-      </svg>
+      {inner ? (
+        <div
+          className={inner}
+          style={delay ? { animationDelay: `${delay}s` } : undefined}
+        >
+          {svg}
+        </div>
+      ) : (
+        svg
+      )}
     </div>
   );
 }
@@ -571,19 +591,38 @@ function Grad({
  * shadow tone, then overlaid by smaller, offset lit tones. Lower lobes are
  * drawn last, so their shadow sides define the lobes behind them.
  */
-function Lobes({ lobes, tones }: { lobes: Lobe[]; tones: string[] }) {
+function Lobes({
+  lobes,
+  tones,
+  wobble,
+}: {
+  lobes: Lobe[];
+  tones: string[];
+  wobble?: number;
+}) {
+  const rand = wobble === undefined ? null : rng(wobble);
   return lobes.map((l, i) => (
     <g key={i}>
       {tones.map((tone, t) => {
         const k = t === 0 ? 1 : t === 1 ? 0.8 : 0.48;
         const off = t === 0 ? 0 : t === 1 ? 0.17 : 0.4;
-        return (
+        const cx = l.cx - l.r * off;
+        const cy = l.cy - l.r * off * 1.1;
+        const r = l.r * k;
+        const style = tone.startsWith('url') ? { fill: tone } : paint(tone);
+        return rand ? (
+          <path
+            key={t}
+            d={blob(cx, cy, r, rand)}
+            style={style}
+          />
+        ) : (
           <circle
             key={t}
-            cx={r1(l.cx - l.r * off)}
-            cy={r1(l.cy - l.r * off * 1.1)}
-            r={r1(l.r * k)}
-            style={tone.startsWith('url') ? { fill: tone } : paint(tone)}
+            cx={r1(cx)}
+            cy={r1(cy)}
+            r={r1(r)}
+            style={style}
           />
         );
       })}
@@ -591,21 +630,47 @@ function Lobes({ lobes, tones }: { lobes: Lobe[]; tones: string[] }) {
   ));
 }
 
-const GLOW = (id: string, blur: number) => (
-  <filter
-    id={id}
-    x='-300%'
-    y='-300%'
-    width='700%'
-    height='700%'
-  >
-    <feGaussianBlur stdDeviation={blur} />
-    <feMerge>
-      <feMergeNode />
-      <feMergeNode in='SourceGraphic' />
-    </feMerge>
-  </filter>
-);
+/**
+ * A circle with a hand-painted, slightly uneven edge. This used to be an
+ * SVG turbulence filter, but that re-rendered the noise for the whole layer
+ * on every repaint (a theme switch took seconds on phones), so the wobble is
+ * baked into the outline instead.
+ */
+function blob(cx: number, cy: number, r: number, rand: () => number) {
+  const n = 14;
+  const p1 = rand() * 6.28;
+  const p2 = rand() * 6.28;
+  const pts: Pt[] = [];
+  for (let k = 0; k < n; k++) {
+    const a = (k / n) * Math.PI * 2;
+    const rr =
+      r *
+      (1 +
+        0.035 * Math.sin(3 * a + p1) +
+        0.025 * Math.sin(5 * a + p2) +
+        (rand() - 0.5) * 0.03);
+    pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]);
+  }
+  /* a closed quadratic spline through the midpoints keeps it smooth */
+  const mid = (a: Pt, b: Pt) =>
+    `${r1((a[0] + b[0]) / 2)} ${r1((a[1] + b[1]) / 2)}`;
+  let d = `M${mid(pts[n - 1], pts[0])}`;
+  for (let k = 0; k < n; k++) {
+    const p = pts[k];
+    d += `Q${r1(p[0])} ${r1(p[1])} ${mid(p, pts[(k + 1) % n])}`;
+  }
+  return `${d}Z`;
+}
+
+/* lamplight: a hard, translucent halo drawn under each window, like a cel
+   glow; a blur filter here re-rendered on every flicker and theme switch */
+const HALO = {
+  stroke: '#ffb84d',
+  strokeOpacity: 0.35,
+  strokeWidth: 5,
+  strokeLinejoin: 'round',
+  paintOrder: 'stroke',
+} as const;
 
 export function Scenery() {
   return (
@@ -644,15 +709,16 @@ export function Scenery() {
               stopOpacity='0'
             />
           </radialGradient>
-          <filter
-            id='haze'
-            x='-50%'
-            y='-50%'
-            width='200%'
-            height='200%'
-          >
-            <feGaussianBlur stdDeviation='5' />
-          </filter>
+          <radialGradient id='wisp'>
+            <stop
+              offset='0.35'
+              style={{ stopColor: 'var(--wisp)' }}
+            />
+            <stop
+              offset='1'
+              style={{ stopColor: 'var(--wisp)', stopOpacity: 0 }}
+            />
+          </radialGradient>
         </defs>
         <rect
           width={W}
@@ -686,14 +752,13 @@ export function Scenery() {
             />
           ))}
         </g>
-        <g
-          style={paint('wisp')}
-          filter='url(#haze)'
-        >
+        <g fill='url(#wisp)'>
           {WISPS.map((w, i) => (
             <ellipse
               key={i}
               {...w}
+              rx={w.rx + 10}
+              ry={w.ry + 7}
             />
           ))}
         </g>
@@ -756,34 +821,6 @@ export function Scenery() {
         className='drift'
       >
         <defs>
-          <filter
-            id='paint'
-            filterUnits='userSpaceOnUse'
-            x={-200}
-            y={0}
-            width={W + 400}
-            height={H}
-          >
-            <feTurbulence
-              type='fractalNoise'
-              baseFrequency='0.03'
-              numOctaves='2'
-              seed='3'
-              result='noise'
-            />
-            <feGaussianBlur
-              in='SourceGraphic'
-              stdDeviation='1.2'
-              result='soft'
-            />
-            <feDisplacementMap
-              in='soft'
-              in2='noise'
-              scale='9'
-              xChannelSelector='R'
-              yChannelSelector='G'
-            />
-          </filter>
           {BANKS.map((b) => (
             <Grad
               key={b.id}
@@ -798,16 +835,13 @@ export function Scenery() {
             />
           ))}
         </defs>
-        {BANKS.map((b) => (
-          <g
+        {BANKS.map((b, i) => (
+          <Lobes
             key={b.id}
-            filter='url(#paint)'
-          >
-            <Lobes
-              lobes={b.lobes}
-              tones={[`url(#${b.id}-shade)`, 'cloud-mid', 'cloud-lit']}
-            />
-          </g>
+            lobes={b.lobes}
+            tones={[`url(#${b.id}-shade)`, 'cloud-mid', 'cloud-lit']}
+            wobble={61 + i}
+          />
         ))}
       </Layer>
 
@@ -840,7 +874,7 @@ export function Scenery() {
             ))}
           </clipPath>
         </defs>
-        <g filter='url(#paint)'>
+        <g>
           <path
             d={close(line(FAR))}
             fill='url(#far)'
@@ -931,7 +965,6 @@ export function Scenery() {
               height={H - LAKE_Y}
             />
           </clipPath>
-          {GLOW('lamp', 3)}
         </defs>
         <Range lit={MID_LIT} />
         <rect
@@ -978,31 +1011,32 @@ export function Scenery() {
             />
           ))}
         </g>
+        <Boat />
         <defs>
-          <filter
-            id='smoke-blur'
-            x='-50%'
-            y='-50%'
-            width='200%'
-            height='200%'
-          >
-            <feGaussianBlur stdDeviation='2' />
-          </filter>
+          <radialGradient id='smoke-soft'>
+            <stop
+              offset='0.45'
+              style={{ stopColor: 'var(--smoke)' }}
+            />
+            <stop
+              offset='1'
+              style={{ stopColor: 'var(--smoke)', stopOpacity: 0 }}
+            />
+          </radialGradient>
         </defs>
         {/* a permanent plume curling from the chimney, widening and fading
             as it rises; it thickens and thins */}
         <g className='inn'>
           <g
             className='plume'
-            filter='url(#smoke-blur)'
-            style={paint('smoke')}
+            fill='url(#smoke-soft)'
           >
             {PLUME.map(([dx, dy, r, o], k) => (
               <circle
                 key={k}
                 cx={INN_X + 82 + dx}
                 cy={583 + dy}
-                r={r}
+                r={r + 2.5}
                 opacity={o}
               />
             ))}
@@ -1087,7 +1121,17 @@ export function Scenery() {
         />
       </Layer>
 
-      {/* meadow */}
+      {/* meadow: the grass sways as whole layers on the compositor, so the
+          painted meadow never re-renders while it moves */}
+      <Layer
+        d={40}
+        inner='sway grass-glint'
+      >
+        <path
+          d={GRASS[3]}
+          style={paint('grass-lit')}
+        />
+      </Layer>
       <Layer d={40}>
         <defs>
           <Grad
@@ -1104,11 +1148,6 @@ export function Scenery() {
             <path d={close(curve(MEADOW))} />
           </clipPath>
         </defs>
-        <path
-          d={GRASS[3]}
-          style={paint('grass-lit')}
-          className='sway grass-glint'
-        />
         <path
           d={close(curve(MEADOW))}
           fill='url(#meadow)'
@@ -1127,16 +1166,26 @@ export function Scenery() {
             strokeWidth='1.5'
           />
         </g>
-        <g style={paint('grass')}>
-          {GRASS.slice(0, 3).map((d, i) => (
-            <path
-              key={i}
-              d={d}
-              className='sway'
-              style={{ animationDelay: `${i * -1.7}s` }}
-            />
-          ))}
-        </g>
+      </Layer>
+      <Layer
+        d={40}
+        inner='sway'
+        delay={-1.7}
+      >
+        <path
+          d={GRASS[0] + GRASS[1]}
+          style={paint('grass')}
+        />
+      </Layer>
+      <Layer
+        d={40}
+        inner='sway'
+        delay={-3.4}
+      >
+        <path
+          d={GRASS[2]}
+          style={paint('grass')}
+        />
         <Flowers
           items={MEADOW_FLOWERS}
           stem='stem'
@@ -1225,6 +1274,10 @@ function Range({ lit, still = false }: { lit: string[]; still?: boolean }) {
   const t = TOWER_X;
   return (
     <>
+      <Castle still={still} />
+      <g className='village'>
+        <FarVillage still={still} />
+      </g>
       <path
         d={close(line(MID))}
         fill='url(#mid)'
@@ -1240,6 +1293,9 @@ function Range({ lit, still = false }: { lit: string[]; still?: boolean }) {
         d={FOREST}
         style={paint('forest')}
       />
+      <g className='village'>
+        <Village still={still} />
+      </g>
 
       {/* tower: lit stone on the left, shade on the right, slate roof */}
       <path
@@ -1278,7 +1334,7 @@ function Range({ lit, still = false }: { lit: string[]; still?: boolean }) {
         height={9}
         rx={2.5}
         fill='#ffd27a'
-        filter='url(#lamp)'
+        {...HALO}
       />
 
       <g className='inn'>
@@ -1373,9 +1429,6 @@ function Inn({ still }: { still: boolean }) {
           style={paint('glass')}
         />
       ))}
-      {/* each window glows on its own, so its flicker is a whole element
-          fading rather than a change inside a filtered group, which would
-          redraw the glow every frame */}
       <g
         className='night-only'
         fill='#ffcf6b'
@@ -1385,7 +1438,7 @@ function Inn({ still }: { still: boolean }) {
             key={i}
             className={still ? undefined : 'lamplight'}
             style={still ? undefined : { animationDelay: `${i * -0.73}s` }}
-            filter='url(#lamp)'
+            {...HALO}
             x={wx}
             y={wy}
             width={w}
@@ -1413,6 +1466,451 @@ function Inn({ still }: { still: boolean }) {
         rx={1}
         style={paint('sign')}
       />
+    </g>
+  );
+}
+
+/**
+ * A castle on the far side of the ridge: only its walls and towers clear
+ * the hill, slightly hazed with distance. Lit on the left like the tower.
+ */
+function Castle({ still }: { still: boolean }) {
+  const base = 650;
+  /* [left, right, top, crenellated] */
+  const blocks: [number, number, number, boolean][] = [
+    [812, 934, 556, true],
+    [842, 890, 506, true],
+    [804, 826, 522, false],
+    [912, 930, 532, false],
+    [858, 873, 474, false],
+  ];
+  /* [left, right, eave, peak] */
+  const roofs: [number, number, number, number][] = [
+    [801, 829, 524, 488],
+    [909, 933, 534, 502],
+    [855, 876, 476, 440],
+  ];
+  const windows: [number, number][] = [
+    [812, 534],
+    [919, 544],
+    [863, 486],
+    [850, 520],
+    [876, 520],
+    [826, 566],
+    [902, 566],
+  ];
+  /* drawn full size, then shrunk towards its right foot so it sits far
+     back, with the tower in front standing as its lookout */
+  return (
+    <g transform='translate(934 608) scale(0.82) translate(-934 -600)'>
+      {blocks.map(([l, r, top, crenel], i) => {
+        const split = l + (r - l) * 0.62;
+        let merlons = '';
+        if (crenel) {
+          for (let x = l; x < r - 2; x += 8) merlons += `M${x} ${top}v-5h4v5Z`;
+        }
+        return (
+          <g key={i}>
+            <path
+              d={`M${l} ${base}V${top}H${r}V${base}Z${merlons}`}
+              style={paint('castle')}
+            />
+            <path
+              d={`M${split} ${base}V${top}H${r}V${base}Z`}
+              style={paint('castle-shade')}
+            />
+          </g>
+        );
+      })}
+      {roofs.map(([l, r, eave, peak], i) => {
+        const m = (l + r) / 2;
+        return (
+          <g key={i}>
+            <path
+              d={`M${l} ${eave}L${m} ${peak}L${r} ${eave}Z`}
+              style={paint('castle-roof')}
+            />
+            <path
+              d={`M${m} ${peak}L${r} ${eave}L${m + 1} ${eave}Z`}
+              style={paint('castle-roof-shade')}
+            />
+          </g>
+        );
+      })}
+      {/* a pennant over the keep */}
+      <path
+        d='M865.5 440V426'
+        stroke='var(--castle-shade)'
+        strokeWidth='1'
+      />
+      <path
+        d='M866 426l11 3l-11 3Z'
+        style={paint('sign')}
+      />
+      {windows.map(([x, y], i) => (
+        <path
+          key={i}
+          d={`M${x} ${y + 7}V${y + 2}a2 2 0 0 1 4 0V${y + 7}Z`}
+          style={paint('glass')}
+        />
+      ))}
+      <g
+        className='night-only'
+        fill='#ffcf6b'
+      >
+        {windows.map(([x, y], i) => (
+          <path
+            key={i}
+            className={still ? undefined : 'lamplight'}
+            style={still ? undefined : { animationDelay: `${i * -0.9}s` }}
+            {...HALO}
+            d={`M${x} ${y + 7}V${y + 2}a2 2 0 0 1 4 0V${y + 7}Z`}
+          />
+        ))}
+      </g>
+    </g>
+  );
+}
+
+/**
+ * A handful of cottages and a chapel in the valley by the shore: a gabled
+ * front in plaster, a shaded side wall and roof running off to the right.
+ */
+function Village({ still }: { still: boolean }) {
+  const v = VILLAGE_X;
+  /* [x, base, width, wall height, gable height, side depth, wooden] */
+  const houses: [number, number, number, number, number, number, boolean][] = [
+    [v - 64, 637, 16, 12, 10, 12, true],
+    [v - 30, 637, 18, 13, 11, 14, false],
+    [v + 48, 637, 15, 11, 9, 12, true],
+  ];
+  const lights: [number, number][] = houses.map(([x, b, w, h]) => [
+    x + w / 2 - 2,
+    b - h + 3,
+  ]);
+  /* chapel: nave, then a bell tower with a spire */
+  const c = v + 4;
+  const cb = 634;
+  lights.push([c + 9, cb - 11]);
+  return (
+    <g>
+      {houses.map(([x, b, w, h, g, d, wooden], i) => {
+        const peak = b - h - g;
+        let planks = '';
+        if (wooden) {
+          for (let y = b - 3; y > b - h; y -= 3)
+            planks += `M${x} ${y}H${x + w + d}`;
+        }
+        return (
+          <g key={i}>
+            <path
+              d={`M${x + w} ${b}V${b - h}H${x + w + d}V${b}Z`}
+              style={paint(wooden ? 'wood-shade' : 'plaster-shade')}
+            />
+            <path
+              d={`M${x + w / 2} ${peak}H${x + w / 2 + d}L${x + w + d + 2} ${b - h + 1}H${x + w + 2}Z`}
+              style={paint('roof-shade')}
+            />
+            <path
+              d={`M${x} ${b}V${b - h}L${x + w / 2} ${peak}L${x + w} ${b - h}V${b}Z`}
+              style={paint(wooden ? 'wood' : 'plaster')}
+            />
+            {wooden && (
+              <path
+                d={planks}
+                stroke='var(--timber)'
+                strokeWidth='0.6'
+                opacity={0.5}
+              />
+            )}
+            <path
+              d={`M${x - 2} ${b - h + 1}L${x + w / 2} ${peak - 1}L${x + w + 2} ${b - h + 1}`}
+              fill='none'
+              stroke='var(--roof)'
+              strokeWidth='2.4'
+              strokeLinejoin='round'
+            />
+          </g>
+        );
+      })}
+
+      <path
+        d={`M${c} ${cb}V${cb - 16}H${c + 28}V${cb}Z`}
+        style={paint('plaster-shade')}
+      />
+      <path
+        d={`M${c - 2} ${cb - 15}L${c + 4} ${cb - 25}H${c + 26}L${c + 30} ${cb - 15}Z`}
+        style={paint('slate-shade')}
+      />
+      <path
+        d={`M${c + 22} ${cb}V${cb - 34}H${c + 32}V${cb}Z`}
+        style={paint('stone')}
+      />
+      <path
+        d={`M${c + 28} ${cb}V${cb - 34}H${c + 32}V${cb}Z`}
+        style={paint('stone-shade')}
+      />
+      <path
+        d={`M${c + 21} ${cb - 33}L${c + 27} ${cb - 54}L${c + 33} ${cb - 33}Z`}
+        style={paint('slate')}
+      />
+      <path
+        d={`M${c + 27} ${cb - 54}L${c + 33} ${cb - 33}H${c + 27.5}Z`}
+        style={paint('slate-shade')}
+      />
+      <path
+        d={`M${c + 25} ${cb - 22}v-4a2 2 0 0 1 4 0v4Z`}
+        style={paint('glass')}
+      />
+
+      {lights.map(([x, y], i) => (
+        <rect
+          key={i}
+          x={x}
+          y={y}
+          width={4}
+          height={4}
+          rx={0.8}
+          style={paint('glass')}
+        />
+      ))}
+      <g
+        className='night-only'
+        fill='#ffcf6b'
+      >
+        {lights.map(([x, y], i) => (
+          <rect
+            key={i}
+            className={still ? undefined : 'lamplight'}
+            style={still ? undefined : { animationDelay: `${i * -0.61}s` }}
+            {...HALO}
+            x={x}
+            y={y}
+            width={4}
+            height={4}
+            rx={0.8}
+          />
+        ))}
+      </g>
+    </g>
+  );
+}
+
+/**
+ * The rest of the village, further up the valley: smaller, hazed roofs that
+ * peek over the ridge, their walls hidden by the hill in front.
+ */
+function FarVillage({ still }: { still: boolean }) {
+  const v = VILLAGE_X;
+  /* [x, width, wall height, gable height, side depth, sunk, wooden] */
+  const houses: [number, number, number, number, number, number, boolean][] = [
+    [v - 40, 12, 9, 7, 9, 4, false],
+    [v + 12, 13, 9, 8, 9, 6, true],
+    [v + 54, 11, 8, 7, 8, 2, false],
+  ];
+  return (
+    <g>
+      {houses.map(([x, w, h, g, d, sunk, wooden], i) => {
+        const b = yAt(MID, x + w / 2) + sunk;
+        const peak = b - h - g;
+        return (
+          <g key={i}>
+            <path
+              d={`M${x + w} ${b + 20}V${b - h}H${x + w + d}V${b + 20}Z`}
+              style={paint(wooden ? 'far-wood-shade' : 'castle-shade')}
+            />
+            <path
+              d={`M${x + w / 2} ${peak}H${x + w / 2 + d}L${x + w + d + 1.5} ${b - h + 1}H${x + w + 1.5}Z`}
+              style={paint('far-roof-shade')}
+            />
+            <path
+              d={`M${x} ${b + 20}V${b - h}L${x + w / 2} ${peak}L${x + w} ${b - h}V${b + 20}Z`}
+              style={paint(wooden ? 'far-wood' : 'castle')}
+            />
+            <path
+              d={`M${x - 1.5} ${b - h + 1}L${x + w / 2} ${peak - 1}L${x + w + 1.5} ${b - h + 1}`}
+              fill='none'
+              stroke='var(--far-roof)'
+              strokeWidth='2'
+              strokeLinejoin='round'
+            />
+            <rect
+              x={x + w / 2 - 1.5}
+              y={b - h + 2.5}
+              width={3}
+              height={3}
+              rx={0.6}
+              style={paint('glass')}
+            />
+            <rect
+              className={still ? 'night-only' : 'night-only lamplight'}
+              style={still ? undefined : { animationDelay: `${i * -0.83}s` }}
+              {...HALO}
+              x={x + w / 2 - 1.5}
+              y={b - h + 2.5}
+              width={3}
+              height={3}
+              rx={0.6}
+              fill='#ffcf6b'
+            />
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+/**
+ * An empty rowboat out on the lake, just right of the tower, its oar shipped,
+ * a faint reflection, and a lantern on the bow that is lit at night.
+ */
+function Boat() {
+  const x = 980;
+  const y = 688;
+  const hull = `M${x - 18} ${y - 3}Q${x} ${y + 1} ${x + 18} ${y - 4}L${x + 14} ${y + 2}Q${x} ${y + 6} ${x - 15} ${y + 2}Z`;
+  return (
+    <g transform={`translate(${x} ${y}) scale(1.8) translate(${-x} ${-y})`}>
+      {/* reflection and ripples stay put while the boat rocks */}
+      <path
+        d={hull}
+        transform={`matrix(1 0 0 -0.6 0 ${(y + 4) * 1.6})`}
+        style={paint('boat-shade')}
+        opacity={0.35}
+      />
+      <g
+        fill='none'
+        stroke='var(--shimmer)'
+        strokeWidth='0.8'
+        opacity={0.55}
+      >
+        <ellipse
+          cx={x}
+          cy={y + 5}
+          rx={26}
+          ry={2}
+        />
+        <ellipse
+          cx={x - 22}
+          cy={y + 6}
+          rx={5}
+          ry={1}
+        />
+        <ellipse
+          cx={x + 23}
+          cy={y + 6}
+          rx={5}
+          ry={1}
+        />
+      </g>
+      {/* the lantern lights a warm pool on the water around the boat, so it
+          stands out against the dark lake at night */}
+      <defs>
+        <radialGradient id='lantern-pool'>
+          <stop
+            offset='0'
+            stopColor='#ffd27a'
+            stopOpacity='0.4'
+          />
+          <stop
+            offset='1'
+            stopColor='#ffd27a'
+            stopOpacity='0'
+          />
+        </radialGradient>
+      </defs>
+      <ellipse
+        className='night-only'
+        cx={x + 6}
+        cy={y + 2}
+        rx={34}
+        ry={9}
+        fill='url(#lantern-pool)'
+      />
+      <g
+        className='night-only'
+        opacity={0.3}
+      >
+        <ellipse
+          className='lamplight'
+          cx={x + 18}
+          cy={y + 9}
+          rx={1.2}
+          ry={4.5}
+          fill='#ffd27a'
+        />
+      </g>
+      <g className='boat'>
+        {/* the inside, seen a little from above, with two benches and an
+            oar laid along it, its blade over the stern */}
+        <path
+          d={`M${x - 18} ${y - 3}Q${x} ${y - 8} ${x + 18} ${y - 4}Q${x} ${y + 1} ${x - 18} ${y - 3}Z`}
+          style={paint('boat-inner')}
+        />
+        <path
+          d={`M${x - 8} ${y - 6.2}L${x - 7} ${y - 1.4}M${x + 5} ${y - 6.6}L${x + 6} ${y - 1.6}`}
+          stroke='var(--boat-rim)'
+          strokeWidth='1.6'
+        />
+        <g
+          style={paint('boat-oar')}
+          stroke='var(--boat-shade)'
+          strokeWidth='0.5'
+        >
+          <path
+            d={`M${x - 24} ${y - 1.3}L${x + 11} ${y - 4.4}L${x + 11.2} ${y - 3}L${x - 24} ${y + 0.1}Z`}
+            strokeLinejoin='round'
+          />
+          <ellipse
+            cx={x - 26}
+            cy={y - 0.6}
+            rx={5}
+            ry={2}
+            transform={`rotate(-5 ${x - 26} ${y - 0.6})`}
+          />
+        </g>
+        <path
+          d={hull}
+          style={paint('boat')}
+        />
+        <path
+          d={`M${x - 15} ${y + 2}Q${x} ${y + 6} ${x + 14} ${y + 2}L${x + 16} ${y - 1}Q${x} ${y + 3} ${x - 17} ${y - 1}Z`}
+          style={paint('boat-shade')}
+        />
+        {/* the gunwale catches the light, sun or moon */}
+        <path
+          d={`M${x - 18} ${y - 3}Q${x} ${y - 8} ${x + 18} ${y - 4}Q${x} ${y + 1} ${x - 18} ${y - 3}Z`}
+          fill='none'
+          stroke='var(--boat-rim)'
+          strokeWidth='1'
+          strokeLinejoin='round'
+        />
+        {/* lantern on the bow */}
+        <path
+          d={`M${x + 15} ${y - 4}V${y - 11}H${x + 18}`}
+          fill='none'
+          stroke='var(--boat-shade)'
+          strokeWidth='0.9'
+        />
+        <rect
+          x={x + 16.6}
+          y={y - 11}
+          width={2.8}
+          height={3.4}
+          rx={0.6}
+          style={paint('glass')}
+        />
+        <rect
+          className='night-only lamplight'
+          x={x + 16.6}
+          y={y - 11}
+          width={2.8}
+          height={3.4}
+          rx={0.6}
+          fill='#ffd27a'
+          {...HALO}
+          strokeWidth={2.6}
+        />
+      </g>
     </g>
   );
 }

@@ -69,6 +69,21 @@
   --roof: #a9573d;
   --roof-shade: #76392a;
   --sign: #e2a93b;
+  --castle: #cdd9e6;
+  --castle-shade: #a2b5cc;
+  --castle-roof: #8aa3da;
+  --castle-roof-shade: #6b86c2;
+  --far-roof: #b9827a;
+  --wood: #a8714a;
+  --wood-shade: #7a4e33;
+  --far-wood: #b19a8c;
+  --far-wood-shade: #8f7f7e;
+  --far-roof-shade: #93666a;
+  --boat: #8a5a3c;
+  --boat-shade: #5b3d2c;
+  --boat-inner: #4a3024;
+  --boat-rim: #d9a777;
+  --boat-oar: #f0c48c;
 
   --near: #5f9a52;
   --near-crest: #8fc266;
@@ -161,6 +176,21 @@
   --roof: #4d3542;
   --roof-shade: #33232d;
   --sign: #c48a2c;
+  --castle: #5c6989;
+  --castle-shade: #42506e;
+  --castle-roof: #22386c;
+  --castle-roof-shade: #172751;
+  --far-roof: #3f3446;
+  --wood: #5a4444;
+  --wood-shade: #3c2e34;
+  --far-wood: #4f4757;
+  --far-wood-shade: #3b3545;
+  --far-roof-shade: #2c2436;
+  --boat: #9a766a;
+  --boat-shade: #64505c;
+  --boat-inner: #2b2231;
+  --boat-rim: #eef2ff;
+  --boat-oar: #e4dccf;
 
   --near: #173431;
   --near-crest: #23493f;
@@ -254,7 +284,8 @@ button {
   transform-origin: 50% 70%;
   will-change: transform;
 }
-.layer > svg {
+.layer > svg,
+.sway > svg {
   display: block;
   width: 100%;
   height: 100%;
@@ -485,8 +516,12 @@ button {
   }
 }
 .sway {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
+  position: absolute;
+  inset: 0;
+  /* skew about the meadow's ground line, ~140 viewBox units above the
+     bottom (the scene is drawn at max(100vw / 1600, 100vh / 1000) a unit) */
+  transform-origin: 50% calc(100% - max(8.75vw, 14vh));
+  will-change: transform;
   animation: sway 5s ease-in-out infinite alternate;
 }
 @keyframes sway {
@@ -675,11 +710,11 @@ button {
   margin-left: calc(var(--w) / -2);
   color: var(--magic-line);
   transform: rotateX(74deg);
-  filter: drop-shadow(0 0 2px var(--magic-glow))
-    drop-shadow(0 0 5px var(--magic-glow));
   animation: ignite 1.6s 0.5s ease-out both;
 }
 .circle svg {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   overflow: visible;
@@ -729,32 +764,53 @@ button {
     opacity: 0.18;
   }
 }
-/* every part of the circles turns at its own pace */
+/* every part of the circles turns at its own pace, and a pulse of light
+   runs outward through them (--n is its order). Both are transform and
+   opacity on whole layers, so the glow is drawn once and never again */
 .rot {
-  transform-origin: 200px 200px;
-  animation: spin linear infinite;
+  --dir: normal;
+  will-change: transform, opacity;
+  animation:
+    spin var(--spin) linear infinite var(--dir),
+    charge 4.5s calc(var(--n) * 0.22s) ease-out infinite;
 }
 .rot-base {
-  animation-duration: 140s;
+  --spin: 140s;
+  --n: 4;
 }
 .rot-runes {
-  animation-duration: 80s;
-  animation-direction: reverse;
+  --spin: 80s;
+  --dir: reverse;
+  --n: 3;
 }
 .rot-top {
-  animation-duration: 48s;
+  --spin: 48s;
+  --n: 0;
 }
 .rot-inner {
-  animation-duration: 30s;
-  animation-direction: reverse;
+  --spin: 30s;
+  --dir: reverse;
+  --n: 1;
 }
 .rot-core {
-  animation-duration: 16s;
+  --spin: 16s;
+  --n: 0;
 }
-.ring {
-  animation: charge 4.5s calc(var(--n) * 0.22s) ease-out infinite;
+.glow-wide *,
+.glow-near * {
+  fill: none;
+  stroke: var(--magic-glow);
+  stroke-linejoin: round;
+  stroke-linecap: round;
 }
-/* a pulse of light runs outward through the rings */
+.glow-wide * {
+  stroke-opacity: 0.12;
+  stroke-width: 9px;
+}
+.glow-near * {
+  stroke-opacity: 0.3;
+  stroke-width: 4px;
+}
 @keyframes charge {
   0%,
   100% {
@@ -841,8 +897,16 @@ button {
     transform: translateY(calc(var(--s) * -0.08));
   }
 }
-:root[data-theme='night'] .float {
-  filter: drop-shadow(0 0 12px rgb(255 200 110 / 0.5));
+:root[data-theme='night'] .float::before {
+  content: '';
+  position: absolute;
+  inset: -22% -14%;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 200 110 / 0.4),
+    rgb(255 200 110 / 0.12) 70%,
+    transparent
+  );
 }
 .book {
   position: relative;
@@ -1193,9 +1257,11 @@ button {
   .wing,
   .moon,
   .float,
-  .book,
-  .rot {
+  .book {
     animation: none;
+  }
+  .rot {
+    animation-name: none, charge;
   }
   .enter,
   .title {
@@ -1329,5 +1395,32 @@ button {
 @media (max-aspect-ratio: 9/16) {
   .inn {
     transform: translateX(85px);
+  }
+}
+
+/* the rowboat rocks on the lake */
+.boat {
+  transform-box: fill-box;
+  transform-origin: 50% 80%;
+  animation: bob 4.2s ease-in-out infinite alternate;
+}
+@keyframes bob {
+  from {
+    transform: translateY(-0.6px) rotate(-2deg);
+  }
+  to {
+    transform: translateY(0.8px) rotate(2deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boat {
+    animation: none;
+  }
+}
+
+/* the village only fits the wide scene */
+@media (max-width: 1023px), (max-aspect-ratio: 1/1) {
+  .village {
+    display: none;
   }
 }

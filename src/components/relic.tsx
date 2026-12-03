@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 
 /*
  * A grimoire written in code, floating open above a spell circle. Collecting
@@ -27,18 +27,17 @@ const TICKS =
 /* the foundation's runes are code */
 const RUNES = ['{ }', '</>', '=>', 'λ', '[ ]', '&&', '( )', '#'];
 
-/* concentric rings as [radius, stroke width, charge order] */
+/* concentric rings as [radius, stroke width, charge order]; the charge
+   pulse now runs on each turning layer (see .rot-* in styles.css) */
 function Rings({ rings }: { rings: [number, number, number][] }) {
   return (
     <g
       fill='none'
       stroke='currentColor'
     >
-      {rings.map(([r, width, n]) => (
+      {rings.map(([r, width]) => (
         <circle
           key={r}
-          className='ring'
-          style={{ '--n': n } as CSSProperties}
           cx='200'
           cy='200'
           r={r}
@@ -46,6 +45,20 @@ function Rings({ rings }: { rings: [number, number, number][] }) {
         />
       ))}
     </g>
+  );
+}
+
+/**
+ * The circle's glow, drawn as two soft, wide strokes under the lines rather
+ * than a drop-shadow filter, which had to be re-rendered on a theme switch.
+ */
+function Glow({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <g className='glow-wide'>{children}</g>
+      <g className='glow-near'>{children}</g>
+      <g>{children}</g>
+    </>
   );
 }
 
@@ -106,13 +119,11 @@ export function Relic() {
       aria-hidden
     >
       {/* the foundation circle on the ground */}
+      {/* each turning part is an svg of its own, so it spins and pulses on
+          the compositor and its glow is drawn once, not every frame */}
       <div className='circle circle-base'>
         <svg viewBox='0 0 400 400'>
           <defs>
-            <path
-              id='spell-outer'
-              d={ring(170)}
-            />
             <radialGradient id='spell-core'>
               <stop
                 offset='0'
@@ -130,7 +141,18 @@ export function Relic() {
             r='196'
             fill='url(#spell-core)'
           />
-          <g className='rot rot-base'>
+        </svg>
+        <svg
+          viewBox='0 0 400 400'
+          className='rot rot-base'
+        >
+          <defs>
+            <path
+              id='spell-outer'
+              d={ring(170)}
+            />
+          </defs>
+          <Glow>
             <Rings
               rings={[
                 [196, 1.75, 4],
@@ -156,8 +178,13 @@ export function Relic() {
                 {OUTER}
               </textPath>
             </text>
-          </g>
-          <g className='rot rot-runes'>
+          </Glow>
+        </svg>
+        <svg
+          viewBox='0 0 400 400'
+          className='rot rot-runes'
+        >
+          <Glow>
             <Rings rings={[[118, 0.75, 3]]} />
             {RUNES.map((rune, k) => (
               <text
@@ -173,7 +200,7 @@ export function Relic() {
                 {rune}
               </text>
             ))}
-          </g>
+          </Glow>
         </svg>
       </div>
 
@@ -184,10 +211,6 @@ export function Relic() {
       <div className='circle circle-top'>
         <svg viewBox='0 0 400 400'>
           <defs>
-            <path
-              id='spell-inner'
-              d={ring(128)}
-            />
             <radialGradient id='spell-heart'>
               <stop
                 offset='0'
@@ -205,7 +228,12 @@ export function Relic() {
             r='190'
             fill='url(#spell-heart)'
           />
-          <g className='rot rot-top'>
+        </svg>
+        <svg
+          viewBox='0 0 400 400'
+          className='rot rot-top'
+        >
+          <Glow>
             <Rings
               rings={[
                 [194, 2, 0],
@@ -213,8 +241,6 @@ export function Relic() {
               ]}
             />
             <g
-              className='ring'
-              style={{ '--n': 1 } as CSSProperties}
               fill='none'
               stroke='currentColor'
               strokeWidth='1.5'
@@ -222,8 +248,19 @@ export function Relic() {
               <polygon points={triangle(180, -Math.PI / 2)} />
               <polygon points={triangle(180, Math.PI / 2)} />
             </g>
-          </g>
-          <g className='rot rot-inner'>
+          </Glow>
+        </svg>
+        <svg
+          viewBox='0 0 400 400'
+          className='rot rot-inner'
+        >
+          <defs>
+            <path
+              id='spell-inner'
+              d={ring(128)}
+            />
+          </defs>
+          <Glow>
             <Rings
               rings={[
                 [146, 1, 1],
@@ -243,12 +280,15 @@ export function Relic() {
                 {INNER.repeat(2)}
               </textPath>
             </text>
-          </g>
-          <g className='rot rot-core'>
+          </Glow>
+        </svg>
+        <svg
+          viewBox='0 0 400 400'
+          className='rot rot-core'
+        >
+          <Glow>
             <Rings rings={[[52, 1.5, 0]]} />
             <g
-              className='ring'
-              style={{ '--n': 0 } as CSSProperties}
               fill='none'
               stroke='currentColor'
               strokeWidth='1.25'
@@ -267,7 +307,7 @@ export function Relic() {
                 transform='rotate(45 200 200)'
               />
             </g>
-          </g>
+          </Glow>
         </svg>
       </div>
 
