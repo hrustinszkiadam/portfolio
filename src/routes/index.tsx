@@ -65,10 +65,6 @@ function ComingSoon() {
           >
             Adam Hrustinszki
           </h1>
-          <p className='enter halo mx-auto mt-6 max-w-lg font-serif text-[clamp(1.3rem,2.6vw,1.65rem)] leading-snug font-medium text-balance italic [animation-delay:600ms] [@media(min-aspect-ratio:16/10)]:mt-4'>
-            A new portfolio is on its way: projects, work and a CV you can
-            wander through.
-          </p>
         </div>
 
         <div className='mt-auto pt-10 pb-[clamp(3.5rem,9vh,5.5rem)]'>

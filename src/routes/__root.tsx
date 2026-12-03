@@ -12,7 +12,7 @@ import { THEME_COLOURS, THEME_SCRIPT } from '../components/theme';
 
 // English: given name first. The Hungarian locale uses 'Hrustinszki Ádám'.
 const title = 'Adam Hrustinszki';
-const description = 'Fullstack web developer. New site coming soon.';
+const description = 'Adam Hrustinszki, fullstack web developer.';
 
 export const Route = createRootRoute({
   head: () => ({

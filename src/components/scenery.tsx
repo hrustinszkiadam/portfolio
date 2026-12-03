@@ -1751,12 +1751,15 @@ function Castle({ still }: { still: boolean }) {
  * front in plaster, a shaded side wall and roof running off to the right.
  */
 /**
- * A fishing boat with one sail, drifting slowly back and forth on the far
- * side of the lake, between the castle and the village.
+ * A fishing boat with one sail, out by day only, drifting slowly back and
+ * forth on the far side of the lake, between the castle and the village.
  */
 function SailBoat() {
   return (
-    <g transform={`translate(1150 ${LAKE_Y + 10})`}>
+    <g
+      className='day-only'
+      transform={`translate(1150 ${LAKE_Y + 10})`}
+    >
       <g className='sail-drift'>
         {/* its reflection, faint and broken */}
         <path
@@ -1790,14 +1793,6 @@ function SailBoat() {
           <path
             d='M-0.8 -20Q-6 -12 -7 -4H-0.8Z'
             style={paint('plaster')}
-          />
-          {/* a lamp at the stern for night fishing */}
-          <circle
-            className='night-only lamplight'
-            cx={-9}
-            cy={-5}
-            r={1.4}
-            fill='#ffcf6b'
           />
         </g>
       </g>
