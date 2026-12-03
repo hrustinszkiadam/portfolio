@@ -1,8 +1,12 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-export const Route = createFileRoute('/')({ component: ComingSoon });
+export const Route = createFileRoute('/')({
+  loader: () => ({ year: new Date().getFullYear() }),
+  component: ComingSoon,
+});
 
 function ComingSoon() {
+  const { year } = Route.useLoaderData();
   return (
     <main className='relative flex min-h-dvh flex-col overflow-hidden'>
       <div
@@ -60,7 +64,7 @@ function ComingSoon() {
       </section>
 
       <footer className='relative z-10 flex justify-between px-6 py-6 font-mono text-xs text-ink/40 md:px-12'>
-        <span>© {new Date().getFullYear()}</span>
+        <span>© {year}</span>
         <span>v0 / coming soon</span>
       </footer>
     </main>
