@@ -71,7 +71,7 @@ function ComingSoon() {
           </p>
         </div>
 
-        <div className='mt-auto pt-10 pb-10'>
+        <div className='mt-auto pt-10 pb-[clamp(3.5rem,9vh,5.5rem)]'>
           <Relic />
         </div>
       </main>

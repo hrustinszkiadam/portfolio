@@ -31,6 +31,9 @@
   --sky-3: #cfe5f9;
   --sky-4: #f1f8fd;
   --wisp: rgb(255 255 255 / 0.7);
+  --dragon: #6f87b6;
+  --dragon-far: #8ea4cc;
+  --dragon-rim: transparent;
   --cloud-shade-0: #d6e4f6;
   --cloud-shade-1: #98b3dc;
   --cloud-mid: #f7faff;
@@ -120,6 +123,9 @@
   --sky-3: #2a4475;
   --sky-4: #4a6593;
   --wisp: rgb(150 170 210 / 0.22);
+  --dragon: #040916;
+  --dragon-far: #0a1228;
+  --dragon-rim: #7d95cc;
   --cloud-shade-0: #16244a;
   --cloud-shade-1: #1d2f58;
   --cloud-mid: #2a4170;
@@ -258,6 +264,136 @@ button {
   opacity: var(--reflection);
 }
 
+/* light that lives without moving: these only change opacity, so they
+   stay on with reduced motion too */
+.beams i {
+  --len: 90vmax;
+  position: absolute;
+  left: 6%;
+  top: -4%;
+  width: var(--len);
+  height: calc(var(--len) * var(--t) * 2);
+  margin-top: calc(var(--len) * var(--t) * -1);
+  transform-origin: 0 50%;
+  transform: rotate(var(--a));
+  background: linear-gradient(
+    to right,
+    rgb(255 251 234 / 0.55),
+    rgb(255 251 234 / 0.22) 45%,
+    transparent
+  );
+  clip-path: polygon(0 50%, 100% 0, 100% 100%);
+  will-change: opacity;
+  animation: beam 9s ease-in-out infinite alternate;
+}
+@keyframes beam {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.lamplight {
+  animation: flicker 3.4s linear infinite;
+}
+@keyframes flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  9% {
+    opacity: 0.8;
+  }
+  13% {
+    opacity: 0.96;
+  }
+  31% {
+    opacity: 0.86;
+  }
+  36% {
+    opacity: 1;
+  }
+  61% {
+    opacity: 0.9;
+  }
+  65% {
+    opacity: 0.74;
+  }
+  70% {
+    opacity: 1;
+  }
+}
+.reflection {
+  animation: ripple 6s ease-in-out infinite alternate;
+}
+@keyframes ripple {
+  from {
+    opacity: calc(var(--reflection) * 0.7);
+  }
+}
+
+/* the far dragon: a slow glide across the sky, rising and falling on the
+   air, with a few wingbeats between long glides */
+.dragon {
+  position: absolute;
+  top: 12vh;
+  left: 0;
+  width: clamp(52px, 5vw, 76px);
+  transform: translateX(70vw);
+  animation: dragon 96s linear infinite;
+  animation-delay: -36s;
+}
+.dragon svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+@keyframes dragon {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100vw);
+  }
+}
+.dragon-y {
+  animation: dragon-y 19s ease-in-out infinite alternate;
+}
+@keyframes dragon-y {
+  from {
+    transform: translateY(18px) rotate(3deg);
+  }
+  to {
+    transform: translateY(-26px) rotate(-4deg);
+  }
+}
+.wing {
+  transform-box: fill-box;
+  transform-origin: 100% 100%;
+  animation: wingbeat 7s ease-in-out infinite;
+}
+.wing-far {
+  transform-origin: 0 100%;
+  animation-delay: 0.06s;
+}
+@keyframes wingbeat {
+  0%,
+  36%,
+  100% {
+    transform: none;
+  }
+  6%,
+  18%,
+  30% {
+    transform: scaleY(-0.35);
+  }
+  12%,
+  24% {
+    transform: none;
+  }
+}
+
 /* drift and mist move whole layers on the compositor (translate composes
    with the parallax transform), so the painted SVGs never re-render */
 .drift {
@@ -313,6 +449,15 @@ button {
   100% {
     opacity: 0;
     transform: translate(14px, -46px) scale(2.6);
+  }
+}
+.plume {
+  opacity: 0.8;
+  animation: plume 7s ease-in-out infinite alternate;
+}
+@keyframes plume {
+  from {
+    opacity: 0.35;
   }
 }
 .twinkle {
@@ -521,12 +666,13 @@ button {
   );
 }
 .circle {
+  /* --w is the circle's size, --y the height of its centre */
   position: absolute;
   left: 50%;
-  bottom: calc(var(--s) * -0.9);
-  width: calc(var(--s) * 2.6);
+  bottom: calc(var(--y) - var(--w) / 2);
+  width: var(--w);
   aspect-ratio: 1;
-  margin-left: calc(var(--s) * -1.3);
+  margin-left: calc(var(--w) / -2);
   color: var(--magic-line);
   transform: rotateX(74deg);
   filter: drop-shadow(0 0 2px var(--magic-glow))
@@ -537,15 +683,90 @@ button {
   width: 100%;
   height: 100%;
   overflow: visible;
-  animation: spin 90s linear infinite;
+}
+.circle-base {
+  --w: calc(var(--s) * 2.6);
+  --y: calc(var(--s) * 0.3);
+}
+/* the upper circle hovers over the foundation and rises with the book */
+.circle-top {
+  --w: calc(var(--s) * 1.6);
+  --y: calc(var(--s) * 0.7);
+  animation:
+    ignite 1.6s 0.8s ease-out both,
+    elevate 6s ease-in-out infinite;
+}
+@keyframes elevate {
+  50% {
+    translate: 0 calc(var(--s) * -0.08);
+  }
+}
+.lift {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--s) * 0.3);
+  width: calc(var(--s) * 1.6);
+  height: calc(var(--s) * 0.4);
+  margin-left: calc(var(--s) * -0.8);
+  background: linear-gradient(
+    to top,
+    transparent,
+    var(--magic-core) 55%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 30%,
+    #000 70%,
+    transparent
+  );
+  opacity: 0.35;
+  animation: lift 4.5s ease-in-out infinite alternate;
+}
+@keyframes lift {
+  from {
+    opacity: 0.18;
+  }
+}
+/* every part of the circles turns at its own pace */
+.rot {
+  transform-origin: 200px 200px;
+  animation: spin linear infinite;
+}
+.rot-base {
+  animation-duration: 140s;
+}
+.rot-runes {
+  animation-duration: 80s;
+  animation-direction: reverse;
+}
+.rot-top {
+  animation-duration: 48s;
+}
+.rot-inner {
+  animation-duration: 30s;
+  animation-direction: reverse;
+}
+.rot-core {
+  animation-duration: 16s;
+}
+.ring {
+  animation: charge 4.5s calc(var(--n) * 0.22s) ease-out infinite;
+}
+/* a pulse of light runs outward through the rings */
+@keyframes charge {
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+  12% {
+    opacity: 1;
+  }
 }
 .spell-text {
   font-family: var(--font-mono);
   letter-spacing: 0.02em;
-}
-.spell-counter {
-  transform-origin: 200px 200px;
-  animation: spin 50s linear infinite reverse;
 }
 @keyframes spin {
   to {
@@ -608,7 +829,7 @@ button {
 .float {
   position: absolute;
   left: 50%;
-  bottom: calc(var(--s) * 0.6);
+  bottom: calc(var(--s) * 0.72);
   width: calc(var(--s) * 1.7);
   height: calc(var(--s) * 1.05);
   margin-left: calc(var(--s) * -0.85);
@@ -641,7 +862,8 @@ button {
   }
 }
 /* every surface is a flat plane hinged at the spine (x = 50%). Angles:
-   covers 9deg, page edges 12.5deg, pages 16deg, the leaf a hair above */
+   covers 9deg, page edges 12.5deg, pages 16deg, the leaf a hair above.
+   The angles alone keep them apart: they only meet along the spine. */
 .cover,
 .stack,
 .page {
@@ -858,20 +1080,24 @@ button {
   border-radius: 99px;
 }
 .tok-k {
-  background: var(--tok-k);
+  --c: var(--tok-k);
 }
 .tok-s {
-  background: var(--tok-s);
+  --c: var(--tok-s);
 }
 .tok-p {
-  background: var(--tok-p);
+  --c: var(--tok-p);
+}
+.sheet i,
+.sigil {
+  background-color: var(--c);
 }
 .sigil {
   display: block;
   width: calc(var(--s) * 0.12);
   height: calc(var(--s) * 0.12);
   margin: 0 auto calc(var(--s) * 0.05);
-  background: var(--tok-s);
+  --c: var(--tok-s);
   clip-path: polygon(
     50% 0,
     60% 40%,
@@ -949,13 +1175,159 @@ button {
   }
 }
 
+/*
+ * Reduced motion: nothing travels, spins, sways or zooms (those are what
+ * trigger vestibular discomfort). Light still lives: things glow, twinkle
+ * and fade in place, and the book rewrites its ink instead of turning a page.
+ */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-  }
   .layer {
     transform: scale(1.05);
+  }
+  .drift,
+  .sway,
+  .flock,
+  .bird,
+  .dragon,
+  .dragon-y,
+  .wing,
+  .moon,
+  .float,
+  .book,
+  .rot {
+    animation: none;
+  }
+  .enter,
+  .title {
+    animation-name: appear;
+  }
+  /* the mist thickens and thins where it used to drift, and the sunlit
+     grass tips catch the wind as a shimmer */
+  .mist {
+    animation: haze 11s ease-in-out infinite alternate;
+  }
+  .grass-glint {
+    animation: haze 3.5s ease-in-out infinite alternate;
+  }
+  /* particles stay where they are and glimmer */
+  .petal,
+  .firefly {
+    animation-name: glimmer;
+    animation-timing-function: ease-in-out;
+  }
+  .smoke {
+    animation-name: puff;
+  }
+  .spark {
+    animation-name: glimmer;
+  }
+  .spark:nth-of-type(1) {
+    translate: 0 calc(var(--s) * -0.9);
+  }
+  .spark:nth-of-type(2) {
+    translate: 0 calc(var(--s) * -0.4);
+  }
+  .spark:nth-of-type(3) {
+    translate: 0 calc(var(--s) * -1.3);
+  }
+  .spark:nth-of-type(4) {
+    translate: 0 calc(var(--s) * -0.7);
+  }
+  .spark:nth-of-type(5) {
+    translate: 0 calc(var(--s) * -1.1);
+  }
+  /* the circles breathe instead of spinning and rising */
+  .circle {
+    animation:
+      ignite 1.6s 0.5s ease-out both,
+      breathe 5s 2s ease-in-out infinite alternate;
+  }
+  /* no page turn: the ink fades out line by line and writes itself back */
+  .leaf {
+    display: none;
+  }
+  .page .sheet i,
+  .page .sigil {
+    animation: ink 7s calc(var(--i, 0) * 0.14s) ease-in-out infinite;
+  }
+  .twinkle-a,
+  .twinkle-b,
+  .twinkle-c {
+    animation-name: flash;
+  }
+  .theme-toggle:hover,
+  .theme-toggle:active {
+    transform: none;
+  }
+}
+@keyframes flash {
+  0%,
+  73% {
+    opacity: 0;
+  }
+  78% {
+    opacity: 1;
+  }
+  88%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes haze {
+  from {
+    opacity: 0.55;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes glimmer {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  35%,
+  65% {
+    opacity: 0.9;
+  }
+}
+@keyframes puff {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.9;
+  }
+}
+@keyframes breathe {
+  to {
+    opacity: 0.7;
+  }
+}
+/* the ink fades by colour, not opacity: opacity would lift every line onto
+   its own GPU layer, and Chrome then drops the tilted right page behind
+   the cover */
+@keyframes ink {
+  0%,
+  45% {
+    background-color: var(--c);
+  }
+  55%,
+  68% {
+    background-color: transparent;
+  }
+  80%,
+  100% {
+    background-color: var(--c);
+  }
+}
+
+/* tall phones crop the sides of the scene: nudge the inn into view */
+@media (max-aspect-ratio: 9/16) {
+  .inn {
+    transform: translateX(85px);
   }
 }

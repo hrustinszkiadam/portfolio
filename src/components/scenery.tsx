@@ -235,10 +235,10 @@ const FAR_SNOW = snowCaps(FAR_KEYS, 19, 480);
 const MID_LIT = litFaces(MID_KEYS, MID, 27, 760);
 
 /* the inn stands on the far shore; the woods leave room for it and the tower */
-const INN_X = 650;
+const INN_X = 540;
 const CLEARINGS: [number, number][] = [
   [TOWER_X, 46],
-  [INN_X + 50, 70],
+  [INN_X + 72, 92],
 ];
 
 const FOREST = (() => {
@@ -484,6 +484,28 @@ const FIREFLIES = (() => {
   });
 })();
 
+/* the chimney plume as [dx, dy, radius, opacity] puffs, rising and widening */
+const PLUME: [number, number, number, number][] = [
+  [0.0, 0.0, 3.4, 0.85],
+  [6.1, -11.3, 4.4, 0.75],
+  [10.7, -22.4, 5.5, 0.65],
+  [13.0, -33.2, 6.5, 0.55],
+  [16.3, -43.8, 7.5, 0.45],
+  [24.6, -54.1, 8.5, 0.35],
+  [38.6, -64.2, 9.6, 0.25],
+  [55.3, -74.0, 10.6, 0.15],
+];
+
+/* sunbeams as [angle, half width, animation delay] in degrees and seconds */
+const BEAMS: [number, number, number][] = [
+  [16, 1.4, 0],
+  [27, 2.6, -3.1],
+  [38, 1.2, -6.3],
+  [51, 3, -1.7],
+  [64, 1.8, -4.6],
+  [76, 1.1, -7.4],
+];
+
 /* ---------- render ---------- */
 
 function Layer({
@@ -693,11 +715,39 @@ export function Scenery() {
         </g>
       </Layer>
 
+      {/* sunbeams fanning from the sun, each its own element so they fade
+          on the compositor without repainting the sky */}
+      <div
+        className='layer beams day-only'
+        style={{ '--d': 3 } as CSSProperties}
+      >
+        {BEAMS.map(([angle, half, delay], i) => (
+          <i
+            key={i}
+            style={
+              {
+                '--a': `${angle}deg`,
+                '--t': Math.tan((half * Math.PI) / 180).toFixed(4),
+                animationDelay: `${delay}s`,
+              } as CSSProperties
+            }
+          />
+        ))}
+      </div>
+
       <div
         className='layer'
         style={{ '--d': 4 } as CSSProperties}
       >
-        <div className='moon' />
+        <div className='moon night-only' />
+      </div>
+
+      {/* a dragon far off, gliding behind the clouds */}
+      <div
+        className='layer'
+        style={{ '--d': 5 } as CSSProperties}
+      >
+        <Dragon />
       </div>
 
       {/* clouds: soft painted edges */}
@@ -890,19 +940,27 @@ export function Scenery() {
           height={H - LAKE_Y}
           fill='url(#lake)'
         />
-        <g
-          clipPath='url(#lake-clip)'
-          className='reflection'
-        >
-          <g transform={`matrix(1 0 0 -1 0 ${LAKE_Y * 2})`}>
-            <Range lit={MID_LIT} />
-          </g>
-        </g>
         <path
           d={`M0 ${LAKE_Y}H${W}`}
           stroke='var(--shore)'
           strokeWidth='1.2'
         />
+      </Layer>
+
+      {/* the reflection is a layer of its own, so its ripple fades the whole
+          layer on the compositor instead of redrawing the lake every frame */}
+      <Layer
+        d={16}
+        className='reflection'
+      >
+        <g clipPath='url(#lake-clip)'>
+          <g transform={`matrix(1 0 0 -1 0 ${LAKE_Y * 2})`}>
+            <Range
+              lit={MID_LIT}
+              still
+            />
+          </g>
+        </g>
       </Layer>
 
       {/* moving bits at mid depth: water glints and chimney smoke */}
@@ -920,17 +978,47 @@ export function Scenery() {
             />
           ))}
         </g>
-        <g style={paint('smoke')}>
-          {[0, 1, 2, 3].map((i) => (
-            <circle
-              key={i}
-              cx={INN_X + 82}
-              cy={581}
-              r={4}
-              className='smoke'
-              style={{ animationDelay: `${i * -1.6}s` }}
-            />
-          ))}
+        <defs>
+          <filter
+            id='smoke-blur'
+            x='-50%'
+            y='-50%'
+            width='200%'
+            height='200%'
+          >
+            <feGaussianBlur stdDeviation='2' />
+          </filter>
+        </defs>
+        {/* a permanent plume curling from the chimney, widening and fading
+            as it rises; it thickens and thins */}
+        <g className='inn'>
+          <g
+            className='plume'
+            filter='url(#smoke-blur)'
+            style={paint('smoke')}
+          >
+            {PLUME.map(([dx, dy, r, o], k) => (
+              <circle
+                key={k}
+                cx={INN_X + 82 + dx}
+                cy={583 + dy}
+                r={r}
+                opacity={o}
+              />
+            ))}
+          </g>
+          <g style={paint('smoke')}>
+            {[0, 1, 2, 3].map((i) => (
+              <circle
+                key={i}
+                cx={INN_X + 82}
+                cy={581}
+                r={4}
+                className='smoke'
+                style={{ animationDelay: `${i * -1.6}s` }}
+              />
+            ))}
+          </g>
         </g>
       </Layer>
 
@@ -1019,7 +1107,7 @@ export function Scenery() {
         <path
           d={GRASS[3]}
           style={paint('grass-lit')}
-          className='sway'
+          className='sway grass-glint'
         />
         <path
           d={close(curve(MEADOW))}
@@ -1078,8 +1166,62 @@ export function Scenery() {
   );
 }
 
+/**
+ * A dragon far away: small, hazed like the far mountains by day and a dark
+ * silhouette by night. It glides across the sky (crossing the moon), with
+ * a few wingbeats between long glides.
+ */
+const DRAGON = {
+  body: 'M52 -6L44 -11L40 -11L33 -19L37 -11L35 -10L30 -16L32 -9Q26 -8 20 -6Q4 -5 -14 -2Q-30 0 -42 -1Q-52 -2 -58 -6L-63 -11L-64 -2L-58 -3Q-50 3 -40 5Q-26 7 -14 5Q0 8 14 4Q24 1 32 -1Q38 -2 46 -3Z',
+  legs: 'M-6 5L-11 12H-7L-2 6ZM12 3L10 9H13L16 3Z',
+  near: 'M14 -5Q10 -20 2 -32L-24 -48Q-21 -39 -29 -34Q-27 -26 -36 -21Q-25 -14 -12 -3Z',
+  far: 'M18 -6Q22 -22 18 -34L31 -45Q27 -37 33 -31Q25 -26 29 -18Q23 -12 21 -4Z',
+};
+
+/* one silhouette part, with a thin moonlit edge along its upper side at
+   night (a lit copy peeking out up and to the right) */
+function Lit({ d }: { d: string }) {
+  return (
+    <>
+      <path
+        d={d}
+        transform='translate(1.2 -1.2)'
+        style={paint('dragon-rim')}
+      />
+      <path d={d} />
+    </>
+  );
+}
+
+/* the dragon is HTML laid over the sky, so its path is measured in screen
+   widths: it leaves the right edge and re-enters on the left at once,
+   whatever the screen's shape */
+function Dragon() {
+  return (
+    <div className='dragon'>
+      <div className='dragon-y'>
+        <svg viewBox='-66 -50 120 64'>
+          <g
+            className='wing wing-far'
+            style={paint('dragon-far')}
+          >
+            <Lit d={DRAGON.far} />
+          </g>
+          <g style={paint('dragon')}>
+            <Lit d={DRAGON.body} />
+            <path d={DRAGON.legs} />
+            <g className='wing'>
+              <Lit d={DRAGON.near} />
+            </g>
+          </g>
+        </svg>
+      </div>
+    </div>
+  );
+}
+
 /** The mid range with its lit faces, woodland, the tower and the inn. */
-function Range({ lit }: { lit: string[] }) {
+function Range({ lit, still = false }: { lit: string[]; still?: boolean }) {
   const t = TOWER_X;
   return (
     <>
@@ -1129,7 +1271,7 @@ function Range({ lit }: { lit: string[] }) {
         style={paint('glass')}
       />
       <rect
-        className='night-only'
+        className={still ? 'night-only' : 'night-only lamplight'}
         x={t - 4}
         y={482}
         width={5}
@@ -1139,7 +1281,9 @@ function Range({ lit }: { lit: string[] }) {
         filter='url(#lamp)'
       />
 
-      <Inn />
+      <g className='inn'>
+        <Inn still={still} />
+      </g>
     </>
   );
 }
@@ -1148,7 +1292,7 @@ function Range({ lit }: { lit: string[] }) {
  * A half-timbered inn: a gabled front house and a lower side wing with a
  * chimney, white plaster, dark timber, warm windows and a gold sign.
  */
-function Inn() {
+function Inn({ still }: { still: boolean }) {
   const x = INN_X;
   const b = LAKE_Y;
   const windows: [number, number, number, number][] = [
@@ -1229,14 +1373,19 @@ function Inn() {
           style={paint('glass')}
         />
       ))}
+      {/* each window glows on its own, so its flicker is a whole element
+          fading rather than a change inside a filtered group, which would
+          redraw the glow every frame */}
       <g
         className='night-only'
         fill='#ffcf6b'
-        filter='url(#lamp)'
       >
         {windows.map(([wx, wy, w, h], i) => (
           <rect
             key={i}
+            className={still ? undefined : 'lamplight'}
+            style={still ? undefined : { animationDelay: `${i * -0.73}s` }}
+            filter='url(#lamp)'
             x={wx}
             y={wy}
             width={w}

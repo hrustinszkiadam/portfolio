@@ -28,10 +28,8 @@ function apply(theme: Theme, remember: boolean) {
       /* private mode: the choice just isn't remembered */
     }
   }
-  if (
-    'startViewTransition' in document &&
-    !matchMedia('(prefers-reduced-motion: reduce)').matches
-  ) {
+  /* a crossfade is not motion, so reduced motion keeps it */
+  if ('startViewTransition' in document) {
     document.startViewTransition(commit);
   } else {
     commit();
