@@ -48,6 +48,5 @@
     "typescript": "^7.0.2",
     "vite": "^8.4.1",
     "wrangler": "^4.170.0"
-  },
-  "packageManager": "pnpm@12.25.1"
+  }
 }
