@@ -209,13 +209,6 @@ button {
   }
 }
 
-[data-paused] .floor,
-[data-paused] .key,
-[data-paused] .key-body,
-[data-paused] .pulse {
-  animation-play-state: paused;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .floor,
   .key,
