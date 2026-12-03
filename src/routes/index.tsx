@@ -45,12 +45,12 @@ function ComingSoon() {
             {new URL(SITE_URL).host}
           </span>
         </a>
-        <p className='flex items-center gap-2 rounded-full border border-ink/10 bg-ink/5 px-3 py-1.5 font-mono text-xs text-ink/70'>
+        <p className='flex items-center gap-2 font-mono text-xs text-ink/60'>
           <span
             className='pulse size-2 animate-pulse rounded-full bg-violet'
             aria-hidden
           />
-          Site in progress
+          building
         </p>
       </header>
 
