@@ -8,6 +8,7 @@ import {
 import css from '../styles.css?url';
 import { SITE_URL } from '../site';
 import type { ReactNode } from 'react';
+import { THEME_COLOURS, THEME_SCRIPT } from '../components/theme';
 
 // English: given name first. The Hungarian locale uses 'Hrustinszki Ádám'.
 const title = 'Adam Hrustinszki';
@@ -20,7 +21,7 @@ export const Route = createRootRoute({
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       { title },
       { name: 'description', content: description },
-      { name: 'theme-color', content: '#06070f' },
+      { name: 'theme-color', content: THEME_COLOURS.day },
       { property: 'og:title', content: title },
       { property: 'og:description', content: description },
       { property: 'og:url', content: SITE_URL },
@@ -69,10 +70,14 @@ function RootDocument({ children }: { children: ReactNode }) {
   return (
     <html
       lang='en'
-      className='bg-void text-ink antialiased'
+      className='antialiased'
+      data-theme='day'
+      // the inline script below may switch this to night before hydration
+      suppressHydrationWarning
     >
       <head>
         <HeadContent />
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className='font-sans'>
         {children}

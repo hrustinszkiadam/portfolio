@@ -1,4 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { useRef } from 'react';
+import { Relic } from '../components/relic';
+import { Scenery } from '../components/scenery';
+import { ThemeToggle } from '../components/theme';
+import { useParallax } from '../components/use-parallax';
 import { SITE_URL } from '../site';
 
 export const Route = createFileRoute('/')({
@@ -8,23 +13,21 @@ export const Route = createFileRoute('/')({
 
 function ComingSoon() {
   const { year } = Route.useLoaderData();
+  const root = useRef<HTMLDivElement>(null);
+  useParallax(root);
 
   return (
-    <div className='relative flex min-h-dvh flex-col overflow-hidden pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]'>
+    <div
+      ref={root}
+      className='relative flex min-h-dvh flex-col overflow-x-clip pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]'
+    >
       <a
         href='#main'
-        className='sr-only z-50 rounded-md bg-ink px-4 py-2 text-void focus:not-sr-only focus:absolute focus:top-4 focus:left-4'
+        className='sr-only z-50 rounded-md bg-night px-4 py-2 text-ink focus:not-sr-only focus:absolute focus:top-4 focus:left-4'
       >
         Skip to content
       </a>
-      <div
-        className='aurora'
-        aria-hidden
-      />
-      <div
-        className='floor'
-        aria-hidden
-      />
+      <Scenery />
 
       <header className='enter relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-5 md:px-10'>
         <a
@@ -35,80 +38,50 @@ function ComingSoon() {
           <img
             src='/logo.svg'
             alt=''
-            width={32}
-            height={32}
+            width={40}
+            height={40}
           />
           <span
-            className='font-mono text-sm tracking-tight'
+            className='halo font-mono text-[15px] font-medium tracking-tight'
             translate='no'
           >
             {new URL(SITE_URL).host}
           </span>
         </a>
-        <p className='flex items-center gap-2 font-mono text-xs text-ink/60'>
-          <span
-            className='pulse size-2 animate-pulse rounded-full bg-violet'
-            aria-hidden
-          />
-          building
-        </p>
+        <ThemeToggle />
       </header>
 
       <main
         id='main'
-        className='relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col items-center justify-center gap-6 px-6 pb-16 text-center md:px-10'
+        className='relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col items-center px-6 text-center md:px-10'
       >
-        <div
-          className='stage select-none'
-          aria-hidden
-        >
-          <div className='key'>
-            <div className='key-glow' />
-            <div className='key-shadow' />
-            <div className='key-body'>
-              <div className='key-side'>
-                <i />
-              </div>
-              <div className='key-side'>
-                <i />
-              </div>
-              <div className='key-side'>
-                <i />
-              </div>
-              <div className='key-side'>
-                <i />
-              </div>
-              <div className='key-top'>
-                <span className='legend'>h</span>
-                <span className='sub'>a</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className='enter max-w-2xl [animation-delay:150ms]'>
-          <p className='mb-4 font-mono text-sm tracking-widest text-blue-soft uppercase'>
+        <div className='pt-[clamp(1rem,7vh,4.5rem)]'>
+          <p className='enter halo font-mono text-base font-medium'>
             Fullstack web developer
           </p>
           <h1
-            className='text-[clamp(2.5rem,10vw,4.5rem)] font-semibold tracking-tighter text-balance'
+            className='title halo mt-3 font-serif text-[clamp(2.75rem,min(11vw,12vh),6.75rem)] leading-[0.95] font-semibold tracking-[-0.01em]'
             translate='no'
           >
             Adam Hrustinszki
           </h1>
-          <p className='mx-auto mt-5 max-w-xl text-lg text-balance text-ink/70 md:text-xl'>
-            A new portfolio is on its way: projects, work and a CV you can walk
-            around in.
+          <p className='enter halo mx-auto mt-6 max-w-lg font-serif text-[clamp(1.3rem,2.6vw,1.65rem)] leading-snug font-medium text-balance italic [animation-delay:600ms]'>
+            A new portfolio is on its way: projects, work and a CV you can
+            wander through.
           </p>
+        </div>
+
+        <div className='mt-auto pt-10 pb-10'>
+          <Relic />
         </div>
       </main>
 
       <footer className='relative z-10 mx-auto w-full max-w-6xl px-6 md:px-10'>
-        <div className='flex items-center justify-between gap-4 border-t border-ink/10 py-3 font-mono text-xs'>
-          <span className='text-ink/50'>© {year}</span>
+        <div className='flex items-center justify-between gap-4 border-t border-white/30 py-3 font-mono text-sm'>
+          <span className='text-white'>© {year}</span>
           <a
             href='https://github.com/hrustinszkiadam'
-            className='group -mr-2 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-ink/60 transition-colors duration-150 hover:text-ink'
+            className='group -mr-2 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-white underline-offset-4 hover:underline'
             rel='me noopener'
           >
             <svg

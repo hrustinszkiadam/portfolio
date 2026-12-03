@@ -1,0 +1,1321 @@
+import type { CSSProperties, ReactNode } from 'react';
+
+/*
+ * A Frieren-style landscape with a day and a night palette. As in the show,
+ * the far world is soft and painted (watercolour edges, haze with distance)
+ * while near props are cel-shaded: two or three flat value steps, hard
+ * terminators, one key light from the upper left. Colours come from CSS
+ * variables (see styles.css), so the theme switch only swaps a palette.
+ * Every layer shares one 1600×1000 viewBox anchored to the bottom, so they
+ * stay aligned at any size, and the shapes come from fixed seeds, so server
+ * and client agree.
+ */
+
+type Pt = [number, number];
+const W = 1600;
+const H = 1000;
+
+const r1 = (n: number) => Math.round(n * 10) / 10;
+
+function rng(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Roughens the line between key points with midpoint displacement. */
+function displace(keys: Pt[], seed: number, jag: number, depth = 5): Pt[] {
+  const rand = rng(seed);
+  const out: Pt[] = [keys[0]];
+  for (let i = 0; i < keys.length - 1; i++) {
+    let seg: Pt[] = [keys[i], keys[i + 1]];
+    let amp = jag * (keys[i + 1][0] - keys[i][0]);
+    for (let d = 0; d < depth; d++) {
+      const next: Pt[] = [seg[0]];
+      for (let j = 0; j < seg.length - 1; j++) {
+        const [ax, ay] = seg[j];
+        const [bx, by] = seg[j + 1];
+        next.push(
+          [(ax + bx) / 2, (ay + by) / 2 + (rand() * 2 - 1) * amp],
+          seg[j + 1],
+        );
+      }
+      seg = next;
+      amp /= 2;
+    }
+    out.push(...seg.slice(1));
+  }
+  return out;
+}
+
+const line = (pts: Pt[]) =>
+  pts.map(([x, y], i) => `${i ? 'L' : 'M'}${r1(x)} ${r1(y)}`).join('');
+
+/** Catmull-Rom through the points, as cubic Béziers. */
+function curve(pts: Pt[]) {
+  let d = `M${r1(pts[0][0])} ${r1(pts[0][1])}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(i - 1, 0)];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[Math.min(i + 2, pts.length - 1)];
+    d += `C${r1(p1[0] + (p2[0] - p0[0]) / 6)} ${r1(p1[1] + (p2[1] - p0[1]) / 6)} ${r1(p2[0] - (p3[0] - p1[0]) / 6)} ${r1(p2[1] - (p3[1] - p1[1]) / 6)} ${r1(p2[0])} ${r1(p2[1])}`;
+  }
+  return d;
+}
+
+const close = (d: string) => `${d}L${W} ${H}L0 ${H}Z`;
+
+function yAt(pts: Pt[], x: number) {
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [ax, ay] = pts[i];
+    const [bx, by] = pts[i + 1];
+    if (x >= ax && x <= bx) return ay + ((x - ax) / (bx - ax)) * (by - ay);
+  }
+  return pts[pts.length - 1][1];
+}
+
+/** CSS-variable paint, since SVG presentation attributes can't take var(). */
+const paint = (name: string): CSSProperties => ({ fill: `var(--${name})` });
+
+/** Samples a Catmull-Rom curve through the points. */
+function sample(pts: Pt[], steps = 12): Pt[] {
+  const out: Pt[] = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(i - 1, 0)];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[Math.min(i + 2, pts.length - 1)];
+    for (let s = 0; s < steps; s++) {
+      const t = s / steps;
+      const t2 = t * t;
+      const t3 = t2 * t;
+      const f = (a: number, b: number, c: number, d: number) =>
+        0.5 *
+        (2 * b +
+          (-a + c) * t +
+          (2 * a - 5 * b + 4 * c - d) * t2 +
+          (-a + 3 * b - 3 * c + d) * t3);
+      out.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]);
+    }
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
+}
+
+/** A road of varying width along a centre line of [x, y, width]. */
+function road(centre: [number, number, number][]) {
+  const mid = sample(centre.map(([x, y]) => [x, y] as Pt));
+  const widths = sample(centre.map(([, , w], i) => [i, w] as Pt)).map(
+    ([, w]) => w,
+  );
+  const left: Pt[] = [];
+  const right: Pt[] = [];
+  mid.forEach(([x, y], i) => {
+    const [nx, ny] = mid[Math.min(i + 1, mid.length - 1)];
+    const [px, py] = mid[Math.max(i - 1, 0)];
+    const dx = nx - px;
+    const dy = ny - py;
+    const len = Math.hypot(dx, dy) || 1;
+    const w = widths[i] / 2;
+    left.push([x - (dy / len) * w, y + (dx / len) * w]);
+    right.push([x + (dy / len) * w, y - (dx / len) * w]);
+  });
+  return `${line([...left, ...right.toReversed()])}Z`;
+}
+
+/* ---------- ranges ---------- */
+
+const FAR_KEYS: Pt[] = [
+  [0, 560],
+  [150, 500],
+  [330, 545],
+  [520, 420],
+  [690, 520],
+  [840, 470],
+  [1010, 540],
+  [1190, 430],
+  [1360, 515],
+  [1500, 470],
+  [1600, 500],
+];
+const FAR = displace(FAR_KEYS, 11, 0.14);
+
+const TOWER_X = 968;
+const MID_KEYS: Pt[] = [
+  [0, 630],
+  [120, 590],
+  [250, 505],
+  [380, 575],
+  [480, 610],
+  [610, 560],
+  [760, 630],
+  [880, 585],
+  [TOWER_X, 552],
+  [1060, 580],
+  [1180, 545],
+  [1330, 615],
+  [1470, 560],
+  [1600, 610],
+];
+const MID = displace(MID_KEYS, 23, 0.09);
+
+const NEAR: Pt[] = [
+  [0, 690],
+  [110, 655],
+  [240, 645],
+  [380, 680],
+  [560, 722],
+  [800, 738],
+  [1040, 722],
+  [1240, 698],
+  [1420, 676],
+  [1600, 690],
+];
+
+const MEADOW: Pt[] = [
+  [0, 822],
+  [260, 846],
+  [560, 868],
+  [800, 874],
+  [1060, 864],
+  [1340, 838],
+  [1600, 818],
+];
+
+const LAKE_Y = 638;
+
+/**
+ * The lit (left) slope of each peak, split from the shadow side by a
+ * hand-drawn edge running down from the summit.
+ */
+function litFaces(keys: Pt[], ridge: Pt[], seed: number, base: number) {
+  const rand = rng(seed);
+  const faces: string[] = [];
+  for (let i = 1; i < keys.length - 1; i++) {
+    const [px, py] = keys[i];
+    if (!(py < keys[i - 1][1] && py < keys[i + 1][1])) continue;
+    const [vx] = keys[i - 1];
+    const along = ridge.filter(([x]) => x >= vx && x <= px);
+    const endX = px - (px - vx) * (0.1 + rand() * 0.22);
+    const split: Pt[] = [];
+    for (let s = 0; s <= 7; s++) {
+      const t = s / 7;
+      const wobble = s && s < 7 ? (rand() * 2 - 1) * 7 : 0;
+      split.push([px + (endX - px) * t + wobble, py + (base - py) * t]);
+    }
+    const foot: Pt = [vx + (px - vx) * 0.45, base];
+    faces.push(`${line([foot, ...along, ...split])}Z`);
+  }
+  return faces;
+}
+
+function snowCaps(keys: Pt[], seed: number, below: number) {
+  const rand = rng(seed);
+  return keys
+    .filter(([, y]) => y < below)
+    .map(([px, py]) => {
+      const pts: Pt[] = [];
+      for (let k = 0; k <= 10; k++) {
+        const u = k / 5 - 1;
+        const dip = 36 * (1 - Math.abs(u) * 0.55) * (0.55 + rand() * 0.8);
+        pts.push([px + u * 80, py + dip]);
+      }
+      return `${line(pts)}L${px + 80} ${py - 30}L${px - 80} ${py - 30}Z`;
+    });
+}
+
+const FAR_LIT = litFaces(FAR_KEYS, FAR, 13, 720);
+const FAR_SNOW = snowCaps(FAR_KEYS, 19, 480);
+const MID_LIT = litFaces(MID_KEYS, MID, 27, 760);
+
+/* the inn stands on the far shore; the woods leave room for it and the tower */
+const INN_X = 650;
+const CLEARINGS: [number, number][] = [
+  [TOWER_X, 46],
+  [INN_X + 50, 70],
+];
+
+const FOREST = (() => {
+  const rand = rng(37);
+  let d = '';
+  for (let x = 0; x < W; x += 5 + rand() * 5) {
+    if (CLEARINGS.some(([c, r]) => Math.abs(x - c) < r)) continue;
+    const r = 5 + rand() * 5;
+    const y = yAt(MID, x) + r * 0.35;
+    d += `M${r1(x - r)} ${r1(y)}a${r1(r)} ${r1(r)} 0 1 1 ${r1(r * 2)} 0a${r1(r)} ${r1(r)} 0 1 1 ${r1(-r * 2)} 0Z`;
+  }
+  return d;
+})();
+
+/* ---------- sky ---------- */
+
+const STARS = (() => {
+  const rand = rng(7);
+  return Array.from({ length: 190 }, () => {
+    const y = rand() ** 1.6 * 560;
+    return {
+      cx: r1(rand() * W),
+      cy: r1(y),
+      r: r1(0.5 + rand() ** 3 * 1.6),
+      opacity: r1(0.4 + rand() * 0.6 * (1 - y / 760)),
+      twinkle: rand() < 0.25,
+      delay: r1(rand() * -6),
+    };
+  });
+})();
+
+const sparkle = (x: number, y: number, s: number) => {
+  const k = s * 0.14;
+  return `M${x} ${y - s}Q${x + k} ${y - k} ${x + s} ${y}Q${x + k} ${y + k} ${x} ${y + s}Q${x - k} ${y + k} ${x - s} ${y}Q${x - k} ${y - k} ${x} ${y - s}Z`;
+};
+
+const GLINTS: [number, number, number][] = [
+  [210, 118, 8],
+  [470, 58, 6],
+  [1170, 82, 7],
+  [1430, 300, 6],
+  [86, 300, 7],
+  [1530, 54, 8],
+];
+
+type Lobe = { cx: number; cy: number; r: number };
+
+function cumulus(seed: number, x0: number, x1: number, base: number) {
+  const rand = rng(seed);
+  const span = x1 - x0;
+  const lobes: Lobe[] = [];
+  for (let i = 0; i < 12; i++) {
+    const t = (i + rand() * 0.7) / 12;
+    const r = 26 + rand() * 30;
+    lobes.push({ cx: x0 + t * span, cy: base - r * 0.4, r });
+  }
+  for (let i = 0; i < 8; i++) {
+    const u = (i + rand() * 0.8) / 8;
+    const bell = Math.sin(u * Math.PI);
+    const r = (36 + rand() * 30) * (0.6 + bell * 0.6);
+    lobes.push({
+      cx: x0 + (0.12 + u * 0.76) * span,
+      cy: base - 40 - bell * 72 - r * 0.2,
+      r,
+    });
+  }
+  for (let i = 0; i < 4; i++) {
+    const r = 30 + rand() * 26;
+    lobes.push({
+      cx: x0 + (0.3 + ((i + rand()) / 4) * 0.4) * span,
+      cy: base - 125 - rand() * 40,
+      r,
+    });
+  }
+  const big = lobes.filter((l) => l.r > 34);
+  for (let i = 0; i < 22; i++) {
+    const host = big[Math.floor(rand() * big.length)];
+    const a = Math.PI * (1.1 + rand() * 0.8);
+    lobes.push({
+      cx: host.cx + Math.cos(a) * host.r * 0.82,
+      cy: host.cy + Math.sin(a) * host.r * 0.82,
+      r: host.r * (0.28 + rand() * 0.18),
+    });
+  }
+  return lobes
+    .toSorted((a, b) => a.cy - b.cy)
+    .map((l) => ({ cx: r1(l.cx), cy: r1(l.cy), r: r1(l.r) }));
+}
+
+const BANKS = [
+  { id: 'cl', lobes: cumulus(3, -60, 540, 525), base: 525 },
+  { id: 'cr', lobes: cumulus(5, 1040, 1680, 505), base: 505 },
+];
+
+const WISPS = [
+  { cx: 250, cy: 176, rx: 190, ry: 9 },
+  { cx: 330, cy: 196, rx: 110, ry: 5 },
+  { cx: 1290, cy: 150, rx: 220, ry: 11 },
+  { cx: 1400, cy: 176, rx: 120, ry: 5 },
+];
+
+const BIRDS: Pt[] = [
+  [0, 0],
+  [-22, 9],
+  [-36, -6],
+  [-52, 14],
+];
+
+/* ---------- land ---------- */
+
+const TREE = (() => {
+  const rand = rng(41);
+  const x = 228;
+  const y = yAt(NEAR, x);
+  const leaves = Array.from({ length: 44 }, () => {
+    const a = rand() * Math.PI * 2;
+    const d = Math.sqrt(rand());
+    return {
+      cx: r1(x + Math.cos(a) * d * 76),
+      cy: r1(y - 120 + Math.sin(a) * d * 40 - (1 - d) * 16),
+      r: r1(13 + rand() * 14),
+    };
+  }).toSorted((a, b) => a.cy - b.cy);
+  const trunk = `M${x - 6} ${y + 4}C${x - 4} ${y - 40} ${x - 10} ${y - 70} ${x - 22} ${y - 104}L${x - 14} ${y - 108}C${x - 2} ${y - 86} ${x + 2} ${y - 80} ${x + 6} ${y - 112}L${x + 13} ${y - 108}C${x + 8} ${y - 70} ${x + 4} ${y - 40} ${x + 8} ${y + 4}Z`;
+  const shade = `M${x + 1} ${y + 4}C${x + 1} ${y - 40} ${x + 2} ${y - 80} ${x + 6} ${y - 112}L${x + 13} ${y - 108}C${x + 8} ${y - 70} ${x + 4} ${y - 40} ${x + 8} ${y + 4}Z`;
+  /* cast away from the sun and laid on the slope, clipped to the hill */
+  const sx = x + 30;
+  const shadow = { cx: sx, cy: r1(yAt(NEAR, sx) + 3), rx: 46, ry: 6 };
+  return { leaves, trunk, shade, shadow };
+})();
+
+/* the old road over the hill and down to the shore */
+const ROAD_NEAR = road([
+  [700, 905, 26],
+  [728, 826, 16],
+  [778, 776, 10],
+  [830, 752, 5],
+  [862, 744, 2],
+]);
+const ROAD_MEADOW = road([
+  [520, 1030, 100],
+  [590, 960, 62],
+  [652, 905, 38],
+  [702, 868, 24],
+]);
+
+const SHIMMER = (() => {
+  const rand = rng(97);
+  return Array.from({ length: 18 }, () => ({
+    cx: r1(330 + rand() * 940),
+    cy: r1(LAKE_Y + 8 + rand() ** 1.4 * 90),
+    rx: r1(6 + rand() * 30),
+    delay: r1(rand() * -4),
+  }));
+})();
+
+/* grass[3] holds the lit blades, drawn behind the shaded ones */
+const GRASS = (() => {
+  const rand = rng(17);
+  const paths = ['', '', '', ''];
+  for (let x = -4; x < W + 4; x += 2.5 + rand() * 3.5) {
+    const y = yAt(MEADOW, x) + 3;
+    const h = 8 + rand() ** 2 * 28;
+    const lean = (rand() * 2 - 1) * 7;
+    const w = 1.2 + rand() * 1.4;
+    const set = rand() < 0.3 ? 3 : Math.floor(rand() * 3);
+    paths[set] +=
+      `M${r1(x - w)} ${r1(y)}Q${r1(x + lean * 0.3)} ${r1(y - h * 0.6)} ${r1(x + lean)} ${r1(y - h)}Q${r1(x + lean * 0.4)} ${r1(y - h * 0.5)} ${r1(x + w)} ${r1(y)}Z`;
+  }
+  return paths;
+})();
+
+/* blue and white, with the odd gold one */
+const FLOWER_PAINT = [
+  'flower-a',
+  'flower-b',
+  'flower-c',
+  'flower-b',
+  'flower-a',
+  'flower-b',
+  'flower-d',
+];
+
+function flowers(
+  seed: number,
+  count: number,
+  ground: Pt[],
+  spread: number,
+  scale: number,
+) {
+  const rand = rng(seed);
+  return Array.from({ length: count }, (_, i) => {
+    const x = rand() * W;
+    const depth = rand();
+    const y = yAt(ground, x) + 4 + depth * spread;
+    const s = scale * (0.6 + depth * 0.9);
+    const h = (7 + rand() * 12) * s;
+    const lean = (rand() * 2 - 1) * 3 * s;
+    return {
+      stem: `M${r1(x)} ${r1(y)}Q${r1(x + lean * 0.2)} ${r1(y - h * 0.5)} ${r1(x + lean)} ${r1(y - h)}`,
+      cx: r1(x + lean),
+      cy: r1(y - h),
+      r: r1((1.3 + rand() * 1.4) * s),
+      petals: s > 1.1,
+      turn: Math.round(rand() * 72),
+      paint: FLOWER_PAINT[i % FLOWER_PAINT.length],
+    };
+  });
+}
+
+/* the meadow flowers stop short of the footer */
+const MEADOW_FLOWERS = flowers(29, 84, MEADOW, 52, 1.3);
+const HILL_FLOWERS = flowers(31, 46, NEAR, 70, 0.7);
+
+const PETALS = (() => {
+  const rand = rng(53);
+  return Array.from({ length: 16 }, (_, i) => ({
+    left: `${r1(rand() * 80)}%`,
+    bottom: `${r1(8 + rand() * 50)}%`,
+    width: `${r1(5 + rand() * 4)}px`,
+    height: `${r1(3 + rand() * 2.5)}px`,
+    background: i % 3 === 0 ? '#cfdcff' : '#ffffff',
+    animationDuration: `${r1(9 + rand() * 8)}s`,
+    animationDelay: `${r1(rand() * -17)}s`,
+    '--dx': `${r1(180 + rand() * 260)}px`,
+    '--dy': `${r1(-40 - rand() * 120)}px`,
+  }));
+})();
+
+const FIREFLIES = (() => {
+  const rand = rng(59);
+  return Array.from({ length: 20 }, () => {
+    const size = `${r1(2.5 + rand() * 2.5)}px`;
+    return {
+      left: `${r1(4 + rand() * 92)}%`,
+      bottom: `${r1(6 + rand() * 34)}%`,
+      width: size,
+      height: size,
+      animationDuration: `${r1(7 + rand() * 7)}s`,
+      animationDelay: `${r1(rand() * -14)}s`,
+      '--dx': `${r1((rand() * 2 - 1) * 40)}px`,
+    };
+  });
+})();
+
+/* ---------- render ---------- */
+
+function Layer({
+  d,
+  children,
+  className,
+}: {
+  d: number;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={className ? `layer ${className}` : 'layer'}
+      style={{ '--d': d } as CSSProperties}
+    >
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        preserveAspectRatio='xMidYMax slice'
+      >
+        {children}
+      </svg>
+    </div>
+  );
+}
+
+/** A vertical gradient whose stops are theme variables. */
+function Grad({
+  id,
+  stops,
+  y1 = 0,
+  y2 = 1,
+  user,
+}: {
+  id: string;
+  stops: [number, string, number?][];
+  y1?: number;
+  y2?: number;
+  user?: boolean;
+}) {
+  return (
+    <linearGradient
+      id={id}
+      x1='0'
+      x2='0'
+      y1={y1}
+      y2={y2}
+      gradientUnits={user ? 'userSpaceOnUse' : undefined}
+    >
+      {stops.map(([o, c, a], i) => (
+        <stop
+          key={i}
+          offset={o}
+          style={{ stopColor: `var(--${c})`, stopOpacity: a }}
+        />
+      ))}
+    </linearGradient>
+  );
+}
+
+/**
+ * Cel-shaded lobes lit from the upper left: each lobe is drawn in its
+ * shadow tone, then overlaid by smaller, offset lit tones. Lower lobes are
+ * drawn last, so their shadow sides define the lobes behind them.
+ */
+function Lobes({ lobes, tones }: { lobes: Lobe[]; tones: string[] }) {
+  return lobes.map((l, i) => (
+    <g key={i}>
+      {tones.map((tone, t) => {
+        const k = t === 0 ? 1 : t === 1 ? 0.8 : 0.48;
+        const off = t === 0 ? 0 : t === 1 ? 0.17 : 0.4;
+        return (
+          <circle
+            key={t}
+            cx={r1(l.cx - l.r * off)}
+            cy={r1(l.cy - l.r * off * 1.1)}
+            r={r1(l.r * k)}
+            style={tone.startsWith('url') ? { fill: tone } : paint(tone)}
+          />
+        );
+      })}
+    </g>
+  ));
+}
+
+const GLOW = (id: string, blur: number) => (
+  <filter
+    id={id}
+    x='-300%'
+    y='-300%'
+    width='700%'
+    height='700%'
+  >
+    <feGaussianBlur stdDeviation={blur} />
+    <feMerge>
+      <feMergeNode />
+      <feMergeNode in='SourceGraphic' />
+    </feMerge>
+  </filter>
+);
+
+export function Scenery() {
+  return (
+    <div
+      className='scenery'
+      aria-hidden
+    >
+      {/* sky */}
+      <Layer d={3}>
+        <defs>
+          <Grad
+            id='sky'
+            stops={[
+              [0, 'sky-0'],
+              [0.3, 'sky-1'],
+              [0.48, 'sky-2'],
+              [0.6, 'sky-3'],
+              [0.7, 'sky-4'],
+              [1, 'sky-4'],
+            ]}
+          />
+          <radialGradient
+            id='sun'
+            cx='0.06'
+            cy='0'
+            r='0.6'
+          >
+            <stop
+              offset='0'
+              stopColor='#fffbea'
+              stopOpacity='0.85'
+            />
+            <stop
+              offset='1'
+              stopColor='#fffbea'
+              stopOpacity='0'
+            />
+          </radialGradient>
+          <filter
+            id='haze'
+            x='-50%'
+            y='-50%'
+            width='200%'
+            height='200%'
+          >
+            <feGaussianBlur stdDeviation='5' />
+          </filter>
+        </defs>
+        <rect
+          width={W}
+          height={H}
+          fill='url(#sky)'
+        />
+        <rect
+          className='day-only'
+          width={W}
+          height={H}
+          fill='url(#sun)'
+        />
+        <g
+          className='night-only'
+          fill='#f4f6ff'
+        >
+          {STARS.map(({ twinkle, delay, ...s }, i) => (
+            <circle
+              key={i}
+              {...s}
+              className={twinkle ? 'twinkle' : undefined}
+              style={twinkle ? { animationDelay: `${delay}s` } : undefined}
+            />
+          ))}
+          {GLINTS.map(([x, y, s], i) => (
+            <path
+              key={i}
+              d={sparkle(x, y, s)}
+              className='glint'
+              style={{ animationDelay: `${i * -0.9}s` }}
+            />
+          ))}
+        </g>
+        <g
+          style={paint('wisp')}
+          filter='url(#haze)'
+        >
+          {WISPS.map((w, i) => (
+            <ellipse
+              key={i}
+              {...w}
+            />
+          ))}
+        </g>
+        <g
+          className='flock day-only'
+          fill='none'
+          stroke='#26365e'
+          strokeWidth='1.6'
+          strokeLinecap='round'
+        >
+          {BIRDS.map(([x, y], i) => (
+            <path
+              key={i}
+              className='bird'
+              style={{ animationDelay: `${i * -0.23}s` }}
+              d={`M${x - 7} ${y + 112}Q${x - 3.5} ${y + 107} ${x} ${y + 112}Q${x + 3.5} ${y + 107} ${x + 7} ${y + 112}`}
+            />
+          ))}
+        </g>
+      </Layer>
+
+      <div
+        className='layer'
+        style={{ '--d': 4 } as CSSProperties}
+      >
+        <div className='moon' />
+      </div>
+
+      {/* clouds: soft painted edges */}
+      <Layer
+        d={7}
+        className='drift'
+      >
+        <defs>
+          <filter
+            id='paint'
+            filterUnits='userSpaceOnUse'
+            x={-200}
+            y={0}
+            width={W + 400}
+            height={H}
+          >
+            <feTurbulence
+              type='fractalNoise'
+              baseFrequency='0.03'
+              numOctaves='2'
+              seed='3'
+              result='noise'
+            />
+            <feGaussianBlur
+              in='SourceGraphic'
+              stdDeviation='1.2'
+              result='soft'
+            />
+            <feDisplacementMap
+              in='soft'
+              in2='noise'
+              scale='9'
+              xChannelSelector='R'
+              yChannelSelector='G'
+            />
+          </filter>
+          {BANKS.map((b) => (
+            <Grad
+              key={b.id}
+              id={`${b.id}-shade`}
+              user
+              y1={b.base - 200}
+              y2={b.base}
+              stops={[
+                [0, 'cloud-shade-0'],
+                [1, 'cloud-shade-1'],
+              ]}
+            />
+          ))}
+        </defs>
+        {BANKS.map((b) => (
+          <g
+            key={b.id}
+            filter='url(#paint)'
+          >
+            <Lobes
+              lobes={b.lobes}
+              tones={[`url(#${b.id}-shade)`, 'cloud-mid', 'cloud-lit']}
+            />
+          </g>
+        ))}
+      </Layer>
+
+      {/* far range: pale with distance, snow-capped */}
+      <Layer d={10}>
+        <defs>
+          <Grad
+            id='far'
+            stops={[
+              [0.42, 'far-0'],
+              [0.66, 'far-1'],
+            ]}
+          />
+          <Grad
+            id='far-lit'
+            stops={[
+              [0.42, 'far-lit-0'],
+              [0.66, 'far-lit-1'],
+            ]}
+          />
+          <clipPath id='far-shape'>
+            <path d={close(line(FAR))} />
+          </clipPath>
+          <clipPath id='far-lit-shape'>
+            {FAR_LIT.map((d, i) => (
+              <path
+                key={i}
+                d={d}
+              />
+            ))}
+          </clipPath>
+        </defs>
+        <g filter='url(#paint)'>
+          <path
+            d={close(line(FAR))}
+            fill='url(#far)'
+          />
+          {FAR_LIT.map((d, i) => (
+            <path
+              key={i}
+              d={d}
+              fill='url(#far-lit)'
+            />
+          ))}
+          <g clipPath='url(#far-shape)'>
+            {FAR_SNOW.map((d, i) => (
+              <path
+                key={i}
+                d={d}
+                style={paint('snow')}
+              />
+            ))}
+            <g clipPath='url(#far-lit-shape)'>
+              {FAR_SNOW.map((d, i) => (
+                <path
+                  key={i}
+                  d={d}
+                  style={paint('snow-lit')}
+                />
+              ))}
+            </g>
+          </g>
+        </g>
+      </Layer>
+
+      <Layer
+        d={12}
+        className='mist'
+      >
+        <defs>
+          <Grad
+            id='mist'
+            stops={[
+              [0, 'mist', 0],
+              [0.6, 'mist', 0.6],
+              [1, 'mist', 0],
+            ]}
+          />
+        </defs>
+        <rect
+          x={-200}
+          y={545}
+          width={W + 400}
+          height={120}
+          fill='url(#mist)'
+        />
+      </Layer>
+
+      {/* mid range: wooded hills, the tower, the inn and the lake */}
+      <Layer d={16}>
+        <defs>
+          <Grad
+            id='mid'
+            stops={[
+              [0.5, 'mid-0'],
+              [0.66, 'mid-1'],
+            ]}
+          />
+          <Grad
+            id='mid-lit'
+            stops={[
+              [0.5, 'mid-lit-0'],
+              [0.66, 'mid-lit-1'],
+            ]}
+          />
+          <Grad
+            id='lake'
+            user
+            y1={LAKE_Y}
+            y2={LAKE_Y + 110}
+            stops={[
+              [0, 'lake-0'],
+              [0.35, 'lake-1'],
+              [1, 'lake-2'],
+            ]}
+          />
+          <clipPath id='lake-clip'>
+            <rect
+              y={LAKE_Y}
+              width={W}
+              height={H - LAKE_Y}
+            />
+          </clipPath>
+          {GLOW('lamp', 3)}
+        </defs>
+        <Range lit={MID_LIT} />
+        <rect
+          y={LAKE_Y}
+          width={W}
+          height={H - LAKE_Y}
+          fill='url(#lake)'
+        />
+        <g
+          clipPath='url(#lake-clip)'
+          className='reflection'
+        >
+          <g transform={`matrix(1 0 0 -1 0 ${LAKE_Y * 2})`}>
+            <Range lit={MID_LIT} />
+          </g>
+        </g>
+        <path
+          d={`M0 ${LAKE_Y}H${W}`}
+          stroke='var(--shore)'
+          strokeWidth='1.2'
+        />
+      </Layer>
+
+      {/* moving bits at mid depth: water glints and chimney smoke */}
+      <Layer d={16}>
+        <g style={paint('shimmer')}>
+          {SHIMMER.map((s, i) => (
+            <ellipse
+              key={i}
+              cx={s.cx}
+              cy={s.cy}
+              rx={s.rx}
+              ry={0.9}
+              className='shimmer'
+              style={{ animationDelay: `${s.delay}s` }}
+            />
+          ))}
+        </g>
+        <g style={paint('smoke')}>
+          {[0, 1, 2, 3].map((i) => (
+            <circle
+              key={i}
+              cx={INN_X + 82}
+              cy={581}
+              r={4}
+              className='smoke'
+              style={{ animationDelay: `${i * -1.6}s` }}
+            />
+          ))}
+        </g>
+      </Layer>
+
+      {/* near hills, the tree and the road */}
+      <Layer d={26}>
+        <defs>
+          <clipPath id='near-shape'>
+            <path d={close(curve(NEAR))} />
+          </clipPath>
+          <symbol
+            id='flower'
+            viewBox='-10 -10 20 20'
+          >
+            {[0, 72, 144, 216, 288].map((a) => (
+              <ellipse
+                key={a}
+                cy={-4.6}
+                rx={2.7}
+                ry={4.6}
+                transform={`rotate(${a})`}
+              />
+            ))}
+            <circle
+              r={2}
+              style={paint('flower-eye')}
+            />
+          </symbol>
+        </defs>
+        <path
+          d={close(curve(NEAR))}
+          style={paint('near')}
+        />
+        <g clipPath='url(#near-shape)'>
+          <path
+            d={curve(NEAR)}
+            fill='none'
+            stroke='var(--near-crest)'
+            strokeWidth='34'
+          />
+          <path
+            d={ROAD_NEAR}
+            style={paint('road')}
+            stroke='var(--road-edge)'
+            strokeWidth='1.2'
+          />
+          <ellipse
+            {...TREE.shadow}
+            style={paint('tree-shadow')}
+          />
+        </g>
+        <path
+          d={TREE.trunk}
+          style={paint('trunk')}
+        />
+        <path
+          d={TREE.shade}
+          style={paint('trunk-shade')}
+        />
+        <Lobes
+          lobes={TREE.leaves}
+          tones={['tree-0', 'tree-1', 'tree-2']}
+        />
+        <Flowers
+          items={HILL_FLOWERS}
+          stem='stem'
+        />
+      </Layer>
+
+      {/* meadow */}
+      <Layer d={40}>
+        <defs>
+          <Grad
+            id='meadow'
+            y1={0.84}
+            y2={1}
+            stops={[
+              [0, 'meadow-0'],
+              [0.55, 'meadow-1'],
+              [1, 'meadow-2'],
+            ]}
+          />
+          <clipPath id='meadow-shape'>
+            <path d={close(curve(MEADOW))} />
+          </clipPath>
+        </defs>
+        <path
+          d={GRASS[3]}
+          style={paint('grass-lit')}
+          className='sway'
+        />
+        <path
+          d={close(curve(MEADOW))}
+          fill='url(#meadow)'
+        />
+        <g clipPath='url(#meadow-shape)'>
+          <path
+            d={curve(MEADOW)}
+            fill='none'
+            stroke='var(--meadow-crest)'
+            strokeWidth='26'
+          />
+          <path
+            d={ROAD_MEADOW}
+            style={paint('road')}
+            stroke='var(--road-edge)'
+            strokeWidth='1.5'
+          />
+        </g>
+        <g style={paint('grass')}>
+          {GRASS.slice(0, 3).map((d, i) => (
+            <path
+              key={i}
+              d={d}
+              className='sway'
+              style={{ animationDelay: `${i * -1.7}s` }}
+            />
+          ))}
+        </g>
+        <Flowers
+          items={MEADOW_FLOWERS}
+          stem='stem'
+        />
+      </Layer>
+
+      <div
+        className='layer'
+        style={{ '--d': 48 } as CSSProperties}
+      >
+        {PETALS.map((p, i) => (
+          <span
+            key={i}
+            className='petal day-only'
+            style={p as CSSProperties}
+          />
+        ))}
+        {FIREFLIES.map((f, i) => (
+          <span
+            key={i}
+            className='firefly night-only'
+            style={f as CSSProperties}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** The mid range with its lit faces, woodland, the tower and the inn. */
+function Range({ lit }: { lit: string[] }) {
+  const t = TOWER_X;
+  return (
+    <>
+      <path
+        d={close(line(MID))}
+        fill='url(#mid)'
+      />
+      {lit.map((d, i) => (
+        <path
+          key={i}
+          d={d}
+          fill='url(#mid-lit)'
+        />
+      ))}
+      <path
+        d={FOREST}
+        style={paint('forest')}
+      />
+
+      {/* tower: lit stone on the left, shade on the right, slate roof */}
+      <path
+        d={`M${t + 20} 572L${t + 22} 512L${t + 26} 507L${t + 30} 515L${t + 33} 509L${t + 35} 576Z`}
+        style={paint('stone-shade')}
+      />
+      <path
+        d={`M${t - 13} 560L${t - 10} 466L${t + 10} 466L${t + 13} 560Z`}
+        style={paint('stone')}
+      />
+      <path
+        d={`M${t + 2} 560L${t + 2} 466L${t + 10} 466L${t + 13} 560Z`}
+        style={paint('stone-shade')}
+      />
+      <path
+        d={`M${t - 14} 468L${t} 414L${t + 14} 468Z`}
+        style={paint('slate')}
+      />
+      <path
+        d={`M${t} 414L${t + 14} 468L${t + 1} 468Z`}
+        style={paint('slate-shade')}
+      />
+      <rect
+        x={t - 4}
+        y={482}
+        width={5}
+        height={9}
+        rx={2.5}
+        style={paint('glass')}
+      />
+      <rect
+        className='night-only'
+        x={t - 4}
+        y={482}
+        width={5}
+        height={9}
+        rx={2.5}
+        fill='#ffd27a'
+        filter='url(#lamp)'
+      />
+
+      <Inn />
+    </>
+  );
+}
+
+/**
+ * A half-timbered inn: a gabled front house and a lower side wing with a
+ * chimney, white plaster, dark timber, warm windows and a gold sign.
+ */
+function Inn() {
+  const x = INN_X;
+  const b = LAKE_Y;
+  const windows: [number, number, number, number][] = [
+    [x + 6, b - 29, 7, 8],
+    [x + 31, b - 29, 7, 8],
+    [x + 5, b - 13, 7, 7],
+    [x + 32, b - 13, 7, 7],
+    [x + 55, b - 16, 7, 7],
+    [x + 72, b - 16, 7, 7],
+    [x + 19, b - 50, 6, 6],
+  ];
+  return (
+    <g>
+      {/* side wing */}
+      <path
+        d={`M${x + 44} ${b}V${b - 24}H${x + 98}V${b}Z`}
+        style={paint('plaster-shade')}
+      />
+      <path
+        d={`M${x + 42} ${b - 22}L${x + 100} ${b - 22}L${x + 92} ${b - 42}L${x + 44} ${b - 48}Z`}
+        style={paint('roof-shade')}
+      />
+      <path
+        d={`M${x + 42} ${b - 22}L${x + 100} ${b - 22}L${x + 97} ${b - 29}L${x + 43} ${b - 29}Z`}
+        style={paint('roof')}
+      />
+      <rect
+        x={x + 78}
+        y={b - 58}
+        width={8}
+        height={18}
+        style={paint('stone-shade')}
+      />
+      <rect
+        x={x + 77}
+        y={b - 60}
+        width={10}
+        height={3}
+        style={paint('stone')}
+      />
+
+      {/* front house, gable to the viewer */}
+      <path
+        d={`M${x} ${b}V${b - 32}L${x + 22} ${b - 60}L${x + 44} ${b - 32}V${b}Z`}
+        style={paint('plaster')}
+      />
+      <g
+        fill='none'
+        stroke='var(--timber)'
+        strokeWidth='2'
+      >
+        <path
+          d={`M${x + 1} ${b}V${b - 32}M${x + 43} ${b}V${b - 32}M${x + 22} ${b - 60}V${b - 32}M${x} ${b - 32}H${x + 44}M${x} ${b - 17}H${x + 44}M${x + 44} ${b - 24}V${b}M${x + 66} ${b - 24}V${b}M${x + 97} ${b - 24}V${b}M${x + 44} ${b - 23}H${x + 98}`}
+        />
+        <path
+          d={`M${x + 2} ${b - 18}L${x + 14} ${b - 31}M${x + 42} ${b - 18}L${x + 30} ${b - 31}`}
+          strokeWidth='1.4'
+        />
+      </g>
+      {/* roof edges over the gable */}
+      <path
+        d={`M${x - 6} ${b - 29}L${x + 22} ${b - 66}L${x + 50} ${b - 29}L${x + 45} ${b - 29}L${x + 22} ${b - 59}L${x - 1} ${b - 29}Z`}
+        style={paint('roof')}
+      />
+      <path
+        d={`M${x + 22} ${b - 66}L${x + 50} ${b - 29}L${x + 45} ${b - 29}L${x + 22} ${b - 59}Z`}
+        style={paint('roof-shade')}
+      />
+
+      {windows.map(([wx, wy, w, h], i) => (
+        <rect
+          key={i}
+          x={wx}
+          y={wy}
+          width={w}
+          height={h}
+          rx={1}
+          style={paint('glass')}
+        />
+      ))}
+      <g
+        className='night-only'
+        fill='#ffcf6b'
+        filter='url(#lamp)'
+      >
+        {windows.map(([wx, wy, w, h], i) => (
+          <rect
+            key={i}
+            x={wx}
+            y={wy}
+            width={w}
+            height={h}
+            rx={1}
+          />
+        ))}
+      </g>
+      {/* door */}
+      <path
+        d={`M${x + 18} ${b}V${b - 9}a4 4 0 0 1 8 0V${b}Z`}
+        style={paint('timber')}
+      />
+      {/* hanging sign */}
+      <path
+        d={`M${x + 1} ${b - 24}H${x - 9}`}
+        stroke='var(--timber)'
+        strokeWidth='1.4'
+      />
+      <rect
+        x={x - 12}
+        y={b - 23}
+        width={9}
+        height={7}
+        rx={1}
+        style={paint('sign')}
+      />
+    </g>
+  );
+}
+
+function Flowers({
+  items,
+  stem,
+}: {
+  items: ReturnType<typeof flowers>;
+  stem: string;
+}) {
+  return (
+    <>
+      <g
+        fill='none'
+        stroke={`var(--${stem})`}
+        strokeWidth='1'
+      >
+        {items.map((f, i) => (
+          <path
+            key={i}
+            d={f.stem}
+          />
+        ))}
+      </g>
+      <g>
+        {items.map((f, i) => {
+          if (!f.petals)
+            return (
+              <circle
+                key={i}
+                cx={f.cx}
+                cy={f.cy}
+                r={f.r}
+                style={paint(f.paint)}
+              />
+            );
+          const size = r1(f.r * 4.4);
+          return (
+            <use
+              key={i}
+              href='#flower'
+              x={r1(f.cx - size / 2)}
+              y={r1(f.cy - size / 2)}
+              width={size}
+              height={size}
+              transform={`rotate(${f.turn} ${f.cx} ${f.cy})`}
+              style={paint(f.paint)}
+            />
+          );
+        })}
+      </g>
+    </>
+  );
+}

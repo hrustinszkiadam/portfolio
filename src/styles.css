@@ -1,19 +1,207 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/geist';
 @import '@fontsource-variable/geist-mono';
+@import '@fontsource-variable/cormorant-garamond/wght.css';
+@import '@fontsource-variable/cormorant-garamond/wght-italic.css';
 
 @theme {
   --color-ink: #f4f5fb;
-  --color-void: #06070f;
+  --color-night: #0b1233;
   --color-blue: #2f5bff;
-  --color-blue-soft: #8aa2ff;
-  --color-violet: #8b5cf6;
+  --color-gold: #f2b84b;
+  --color-fg: var(--fg);
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Cormorant Garamond Variable', ui-serif, Georgia, serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
 }
 
-html {
+/* ---------- palettes ---------- */
+/* day: a Frieren-style clear sky; blue, white and green, gold for magic */
+:root {
+  color-scheme: light;
+  --fg: #0b1233;
+  --halo: rgb(255 255 255 / 0.9);
+  --chip-bg: rgb(255 255 255 / 0.45);
+  --chip-border: rgb(255 255 255 / 0.85);
+  --page-bg: #4b8ce6;
+
+  --sky-0: #4b8ce6;
+  --sky-1: #6aa6ee;
+  --sky-2: #9cc8f4;
+  --sky-3: #cfe5f9;
+  --sky-4: #f1f8fd;
+  --wisp: rgb(255 255 255 / 0.7);
+  --cloud-shade-0: #d6e4f6;
+  --cloud-shade-1: #98b3dc;
+  --cloud-mid: #f7faff;
+  --cloud-lit: #ffffff;
+  --far-0: #8eabd6;
+  --far-1: #cddff1;
+  --far-lit-0: #b3c9e8;
+  --far-lit-1: #e0ebf7;
+  --snow: #d5e1f1;
+  --snow-lit: #ffffff;
+  --mist: #ffffff;
+  --mid-0: #4f8299;
+  --mid-1: #7aa6b3;
+  --mid-lit-0: #77a8a9;
+  --mid-lit-1: #9cc4c2;
+  --forest: #45788f;
+  --lake-0: #e6f3fc;
+  --lake-1: #9fcaee;
+  --lake-2: #5d93d4;
+  --shore: rgb(255 255 255 / 0.7);
+  --reflection: 0.3;
+  --shimmer: #ffffff;
+  --smoke: rgb(255 255 255 / 0.85);
+
+  --stone: #eee9df;
+  --stone-shade: #bcbac4;
+  --slate: #5a7fd8;
+  --slate-shade: #3653a8;
+  --glass: #3a4060;
+  --plaster: #f6eedd;
+  --plaster-shade: #cfc2a9;
+  --timber: #5b3d2c;
+  --roof: #a9573d;
+  --roof-shade: #76392a;
+  --sign: #e2a93b;
+
+  --near: #5f9a52;
+  --near-crest: #8fc266;
+  --road: #e4d6ae;
+  --road-edge: #b9a57b;
+  --tree-shadow: #4a8445;
+  --trunk: #7a5a43;
+  --trunk-shade: #55402f;
+  --tree-0: #3b7146;
+  --tree-1: #5f9a4c;
+  --tree-2: #97cb69;
+  --stem: #3f7a45;
+  --meadow-0: #4f8c48;
+  --meadow-1: #3b7440;
+  --meadow-2: #1f4529;
+  --meadow-crest: #79b15c;
+  --grass: #3e7843;
+  --grass-lit: #97c96b;
+  --flower-a: #5b8def;
+  --flower-b: #ffffff;
+  --flower-c: #9dbcff;
+  --flower-d: #f2b84b;
+  --flower-eye: #ffd65e;
+
+  --magic-line: #ffffff;
+  --magic-glow: rgb(226 160 40);
+  --magic-core: #fff1c2;
+  --spark-glow: rgb(242 184 75 / 0.75);
+  --cover: #2443b8;
+  --cover-trim: #e8b04a;
+  --paper: #fbf5e6;
+  --paper-shade: #e8dcbd;
+  --tok-k: #2f5bff;
+  --tok-s: #d1931f;
+  --tok-p: #9aa3b5;
+  --outline: #0b1233;
+  --ribbon: #d9534a;
+}
+
+/* night: the same world under the moon, lit by windows and lanterns */
+:root[data-theme='night'] {
   color-scheme: dark;
+  --fg: #f4f5fb;
+  --halo: rgb(6 12 32 / 0.9);
+  --chip-bg: rgb(255 255 255 / 0.08);
+  --chip-border: rgb(255 255 255 / 0.32);
+  --page-bg: #0b1838;
+
+  --sky-0: #060d24;
+  --sky-1: #0b1838;
+  --sky-2: #16295a;
+  --sky-3: #2a4475;
+  --sky-4: #4a6593;
+  --wisp: rgb(150 170 210 / 0.22);
+  --cloud-shade-0: #16244a;
+  --cloud-shade-1: #1d2f58;
+  --cloud-mid: #2a4170;
+  --cloud-lit: #445f93;
+  --far-0: #22396a;
+  --far-1: #3a5585;
+  --far-lit-0: #34508a;
+  --far-lit-1: #4d6a9c;
+  --snow: #7f96bf;
+  --snow-lit: #c3d2ec;
+  --mist: #6f86b4;
+  --mid-0: #142a45;
+  --mid-1: #1f3c58;
+  --mid-lit-0: #20415a;
+  --mid-lit-1: #2c5068;
+  --forest: #102539;
+  --lake-0: #4a6593;
+  --lake-1: #26406e;
+  --lake-2: #11234a;
+  --shore: rgb(180 200 240 / 0.4);
+  --reflection: 0.5;
+  --shimmer: #dfe8ff;
+  --smoke: rgb(160 175 210 / 0.4);
+
+  --stone: #8f9bb6;
+  --stone-shade: #5f6a86;
+  --slate: #263d78;
+  --slate-shade: #1a2b58;
+  --glass: #ffcf6b;
+  --plaster: #8f97aa;
+  --plaster-shade: #636b80;
+  --timber: #2a2230;
+  --roof: #4d3542;
+  --roof-shade: #33232d;
+  --sign: #c48a2c;
+
+  --near: #173431;
+  --near-crest: #23493f;
+  --road: #6f7488;
+  --road-edge: #4f5468;
+  --tree-shadow: #10282a;
+  --trunk: #3a2c2a;
+  --trunk-shade: #261d1f;
+  --tree-0: #0f2627;
+  --tree-1: #183a36;
+  --tree-2: #2c5a4c;
+  --stem: #1d3a34;
+  --meadow-0: #142c29;
+  --meadow-1: #0f221f;
+  --meadow-2: #081412;
+  --meadow-crest: #1f4239;
+  --grass: #0f2320;
+  --grass-lit: #2a5446;
+  --flower-a: #6f8fe0;
+  --flower-b: #c9d4f0;
+  --flower-c: #8aa4e6;
+  --flower-d: #f2b84b;
+  --flower-eye: #ffd65e;
+
+  --magic-line: #ffe7a8;
+  --magic-glow: rgb(255 196 92);
+  --magic-core: #ffd77a;
+  --spark-glow: rgb(255 196 92 / 0.9);
+  --cover: #1d2f7a;
+  --cover-trim: #d9a441;
+  --paper: #fff2d2;
+  --paper-shade: #e6cf98;
+  --tok-k: #3d63ff;
+  --tok-s: #c7861a;
+  --tok-p: #8d8a96;
+  --outline: #050a1c;
+  --ribbon: #b8433d;
+}
+
+:root[data-theme='night'] .day-only,
+:root:not([data-theme='night']) .night-only {
+  display: none;
+}
+
+html {
+  background: var(--page-bg);
+  color: var(--fg);
   -webkit-tap-highlight-color: transparent;
 }
 a,
@@ -21,200 +209,753 @@ button {
   touch-action: manipulation;
 }
 :focus-visible {
-  outline: 2px solid var(--color-blue-soft);
+  outline: 2px solid var(--fg);
   outline-offset: 3px;
   border-radius: 6px;
 }
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.8s;
+}
 
-/* ---------- ground ---------- */
-.aurora {
+/* ---------- scenery ---------- */
+.scenery {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: var(--page-bg);
+}
+/* watercolour paper grain over the whole painting */
+.scenery::after {
+  content: '';
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(60% 50% at 30% 35%, rgb(47 91 255 / 0.18), transparent 70%),
-    radial-gradient(50% 45% at 72% 60%, rgb(139 92 246 / 0.16), transparent 70%);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  opacity: 0.22;
+  pointer-events: none;
 }
-.floor {
+.layer {
   position: absolute;
-  inset: 52% -50% -40%;
-  transform: perspective(600px) rotateX(64deg);
-  background:
-    linear-gradient(to right, rgb(47 91 255 / 0.2) 1px, transparent 1px) 0 0 /
-      64px 64px,
-    linear-gradient(to bottom, rgb(139 92 246 / 0.2) 1px, transparent 1px) 0 0 /
-      64px 64px;
-  mask-image: linear-gradient(
-    to bottom,
-    transparent,
-    black 30%,
-    transparent 90%
-  );
-  animation: floor 5s linear infinite;
+  inset: 0;
+  transform: translate3d(
+      calc(var(--px, 0) * var(--d) * -1px),
+      calc(var(--py, 0) * var(--d) * -0.4px),
+      0
+    )
+    scale(1.05);
+  transform-origin: 50% 70%;
+  will-change: transform;
 }
-@keyframes floor {
+.layer > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.reflection {
+  opacity: var(--reflection);
+}
+
+/* drift and mist move whole layers on the compositor (translate composes
+   with the parallax transform), so the painted SVGs never re-render */
+.drift {
+  left: -48px;
+  right: -48px;
+  animation: drift 50s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  from {
+    translate: -24px 0;
+  }
   to {
-    background-position:
-      0 64px,
-      0 64px;
+    translate: 24px 0;
   }
 }
-
-/* ---------- keycap ---------- */
-.stage {
-  --s: clamp(150px, 26vw, 230px);
-  --h: calc(var(--s) * 0.22); /* cap height */
-  --d: calc(var(--s) * 0.12); /* taper per side */
-  --l: calc(var(--s) * 0.2506); /* sqrt(d² + h²) */
-  width: calc(var(--s) * 1.7);
-  height: calc(var(--s) * 1.45);
-  display: grid;
-  place-items: center;
-  perspective: 1100px;
+.mist {
+  left: -120px;
+  right: -120px;
+  animation: mist 34s ease-in-out infinite alternate;
 }
-.key {
-  position: relative;
-  width: var(--s);
-  height: var(--s);
-  transform-style: preserve-3d;
-  transform: rotateX(56deg) rotateZ(-34deg);
-  animation: sway 9s ease-in-out infinite;
+@keyframes mist {
+  from {
+    translate: -90px 0;
+  }
+  to {
+    translate: 90px 0;
+  }
 }
-.key-body {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-  transition: transform 160ms cubic-bezier(0.3, 0.7, 0.4, 1);
-  animation: press 4.5s cubic-bezier(0.3, 0.7, 0.4, 1) infinite;
+.shimmer {
+  animation: shimmer 4s ease-in-out infinite alternate;
 }
-.stage:hover .key-body {
-  animation-play-state: paused;
-  transform: translateZ(calc(var(--h) * -0.35));
+@keyframes shimmer {
+  from {
+    opacity: 0.1;
+  }
+  to {
+    opacity: 0.9;
+  }
 }
-.key-shadow {
-  position: absolute;
-  inset: 4%;
-  border-radius: 18%;
-  background: rgb(0 0 0 / 0.7);
-  filter: blur(18px);
-  transform: translateZ(-1px);
+.smoke {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: smoke 6.4s ease-out infinite;
 }
-.key-glow {
-  position: absolute;
-  inset: -30%;
-  background: radial-gradient(closest-side, rgb(91 92 255 / 0.45), transparent);
-  transform: translateZ(-2px);
+@keyframes smoke {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(14px, -46px) scale(2.6);
+  }
 }
-.key-side {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
+.twinkle {
+  animation: twinkle 4s ease-in-out infinite alternate;
 }
-.key-side > i {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: var(--l);
-  transform-origin: 50% 100%;
-  transform: rotateX(-61.4deg);
-  clip-path: polygon(var(--d) 0, calc(100% - var(--d)) 0, 100% 100%, 0 100%);
+@keyframes twinkle {
+  from {
+    opacity: 0.15;
+  }
 }
-.key-side:nth-child(1) {
-  transform: rotateZ(0deg);
+.glint {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: glint 5s ease-in-out infinite;
 }
-.key-side:nth-child(2) {
-  transform: rotateZ(90deg);
-}
-.key-side:nth-child(3) {
-  transform: rotateZ(180deg);
-}
-.key-side:nth-child(4) {
-  transform: rotateZ(270deg);
-}
-.key-side:nth-child(1) > i {
-  background: linear-gradient(to top, #141a33, #222b52);
-}
-.key-side:nth-child(2) > i {
-  background: linear-gradient(to top, #0c1024, #171d3a);
-}
-.key-side:nth-child(3) > i {
-  background: linear-gradient(to top, #1a2246, #2b376b);
-}
-.key-side:nth-child(4) > i {
-  background: linear-gradient(to top, #10152d, #1d2548);
-}
-.key-top {
-  position: absolute;
-  inset: var(--d);
-  transform: translateZ(var(--h));
-  border-radius: calc(var(--s) * 0.07);
-  background:
-    radial-gradient(
-      70% 70% at 50% 45%,
-      rgb(255 255 255 / 0.1),
-      transparent 70%
-    ),
-    linear-gradient(135deg, var(--color-blue), var(--color-violet));
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.18),
-    inset 0 calc(var(--s) * -0.03) calc(var(--s) * 0.06) rgb(0 0 0 / 0.25);
-  font-family: var(--font-mono);
-  color: var(--color-ink);
-}
-.key-top .legend {
-  position: absolute;
-  left: 14%;
-  top: 8%;
-  font-size: calc(var(--s) * 0.3);
-  font-weight: 600;
-  line-height: 1;
-}
-.key-top .sub {
-  position: absolute;
-  right: 14%;
-  bottom: 12%;
-  font-size: calc(var(--s) * 0.12);
-  font-weight: 500;
-  line-height: 1;
-  opacity: 0.75;
-}
-@keyframes sway {
+@keyframes glint {
   0%,
   100% {
-    transform: rotateX(56deg) rotateZ(-40deg);
+    opacity: 0.5;
+    transform: scale(0.55);
   }
   50% {
-    transform: rotateX(50deg) rotateZ(-26deg);
+    opacity: 1;
+    transform: scale(1);
   }
 }
-@keyframes press {
-  0%,
-  80%,
-  100% {
-    transform: translateZ(0);
+.sway {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sway 5s ease-in-out infinite alternate;
+}
+@keyframes sway {
+  from {
+    transform: skewX(-1.5deg);
   }
-  86% {
-    transform: translateZ(calc(var(--h) * -0.35));
+  to {
+    transform: skewX(2.5deg);
+  }
+}
+.flock {
+  animation: flock 46s linear infinite;
+  animation-delay: -12s;
+}
+@keyframes flock {
+  from {
+    transform: translate(-120px, 30px);
+  }
+  to {
+    transform: translate(1760px, -40px);
+  }
+}
+.bird {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: flap 0.5s ease-in-out infinite alternate;
+}
+@keyframes flap {
+  to {
+    transform: scaleY(-0.4);
+  }
+}
+.petal {
+  position: absolute;
+  border-radius: 60% 0;
+  box-shadow: 0 1px 0 rgb(38 54 94 / 0.15);
+  opacity: 0;
+  animation: petal linear infinite;
+}
+@keyframes petal {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  12% {
+    opacity: 0.95;
+  }
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(540deg);
+  }
+}
+.firefly {
+  position: absolute;
+  border-radius: 50%;
+  background: #ffe3a0;
+  box-shadow: 0 0 10px 3px rgb(255 196 92 / 0.7);
+  opacity: 0;
+  animation: firefly linear infinite;
+}
+@keyframes firefly {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), -140px);
+  }
+}
+
+.moon {
+  --m: clamp(26px, 3vw, 46px);
+  position: absolute;
+  top: 15%;
+  right: 17%;
+  width: var(--m);
+  height: var(--m);
+  border-radius: 50%;
+  box-shadow: inset calc(var(--m) * -0.3) calc(var(--m) * 0.06) 0 0
+    rgb(255 255 255 / 0.75);
+  transform: rotate(-24deg);
+}
+:root[data-theme='night'] .moon {
+  box-shadow: inset calc(var(--m) * -0.3) calc(var(--m) * 0.06) 0 0 #fbf6e4;
+  filter: drop-shadow(0 0 14px rgb(255 240 200 / 0.6));
+}
+:root[data-theme='night'] .moon::before {
+  content: '';
+  position: absolute;
+  inset: -300%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgb(200 215 255 / 0.16),
+    transparent
+  );
+}
+
+/* ---------- header controls and text ---------- */
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--chip-border);
+  background: var(--chip-bg);
+  color: var(--fg);
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  transition:
+    transform 200ms cubic-bezier(0.3, 0.7, 0.4, 1),
+    background-color 200ms;
+}
+.theme-toggle:hover {
+  transform: rotate(-14deg) scale(1.06);
+}
+.theme-toggle:active {
+  transform: scale(0.94);
+}
+.theme-toggle svg {
+  width: 20px;
+  height: 20px;
+}
+:root[data-theme='night'] .icon-moon,
+:root:not([data-theme='night']) .icon-sun {
+  display: none;
+}
+
+.halo {
+  text-shadow:
+    0 0 2px var(--halo),
+    0 0 18px var(--halo);
+}
+.title {
+  animation: title 1.4s 0.15s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes title {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(0.08em);
+  }
+}
+
+/* ---------- relic: a grimoire over a spell circle ---------- */
+.relic {
+  --s: clamp(84px, min(11vw, 15vh), 140px);
+  position: relative;
+  width: calc(var(--s) * 2.8);
+  height: calc(var(--s) * 1.9);
+  perspective: 1000px;
+  animation: ignite 1.2s 0.6s ease-out both;
+}
+/* a warm pool of light behind the book at night */
+:root[data-theme='night'] .relic::before {
+  content: '';
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  top: 0;
+  bottom: 10%;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 200 110 / 0.45),
+    transparent
+  );
+}
+.circle {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--s) * -0.9);
+  width: calc(var(--s) * 2.6);
+  aspect-ratio: 1;
+  margin-left: calc(var(--s) * -1.3);
+  color: var(--magic-line);
+  transform: rotateX(74deg);
+  filter: drop-shadow(0 0 2px var(--magic-glow))
+    drop-shadow(0 0 5px var(--magic-glow));
+  animation: ignite 1.6s 0.5s ease-out both;
+}
+.circle svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  animation: spin 90s linear infinite;
+}
+.spell-text {
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+}
+.spell-counter {
+  transform-origin: 200px 200px;
+  animation: spin 50s linear infinite reverse;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes ignite {
+  from {
+    opacity: 0;
+  }
+}
+.spark {
+  position: absolute;
+  bottom: calc(var(--s) * 0.25);
+  left: 50%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 6px 2px var(--spark-glow);
+  animation: spark 5s ease-out infinite;
+}
+.spark:nth-of-type(1) {
+  left: 30%;
+  animation-delay: -1s;
+}
+.spark:nth-of-type(2) {
+  left: 64%;
+  animation-delay: -2.4s;
+  animation-duration: 6s;
+}
+.spark:nth-of-type(3) {
+  left: 44%;
+  animation-delay: -3.6s;
+}
+.spark:nth-of-type(4) {
+  left: 74%;
+  animation-delay: -0.4s;
+  animation-duration: 7s;
+}
+.spark:nth-of-type(5) {
+  left: 22%;
+  animation-delay: -4.6s;
+  animation-duration: 6.5s;
+}
+@keyframes spark {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(var(--s) * -1.6));
+  }
+}
+
+.float {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--s) * 0.6);
+  width: calc(var(--s) * 1.7);
+  height: calc(var(--s) * 1.05);
+  margin-left: calc(var(--s) * -0.85);
+  perspective: 900px;
+  animation: float 6s ease-in-out infinite;
+}
+@keyframes float {
+  50% {
+    transform: translateY(calc(var(--s) * -0.08));
+  }
+}
+:root[data-theme='night'] .float {
+  filter: drop-shadow(0 0 12px rgb(255 200 110 / 0.5));
+}
+.book {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(50deg) rotateZ(-6deg);
+  animation: hover-book 9s ease-in-out infinite;
+}
+@keyframes hover-book {
+  0%,
+  100% {
+    transform: rotateX(50deg) rotateZ(-8deg);
+  }
+  50% {
+    transform: rotateX(45deg) rotateZ(-2deg);
+  }
+}
+/* every surface is a flat plane hinged at the spine (x = 50%). Angles:
+   covers 9deg, page edges 12.5deg, pages 16deg, the leaf a hair above */
+.cover,
+.stack,
+.page {
+  position: absolute;
+  width: 50%;
+  backface-visibility: hidden;
+}
+.cover {
+  top: -5%;
+  bottom: -5%;
+  width: 52%;
+  background: var(--cover);
+  box-shadow:
+    0 0 0 1.5px var(--outline),
+    inset 0 0 0 calc(var(--s) * 0.022) var(--cover-trim);
+}
+.stack {
+  top: 1.5%;
+  bottom: -2.5%;
+  width: 50.5%;
+  background: var(--paper-shade);
+  box-shadow: 0 0 0 1.25px var(--outline);
+}
+.page {
+  top: 0;
+  bottom: 0;
+  overflow: hidden;
+  box-shadow: 0 0 0 1.25px var(--outline);
+}
+.cover-l,
+.stack-l,
+.page-l {
+  right: 50%;
+  transform-origin: 100% 50%;
+  border-radius: 7% 0 0 7% / 5% 0 0 5%;
+}
+.cover-r,
+.stack-r,
+.page-r {
+  left: 50%;
+  transform-origin: 0 50%;
+  border-radius: 0 7% 7% 0 / 0 5% 5% 0;
+}
+.cover-l {
+  transform: rotateY(9deg);
+}
+.cover-r {
+  transform: rotateY(-9deg);
+}
+.stack-l {
+  transform: rotateY(12.5deg);
+}
+.stack-r {
+  transform: rotateY(-12.5deg);
+}
+.page-l {
+  transform: rotateY(16deg);
+}
+.page-r {
+  transform: rotateY(-16deg);
+}
+
+/* the turning page: rests at -16.5deg just above the right page and lands
+   at -163.5deg, which is the left page's plane (180 - 16) plus the same
+   hair above it */
+.leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 50%;
+  transform-style: preserve-3d;
+  transform-origin: 0 50%;
+  transform: rotateY(-16.5deg);
+  animation: leaf 7s infinite;
+}
+.leaf-in,
+.leaf-out {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  transform-style: preserve-3d;
+}
+.leaf-in {
+  left: 0;
+}
+.leaf-out {
+  left: 50%;
+  transform-origin: 0 50%;
+  animation: bend 7s infinite;
+}
+.face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+}
+.face.back {
+  transform: rotateY(180deg);
+}
+/* outlines on the outer edges only, so the hinge leaves no seam */
+.face {
+  box-shadow:
+    0 -1.25px 0 var(--outline),
+    0 1.25px 0 var(--outline);
+}
+.leaf-out .front {
+  border-radius: 0 14% 14% 0 / 0 5% 5% 0;
+  box-shadow:
+    0 -1.25px 0 var(--outline),
+    0 1.25px 0 var(--outline),
+    1.25px 0 0 var(--outline);
+}
+.leaf-out .back {
+  border-radius: 14% 0 0 14% / 5% 0 0 5%;
+  box-shadow:
+    0 -1.25px 0 var(--outline),
+    0 1.25px 0 var(--outline),
+    -1.25px 0 0 var(--outline);
+}
+/* the back of the page turns away from the light: one hard cel shade */
+.face::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--paper-shade);
+  opacity: 0;
+}
+.face.back::after {
+  animation: shade-back 7s infinite;
+}
+
+@keyframes leaf {
+  /* one continuous swing: slow peel, steady flight, soft landing */
+  0%,
+  55% {
+    transform: rotateY(-16.5deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.25, 1);
+  }
+  75%,
+  100% {
+    transform: rotateY(-163.5deg);
+  }
+}
+/* the outer half leads as the corner peels up, trails through the air,
+   and settles in the same moment the page lands */
+@keyframes bend {
+  0%,
+  55% {
+    transform: none;
+    animation-timing-function: ease-in-out;
+  }
+  59% {
+    transform: rotateY(-20deg);
+    animation-timing-function: ease-in-out;
+  }
+  65% {
+    transform: rotateY(18deg);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1);
+  }
+  75%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes shade-back {
+  0%,
+  62% {
+    opacity: 0.6;
+  }
+  75%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* page content: the spine side of each page carries a hard shadow band */
+.sheet {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 100%;
+  padding: 10% 9%;
+}
+.sheet-l {
+  background: linear-gradient(
+    to left,
+    var(--paper-shade) 0 12%,
+    var(--paper) 12%
+  );
+}
+.sheet-r {
+  background: linear-gradient(
+    to right,
+    var(--paper-shade) 0 12%,
+    var(--paper) 12%
+  );
+}
+/* a half shows its part of a whole page: twice as wide, so the padding
+   doubles too (percentages resolve against the half) */
+.sheet.half-a,
+.sheet.half-b {
+  width: 200%;
+  padding: 20% 18%;
+}
+.sheet.half-b {
+  left: -100%;
+}
+.sheet i {
+  display: block;
+  height: calc(var(--s) * 0.032);
+  margin-bottom: calc(var(--s) * 0.032);
+  border-radius: 99px;
+}
+.tok-k {
+  background: var(--tok-k);
+}
+.tok-s {
+  background: var(--tok-s);
+}
+.tok-p {
+  background: var(--tok-p);
+}
+.sigil {
+  display: block;
+  width: calc(var(--s) * 0.12);
+  height: calc(var(--s) * 0.12);
+  margin: 0 auto calc(var(--s) * 0.05);
+  background: var(--tok-s);
+  clip-path: polygon(
+    50% 0,
+    60% 40%,
+    100% 50%,
+    60% 60%,
+    50% 100%,
+    40% 60%,
+    0 50%,
+    40% 40%
+  );
+}
+
+/* sparkles pop where the page lands */
+.twinkle-a,
+.twinkle-b,
+.twinkle-c {
+  position: absolute;
+  width: calc(var(--s) * 0.13);
+  aspect-ratio: 1;
+  background: var(--magic-core);
+  clip-path: polygon(
+    50% 0,
+    58% 42%,
+    100% 50%,
+    58% 58%,
+    50% 100%,
+    42% 58%,
+    0 50%,
+    42% 42%
+  );
+  opacity: 0;
+  animation: pop 7s infinite;
+}
+.twinkle-a {
+  left: 6%;
+  top: 2%;
+}
+.twinkle-b {
+  left: -4%;
+  top: 40%;
+  animation-delay: 0.1s;
+  scale: 0.7;
+}
+.twinkle-c {
+  left: 24%;
+  top: -12%;
+  animation-delay: 0.2s;
+  scale: 0.55;
+}
+@keyframes pop {
+  0%,
+  73% {
+    opacity: 0;
+    transform: scale(0) rotate(0deg);
+  }
+  77% {
+    opacity: 1;
+    transform: scale(1.2) rotate(45deg);
+  }
+  85%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3) rotate(90deg);
   }
 }
 
 /* ---------- entrance ---------- */
 .enter {
-  animation: enter 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: enter 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 @keyframes enter {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(12px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .floor,
-  .key,
-  .key-body,
-  .enter,
-  .pulse {
-    animation: none;
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+  }
+  .layer {
+    transform: scale(1.05);
   }
 }
