@@ -1,0 +1,2 @@
+# Worker runtime secrets for `pnpm dev` (copy to .dev.vars). Read via `import { env } from "cloudflare:workers"`.
+# EXAMPLE_SECRET=
