@@ -7,6 +7,7 @@ import {
   Scripts,
 } from '@tanstack/react-router'
 import css from '../styles.css?url'
+import { SITE_URL } from '../site'
 
 const title = 'Hrustinszki Ádám'
 const description = 'Fullstack web developer. New site coming soon.'
@@ -21,10 +22,12 @@ export const Route = createRootRoute({
       { name: 'theme-color', content: '#07080a' },
       { property: 'og:title', content: title },
       { property: 'og:description', content: description },
+      { property: 'og:url', content: SITE_URL },
     ],
     links: [
       { rel: 'stylesheet', href: css },
       { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+      { rel: 'canonical', href: SITE_URL },
       { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
       {
         rel: 'stylesheet',
