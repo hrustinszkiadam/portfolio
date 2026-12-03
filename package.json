@@ -12,7 +12,11 @@
     "format:check": "prettier --check .",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "wrangler d1 migrations apply www --local",
-    "prepare": "husky"
+    "prepare": "husky",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "typecheck": "tsc --noEmit",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck"
   },
   "dependencies": {
     "@tanstack/react-router": "^1.170.46",
@@ -26,15 +30,17 @@
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/eslint-config": "^0.5.0",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "drizzle-kit": "^0.31.11",
+    "eslint": "^10.16.0",
     "husky": "^9.1.7",
     "prettier": "^3.10.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "^4.3.5",
-    "typescript": "^7.0.2",
+    "typescript": "^6.0.3",
     "vite": "^8.4.1",
     "wrangler": "^4.170.0"
   }

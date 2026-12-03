@@ -1,13 +1,13 @@
 /// <reference types="vite/client" />
-import type { ReactNode } from 'react';
 import {
-  createRootRoute,
   HeadContent,
   Outlet,
   Scripts,
+  createRootRoute,
 } from '@tanstack/react-router';
 import css from '../styles.css?url';
 import { SITE_URL } from '../site';
+import type { ReactNode } from 'react';
 
 const title = 'Hrustinszki Ádám';
 const description = 'Fullstack web developer. New site coming soon.';
