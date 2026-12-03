@@ -31,14 +31,14 @@ function ComingSoon() {
           </span>
         </a>
         <span className='flex items-center gap-2 font-mono text-xs text-ink/60'>
-          <span className='size-2 animate-pulse rounded-full bg-acid' />
+          <span className='size-2 animate-pulse rounded-full bg-blue' />
           building
         </span>
       </header>
 
       <section className='relative z-10 flex flex-1 flex-col items-center justify-center gap-14 px-6 pb-24 text-center'>
         <div
-          className='scene relative grid place-items-center'
+          className='scene relative grid place-items-center select-none'
           aria-hidden
         >
           <div className='glow' />

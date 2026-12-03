@@ -5,7 +5,7 @@
 @theme {
   --color-ink: #f3f4ef;
   --color-void: #07080a;
-  --color-acid: #c6ff3d;
+  --color-blue: #2f5bff;
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
 }
@@ -15,10 +15,10 @@
   inset: 45% -50% -40%;
   transform: perspective(600px) rotateX(62deg);
   background:
-    linear-gradient(to right, rgb(198 255 61 / 0.14) 1px, transparent 1px) 0 0 /
+    linear-gradient(to right, rgb(47 91 255 / 0.22) 1px, transparent 1px) 0 0 /
       64px 64px,
-    linear-gradient(to bottom, rgb(198 255 61 / 0.14) 1px, transparent 1px) 0
-      0 / 64px 64px;
+    linear-gradient(to bottom, rgb(47 91 255 / 0.22) 1px, transparent 1px) 0 0 /
+      64px 64px;
   mask-image: linear-gradient(
     to bottom,
     transparent,
@@ -71,7 +71,7 @@
 }
 .cube > .f5 {
   transform: rotateX(90deg) translateZ(calc(var(--s) / 2));
-  background: var(--color-acid);
+  background: var(--color-blue);
 }
 .cube > .f6 {
   transform: rotateX(-90deg) translateZ(calc(var(--s) / 2));
@@ -98,7 +98,7 @@
   width: 60vmin;
   height: 60vmin;
   border-radius: 50%;
-  background: radial-gradient(circle, rgb(198 255 61 / 0.16), transparent 65%);
+  background: radial-gradient(circle, rgb(47 91 255 / 0.28), transparent 65%);
   filter: blur(20px);
 }
 .enter {
