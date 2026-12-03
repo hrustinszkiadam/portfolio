@@ -20,7 +20,7 @@ export const Route = createRootRoute({
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       { title },
       { name: 'description', content: description },
-      { name: 'theme-color', content: '#07080a' },
+      { name: 'theme-color', content: '#06070f' },
       { property: 'og:title', content: title },
       { property: 'og:description', content: description },
       { property: 'og:url', content: SITE_URL },
