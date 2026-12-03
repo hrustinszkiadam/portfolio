@@ -1,16 +1,16 @@
 /// <reference types="vite/client" />
-import type { ReactNode } from 'react'
+import type { ReactNode } from 'react';
 import {
   createRootRoute,
   HeadContent,
   Outlet,
   Scripts,
-} from '@tanstack/react-router'
-import css from '../styles.css?url'
-import { SITE_URL } from '../site'
+} from '@tanstack/react-router';
+import css from '../styles.css?url';
+import { SITE_URL } from '../site';
 
-const title = 'Hrustinszki Ádám'
-const description = 'Fullstack web developer. New site coming soon.'
+const title = 'Hrustinszki Ádám';
+const description = 'Fullstack web developer. New site coming soon.';
 
 export const Route = createRootRoute({
   head: () => ({
@@ -40,18 +40,21 @@ export const Route = createRootRoute({
       <Outlet />
     </RootDocument>
   ),
-})
+});
 
 function RootDocument({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className="bg-void text-ink antialiased">
+    <html
+      lang='en'
+      className='bg-void text-ink antialiased'
+    >
       <head>
         <HeadContent />
       </head>
-      <body className="font-sans">
+      <body className='font-sans'>
         {children}
         <Scripts />
       </body>
     </html>
-  )
+  );
 }
