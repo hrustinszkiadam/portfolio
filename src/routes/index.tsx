@@ -53,6 +53,9 @@ function ComingSoon() {
         </div>
 
         <div className='enter max-w-2xl [animation-delay:150ms]'>
+          <p className='mb-4 font-mono text-sm tracking-wide text-blue uppercase md:text-base'>
+            Fullstack web developer
+          </p>
           <h1 className='text-5xl font-semibold tracking-tighter text-balance md:text-7xl'>
             Adam Hrustinszki
           </h1>
