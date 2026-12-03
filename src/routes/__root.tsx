@@ -6,6 +6,8 @@ import {
   createRootRoute,
 } from '@tanstack/react-router';
 import css from '../styles.css?url';
+import serif from '@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-normal.woff2?url';
+import mono from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url';
 import { SITE_URL } from '../site';
 import type { ReactNode } from 'react';
 import { THEME_COLOURS, THEME_SCRIPT } from '../components/theme';
@@ -54,6 +56,22 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: 'stylesheet', href: css },
+      /* the title and the eyebrow fonts are needed for the first paint:
+         fetch them alongside the stylesheet instead of after it */
+      {
+        rel: 'preload',
+        href: serif,
+        as: 'font',
+        type: 'font/woff2',
+        crossOrigin: 'anonymous',
+      },
+      {
+        rel: 'preload',
+        href: mono,
+        as: 'font',
+        type: 'font/woff2',
+        crossOrigin: 'anonymous',
+      },
       { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
       { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
       { rel: 'canonical', href: SITE_URL },

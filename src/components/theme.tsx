@@ -3,7 +3,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 export type Theme = 'day' | 'night';
 
 export const THEME_COLOURS: Record<Theme, string> = {
-  day: '#4b8ce6',
+  day: '#3f7fd6',
   night: '#0b1838',
 };
 
