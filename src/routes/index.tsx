@@ -1,0 +1,53 @@
+import { createFileRoute } from '@tanstack/react-router'
+
+export const Route = createFileRoute('/')({ component: ComingSoon })
+
+function ComingSoon() {
+  return (
+    <main className="relative flex min-h-dvh flex-col overflow-hidden">
+      <div className="floor" aria-hidden />
+
+      <header className="enter relative z-10 flex items-center justify-between px-6 py-6 md:px-12">
+        <a href="/" className="flex items-center gap-3" aria-label="Home">
+          <img src="/logo.svg" alt="" width={32} height={32} />
+          <span className="font-mono text-sm tracking-tight">
+            hrustinszki.adam
+          </span>
+        </a>
+        <span className="text-ink/60 flex items-center gap-2 font-mono text-xs">
+          <span className="bg-acid size-2 animate-pulse rounded-full" />
+          building
+        </span>
+      </header>
+
+      <section className="relative z-10 flex flex-1 flex-col items-center justify-center gap-14 px-6 pb-24 text-center">
+        <div className="scene relative grid place-items-center" aria-hidden>
+          <div className="glow" />
+          <div className="cube">
+            <div className="f1">h</div>
+            <div className="f2">a</div>
+            <div className="f3">h</div>
+            <div className="f4">a</div>
+            <div className="f5" />
+            <div className="f6" />
+          </div>
+        </div>
+
+        <div className="enter max-w-2xl [animation-delay:150ms]">
+          <h1 className="text-5xl font-semibold tracking-tighter text-balance md:text-7xl">
+            Hrustinszki Ádám
+          </h1>
+          <p className="text-ink/65 mt-5 text-lg text-pretty md:text-xl">
+            A new portfolio is under construction. Projects, work and a CV you
+            can walk around in.
+          </p>
+        </div>
+      </section>
+
+      <footer className="text-ink/40 relative z-10 flex justify-between px-6 py-6 font-mono text-xs md:px-12">
+        <span>© {new Date().getFullYear()}</span>
+        <span>v0 / coming soon</span>
+      </footer>
+    </main>
+  )
+}

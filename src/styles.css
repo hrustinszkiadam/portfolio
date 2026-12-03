@@ -1,0 +1,121 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-ink: #f3f4ef;
+  --color-void: #07080a;
+  --color-acid: #c6ff3d;
+  --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
+}
+
+.floor {
+  position: absolute;
+  inset: 45% -50% -40%;
+  transform: perspective(600px) rotateX(62deg);
+  background:
+    linear-gradient(to right, rgb(198 255 61 / 0.14) 1px, transparent 1px) 0 0 /
+      64px 64px,
+    linear-gradient(to bottom, rgb(198 255 61 / 0.14) 1px, transparent 1px) 0
+      0 / 64px 64px;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black 30%,
+    black 60%,
+    transparent
+  );
+  animation: floor 4s linear infinite;
+}
+@keyframes floor {
+  to {
+    background-position:
+      0 64px,
+      0 64px;
+  }
+}
+
+.scene {
+  perspective: 900px;
+}
+.cube {
+  --s: clamp(120px, 22vw, 200px);
+  width: var(--s);
+  height: var(--s);
+  position: relative;
+  transform-style: preserve-3d;
+  animation: spin 14s cubic-bezier(0.6, 0, 0.4, 1) infinite;
+}
+.cube > div {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgb(243 244 239 / 0.14);
+  background: rgb(18 21 26 / 0.85);
+  font: 600 calc(var(--s) * 0.42)/1 var(--font-mono);
+  color: var(--color-ink);
+}
+.cube > .f1 {
+  transform: translateZ(calc(var(--s) / 2));
+}
+.cube > .f2 {
+  transform: rotateY(90deg) translateZ(calc(var(--s) / 2));
+}
+.cube > .f3 {
+  transform: rotateY(180deg) translateZ(calc(var(--s) / 2));
+}
+.cube > .f4 {
+  transform: rotateY(-90deg) translateZ(calc(var(--s) / 2));
+}
+.cube > .f5 {
+  transform: rotateX(90deg) translateZ(calc(var(--s) / 2));
+  background: var(--color-acid);
+}
+.cube > .f6 {
+  transform: rotateX(-90deg) translateZ(calc(var(--s) / 2));
+}
+@keyframes spin {
+  0% {
+    transform: rotateX(-28deg) rotateY(45deg);
+  }
+  25% {
+    transform: rotateX(-28deg) rotateY(135deg);
+  }
+  50% {
+    transform: rotateX(-28deg) rotateY(225deg);
+  }
+  75% {
+    transform: rotateX(-28deg) rotateY(315deg);
+  }
+  100% {
+    transform: rotateX(-28deg) rotateY(405deg);
+  }
+}
+.glow {
+  position: absolute;
+  width: 60vmin;
+  height: 60vmin;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(198 255 61 / 0.16), transparent 65%);
+  filter: blur(20px);
+}
+.enter {
+  animation: enter 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floor,
+  .cube,
+  .enter {
+    animation: none;
+  }
+  .cube {
+    transform: rotateX(-28deg) rotateY(45deg);
+  }
+}
