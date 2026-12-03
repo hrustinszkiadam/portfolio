@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "www",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "@tanstack/react-start/server-entry",
+  "observability": { "enabled": true },
+  // Uncomment once a D1 database exists: wrangler d1 create www
+  // "d1_databases": [{ "binding": "DB", "database_name": "www", "database_id": "", "migrations_dir": "drizzle" }]
+}
