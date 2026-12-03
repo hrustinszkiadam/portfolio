@@ -54,7 +54,7 @@ function ComingSoon() {
 
         <div className='enter max-w-2xl [animation-delay:150ms]'>
           <h1 className='text-5xl font-semibold tracking-tighter text-balance md:text-7xl'>
-            Hrustinszki Ádám
+            Ádám Hrustinszki
           </h1>
           <p className='mt-5 text-lg text-pretty text-ink/65 md:text-xl'>
             A new portfolio is under construction. Projects, work and a CV you
