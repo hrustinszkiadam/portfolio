@@ -6,6 +6,12 @@
   "main": "@tanstack/react-start/server-entry",
   "observability": { "enabled": true },
   "routes": [{ "pattern": "hrustinszki.com", "custom_domain": true }],
-  // Uncomment once a D1 database exists: wrangler d1 create www
-  // "d1_databases": [{ "binding": "DB", "database_name": "www", "database_id": "", "migrations_dir": "drizzle" }]
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "www",
+      "database_id": "7dbd3cc5-368c-4145-993b-82fc60990022",
+      "migrations_dir": "drizzle",
+    },
+  ],
 }
