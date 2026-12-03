@@ -16,6 +16,9 @@
 }
 
 /* ---------- palettes ---------- */
+/* day: golden hour. A low sun from the left fills the air with warm light;
+   everything is lit from one side and glows at its edges, where the night
+   is dark and lit only in points */
 /* day: a Frieren-style clear sky; blue, white and green, gold for magic */
 :root {
   color-scheme: light;
@@ -23,56 +26,56 @@
   --halo: rgb(255 255 255 / 0.9);
   --chip-bg: rgb(255 255 255 / 0.45);
   --chip-border: rgb(255 255 255 / 0.85);
-  --page-bg: #4b8ce6;
+  --page-bg: #3f7fd6;
 
-  --sky-0: #4b8ce6;
-  --sky-1: #6aa6ee;
-  --sky-2: #9cc8f4;
-  --sky-3: #cfe5f9;
-  --sky-4: #f1f8fd;
-  --wisp: rgb(255 255 255 / 0.7);
-  --dragon: #6f87b6;
-  --dragon-far: #8ea4cc;
-  --dragon-rim: transparent;
-  --cloud-shade-0: #d6e4f6;
-  --cloud-shade-1: #98b3dc;
-  --cloud-mid: #f7faff;
-  --cloud-lit: #ffffff;
-  --far-0: #8eabd6;
-  --far-1: #cddff1;
-  --far-lit-0: #b3c9e8;
-  --far-lit-1: #e0ebf7;
-  --snow: #d5e1f1;
-  --snow-lit: #ffffff;
-  --mist: #ffffff;
-  --mid-0: #4f8299;
-  --mid-1: #7aa6b3;
-  --mid-lit-0: #77a8a9;
-  --mid-lit-1: #9cc4c2;
-  --forest: #45788f;
-  --lake-0: #e6f3fc;
-  --lake-1: #9fcaee;
-  --lake-2: #5d93d4;
-  --shore: rgb(255 255 255 / 0.7);
+  --sky-0: #3f7fd6;
+  --sky-1: #6fa3e0;
+  --sky-2: #e7d3cf;
+  --sky-3: #f8e2c4;
+  --sky-4: #fff0d6;
+  --wisp: rgb(255 236 205 / 0.7);
+  --dragon: #7a74a8;
+  --dragon-far: #9a90bb;
+  --dragon-rim: #ffd9a0;
+  --cloud-shade-0: #f3cdb6;
+  --cloud-shade-1: #a99cc9;
+  --cloud-mid: #fff0dc;
+  --cloud-lit: #fffaf0;
+  --far-0: #8d9ad0;
+  --far-1: #e2cfc8;
+  --far-lit-0: #ead0bd;
+  --far-lit-1: #fff0dc;
+  --snow: #e2d3e4;
+  --snow-lit: #fff1da;
+  --mist: #fff6ea;
+  --mid-0: #5d7d8e;
+  --mid-1: #9aa896;
+  --mid-lit-0: #b9ad7c;
+  --mid-lit-1: #dccc9c;
+  --forest: #557587;
+  --lake-0: #fdf2dc;
+  --lake-1: #c9d6e6;
+  --lake-2: #7d9dd0;
+  --shore: rgb(255 240 210 / 0.75);
   --reflection: 0.3;
-  --shimmer: #ffffff;
-  --smoke: rgb(255 255 255 / 0.85);
+  --shimmer: #fff3d2;
+  --smoke: rgb(255 244 225 / 0.85);
 
-  --stone: #eee9df;
-  --stone-shade: #bcbac4;
+  --stone: #f7e6ca;
+  --stone-shade: #b6a8ba;
   --slate: #5a7fd8;
   --slate-shade: #3653a8;
   --glass: #3a4060;
-  --plaster: #f6eedd;
-  --plaster-shade: #cfc2a9;
+  --plaster: #fbe8c8;
+  --plaster-shade: #c8ae9d;
   --timber: #5b3d2c;
   --roof: #a9573d;
   --roof-shade: #76392a;
   --sign: #e2a93b;
-  --castle: #cdd9e6;
-  --castle-shade: #a2b5cc;
-  --castle-roof: #8aa3da;
-  --castle-roof-shade: #6b86c2;
+  --castle: #ecd6bd;
+  --castle-shade: #a9a3c1;
+  --castle-roof: #8e96cf;
+  --castle-roof-shade: #6c74ae;
   --far-roof: #b9827a;
   --wood: #a8714a;
   --wood-shade: #7a4e33;
@@ -85,23 +88,52 @@
   --boat-rim: #d9a777;
   --boat-oar: #f0c48c;
 
-  --near: #5f9a52;
-  --near-crest: #8fc266;
-  --road: #e4d6ae;
-  --road-edge: #b9a57b;
-  --tree-shadow: #4a8445;
+  --near: #76984e;
+  --near-crest: #b8bb62;
+  --road: #eed2a0;
+  --road-edge: #b9986a;
+  --tree-shadow: #4d7849;
   --trunk: #7a5a43;
+  --mage-hair: #f7f8fc;
+  --mage-hair-shade: #bcc5dc;
+  --mage-hair-shine: #ffffff;
+  --mage-skin: #fbe0cf;
+  --mage-skin-shade: #e9bba5;
+  --mage-blush: #ff8fa3;
+  --mage-eye: #3b9b72;
+  --mage-line: #1c2442;
+  --mage-dress: #ffffff;
+  --mage-dress-shade: #d6dbe6;
+  --mage-gold: #d4a73c;
+  --mage-gem: #d2323c;
+  --mage-shirt: #23252f;
+  --mage-mouth: #8a2f3c;
+  --mage-tongue: #ff8a96;
+  --mage-stem: #3f7d3a;
+  --mage-bloom-0: #ff9fc4;
+  --mage-bloom-1: #ffffff;
+  --mage-bloom-2: #8fb6ff;
+  --mage-bloom-3: #ffd75e;
+  --mage-cloak: #2346b8;
+  --mage-cloak-in: #16276b;
+  --mage-stocking: #1c1d26;
+  --mage-boot: #5b3a2c;
+  --mage-wand: #9a6a45;
+  --mage-glow: #9fd6ff;
+  --mage-aura: #fff3cf;
+  --mage-spark: #ffffff;
+  --mage-shadow: #4d7849;
   --trunk-shade: #55402f;
-  --tree-0: #3b7146;
-  --tree-1: #5f9a4c;
-  --tree-2: #97cb69;
+  --tree-0: #3d6944;
+  --tree-1: #729748;
+  --tree-2: #cccf6c;
   --stem: #3f7a45;
-  --meadow-0: #4f8c48;
-  --meadow-1: #3b7440;
-  --meadow-2: #1f4529;
-  --meadow-crest: #79b15c;
-  --grass: #3e7843;
-  --grass-lit: #97c96b;
+  --meadow-0: #6b8f4a;
+  --meadow-1: #4d6f42;
+  --meadow-2: #22432f;
+  --meadow-crest: #a9b660;
+  --grass: #4c7340;
+  --grass-lit: #dccf74;
   --flower-a: #5b8def;
   --flower-b: #ffffff;
   --flower-c: #9dbcff;
@@ -112,15 +144,34 @@
   --magic-glow: rgb(226 160 40);
   --magic-core: #fff1c2;
   --spark-glow: rgb(242 184 75 / 0.75);
-  --cover: #2443b8;
-  --cover-trim: #e8b04a;
-  --paper: #fbf5e6;
-  --paper-shade: #e8dcbd;
-  --tok-k: #2f5bff;
-  --tok-s: #d1931f;
-  --tok-p: #9aa3b5;
-  --outline: #0b1233;
-  --ribbon: #d9534a;
+  --cover: #1e3388;
+  --cover-hi: rgb(150 180 255 / 0.22);
+  --cover-trim: #d6a548;
+  --brass: #c9973c;
+  --brass-hi: #f4d488;
+  --gilt: #e2b250;
+  --paper: #f4e6c4;
+  --paper-shade: #d8bf8a;
+  --age: rgb(140 90 30 / 0.4);
+  --foxing: rgb(150 100 40 / 0.2);
+  --tok-k: #22398f;
+  --tok-s: #a8721c;
+  --tok-p: #7f6a4f;
+  --outline: #140d06;
+  --ribbon: #2747c9;
+  --haze: #fbeedd;
+  --haze-near: 0.24;
+  --sun: #ffdf9a;
+  --bunting-a: #2f5bff;
+  --bunting-b: #f2b84b;
+  --bunting-c: #ffffff;
+  --bunting-d: #d9534a;
+  --beam: 255 226 160;
+  --sunlit: rgb(255 222 150 / 0.85);
+  --glow-wide: 0.24;
+  --glow-near: 0.5;
+  --shade-near: rgb(40 45 95 / 0.3);
+  --vignette: rgb(60 30 30 / 0.2);
 }
 
 /* night: the same world under the moon, lit by windows and lanterns */
@@ -198,6 +249,28 @@
   --road-edge: #4f5468;
   --tree-shadow: #10282a;
   --trunk: #3a2c2a;
+  --mage-hair: #d6def3;
+  --mage-hair-shade: #8792b8;
+  --mage-hair-shine: #f2f5ff;
+  --mage-skin: #cdb9c6;
+  --mage-skin-shade: #a28fa3;
+  --mage-blush: #c97e9a;
+  --mage-eye: #2f7a5a;
+  --mage-line: #080c1f;
+  --mage-dress: #c3cbe6;
+  --mage-dress-shade: #8a95ba;
+  --mage-gold: #8f7a48;
+  --mage-gem: #a3303e;
+  --mage-shirt: #0b0d16;
+  --mage-cloak: #1d3279;
+  --mage-cloak-in: #0f1a45;
+  --mage-stocking: #141a33;
+  --mage-boot: #2d2130;
+  --mage-wand: #5a4038;
+  --mage-glow: #8fc8ff;
+  --mage-aura: #7fa8f0;
+  --mage-spark: #dfe9ff;
+  --mage-shadow: #0b1d1f;
   --trunk-shade: #261d1f;
   --tree-0: #0f2627;
   --tree-1: #183a36;
@@ -219,15 +292,31 @@
   --magic-glow: rgb(255 196 92);
   --magic-core: #ffd77a;
   --spark-glow: rgb(255 196 92 / 0.9);
-  --cover: #1d2f7a;
+  --cover: #18266a;
+  --cover-hi: rgb(255 210 130 / 0.2);
   --cover-trim: #d9a441;
-  --paper: #fff2d2;
-  --paper-shade: #e6cf98;
-  --tok-k: #3d63ff;
-  --tok-s: #c7861a;
-  --tok-p: #8d8a96;
-  --outline: #050a1c;
-  --ribbon: #b8433d;
+  --brass: #b9862f;
+  --brass-hi: #ffd98a;
+  --gilt: #e0a944;
+  --paper: #f6e1b0;
+  --paper-shade: #d9b675;
+  --age: rgb(120 70 20 / 0.45);
+  --foxing: rgb(130 80 30 / 0.22);
+  --tok-k: #2a3f9e;
+  --tok-s: #a5681a;
+  --tok-p: #7a6347;
+  --outline: #0d0803;
+  --ribbon: #2a45b8;
+  --haze: #2b3f74;
+  --haze-near: 0.32;
+  --vignette: rgb(2 6 20 / 0.55);
+  --shade-near: transparent;
+  --glow-wide: 0.12;
+  --glow-near: 0.3;
+  --bunting-a: #2a3f8f;
+  --bunting-b: #9b7a3c;
+  --bunting-c: #8d93ad;
+  --bunting-d: #7d3f45;
 }
 
 :root[data-theme='night'] .day-only,
@@ -313,8 +402,8 @@ button {
   transform: rotate(var(--a));
   background: linear-gradient(
     to right,
-    rgb(255 251 234 / 0.55),
-    rgb(255 251 234 / 0.22) 45%,
+    rgb(var(--beam) / 0.6),
+    rgb(var(--beam) / 0.22) 45%,
     transparent
   );
   clip-path: polygon(0 50%, 100% 0, 100% 100%);
@@ -374,7 +463,7 @@ button {
   position: absolute;
   top: 12vh;
   left: 0;
-  width: clamp(52px, 5vw, 76px);
+  width: clamp(58px, 5.6vw, 86px);
   transform: translateX(70vw);
   animation: dragon 96s linear infinite;
   animation-delay: -36s;
@@ -606,6 +695,96 @@ button {
   }
 }
 
+/* golden hour: pollen and seeds drifting through the sunlight */
+.mote {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff7e0;
+  box-shadow: 0 0 6px 2px rgb(255 214 140 / 0.55);
+  opacity: 0;
+  animation: mote ease-in-out infinite;
+}
+@keyframes mote {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  20% {
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate(calc(var(--dx) * 0.5), -50px);
+  }
+  80% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), -70px);
+  }
+}
+/* village smoke: thinner wisps than the inn's */
+.smoke-thin {
+  animation-duration: 6.2s;
+  animation-name: smoke-thin;
+}
+@keyframes smoke-thin {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+  15% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(9px, -30px) scale(2.4);
+  }
+}
+/* the fishing boat drifts along the far shore and rocks on the swell */
+.sail-drift {
+  animation: sail-drift 80s ease-in-out infinite alternate;
+}
+@keyframes sail-drift {
+  from {
+    transform: translateX(-70px);
+  }
+  to {
+    transform: translateX(70px);
+  }
+}
+.sail-rock {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sail-rock 4.6s ease-in-out infinite alternate;
+}
+@keyframes sail-rock {
+  from {
+    transform: rotate(-2.5deg);
+  }
+  to {
+    transform: rotate(2.5deg);
+  }
+}
+
+/* shadows of passing clouds: soft dark ellipses sliding across */
+.cloud-shadow {
+  position: absolute;
+  left: 0;
+  aspect-ratio: 4;
+  background: radial-gradient(closest-side, rgb(40 45 95 / 0.24), transparent);
+  will-change: transform;
+  animation: cloud-shadow linear infinite;
+}
+@keyframes cloud-shadow {
+  from {
+    transform: translateX(-80vw);
+  }
+  to {
+    transform: translateX(130vw);
+  }
+}
+
 .moon {
   --m: clamp(26px, 3vw, 46px);
   position: absolute;
@@ -689,9 +868,28 @@ button {
   }
 }
 
+/* ---------- depth ---------- */
+/* air between the reader and the far hills: each veil pales everything
+   painted before it toward the sky's colour */
+.veil-far {
+  opacity: 0.55;
+}
+.veil-mid {
+  opacity: var(--haze-near);
+}
+/* the edges of the reader's view fall off, so the eye rests on the book */
+.vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, var(--shade-near), transparent 28%),
+    radial-gradient(130% 95% at 50% 62%, transparent 55%, var(--vignette));
+  pointer-events: none;
+}
+
 /* ---------- relic: a grimoire over a spell circle ---------- */
 .relic {
-  --s: clamp(84px, min(11vw, 15vh), 140px);
+  --s: clamp(66px, min(8.4vw, 11.5vh), 108px);
   position: relative;
   width: calc(var(--s) * 2.8);
   height: calc(var(--s) * 1.9);
@@ -699,13 +897,16 @@ button {
   animation: ignite 1.2s 0.6s ease-out both;
 }
 /* a warm pool of light behind the book at night */
-:root[data-theme='night'] .relic::before {
+.relic::before {
   content: '';
   position: absolute;
   left: 15%;
   right: 15%;
   top: 0;
   bottom: 10%;
+  background: radial-gradient(closest-side, var(--sunlit), transparent);
+}
+:root[data-theme='night'] .relic::before {
   background: radial-gradient(
     closest-side,
     rgb(255 200 110 / 0.45),
@@ -816,11 +1017,11 @@ button {
   stroke-linecap: round;
 }
 .glow-wide * {
-  stroke-opacity: 0.12;
+  stroke-opacity: var(--glow-wide);
   stroke-width: 9px;
 }
 .glow-near * {
-  stroke-opacity: 0.3;
+  stroke-opacity: var(--glow-near);
   stroke-width: 4px;
 }
 @keyframes charge {
@@ -901,13 +1102,27 @@ button {
   width: calc(var(--s) * 1.7);
   height: calc(var(--s) * 1.05);
   margin-left: calc(var(--s) * -0.85);
-  perspective: 900px;
+  /* a short perspective: the book is right in front of the reader */
+  perspective: calc(var(--s) * 5);
   animation: float 6s ease-in-out infinite;
 }
 @keyframes float {
   50% {
     transform: translateY(calc(var(--s) * -0.08));
   }
+}
+/* the book's own light: sunlight caught and thrown back by day, a warm
+   lamp-like glow by night */
+.float::before {
+  content: '';
+  position: absolute;
+  inset: -30% -20%;
+  background: radial-gradient(
+    closest-side,
+    rgb(255 210 110 / 0.7),
+    rgb(255 200 100 / 0.25) 60%,
+    transparent
+  );
 }
 :root[data-theme='night'] .float::before {
   content: '';
@@ -947,21 +1162,72 @@ button {
   width: 50%;
   backface-visibility: hidden;
 }
+/* worn leather: scuffed lighter where hands have held it for centuries,
+   a gold-tooled double frame, and brass guards on the outer corners */
 .cover {
-  top: -5%;
-  bottom: -5%;
-  width: 52%;
-  background: var(--cover);
+  top: -8%;
+  bottom: -8%;
+  width: 54%;
+  background:
+    radial-gradient(60% 40% at 30% 30%, var(--cover-hi), transparent),
+    radial-gradient(50% 30% at 70% 80%, var(--cover-hi), transparent),
+    var(--cover);
   box-shadow:
     0 0 0 1.5px var(--outline),
-    inset 0 0 0 calc(var(--s) * 0.022) var(--cover-trim);
+    inset 0 0 0 calc(var(--s) * 0.03) var(--cover),
+    inset 0 0 0 calc(var(--s) * 0.04) var(--cover-trim),
+    inset 0 0 0 calc(var(--s) * 0.055) var(--cover),
+    inset 0 0 0 calc(var(--s) * 0.062) var(--cover-trim),
+    inset 0 0 calc(var(--s) * 0.12) rgb(0 0 0 / 0.45);
 }
+.cover::after {
+  --c:
+    var(--brass) 0 7%, var(--brass-hi) 7% 8.5%, var(--outline) 8.5% 9.5%,
+    transparent 9.5%;
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(var(--a1), var(--c)), linear-gradient(var(--a2), var(--c));
+}
+.cover-l {
+  --a1: 135deg;
+  --a2: 45deg;
+}
+.cover-r {
+  --a1: 225deg;
+  --a2: 315deg;
+}
+/* the page block's edges are gilt, ruled leaf by leaf */
 .stack {
   top: 1.5%;
   bottom: -2.5%;
   width: 50.5%;
-  background: var(--paper-shade);
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 2px,
+      rgb(120 70 10 / 0.35) 2px 3px
+    ),
+    var(--gilt);
   box-shadow: 0 0 0 1.25px var(--outline);
+}
+/* a silk ribbon marks the page, lying in the gutter and hanging out
+   past the foot of the book */
+.ribbon {
+  position: absolute;
+  top: 90%;
+  bottom: -18%;
+  left: 50.6%;
+  width: 2.6%;
+  background: linear-gradient(
+    to right,
+    var(--ribbon),
+    color-mix(in srgb, var(--ribbon) 60%, black)
+  );
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 94%, 0 100%);
+  transform: translateZ(1px);
 }
 .page {
   top: 0;
@@ -1125,19 +1391,24 @@ button {
   width: 100%;
   padding: 10% 9%;
 }
+/* old vellum: foxed with spots, browned toward its edges */
+.sheet {
+  --spots:
+    radial-gradient(4% 3% at 72% 18%, var(--foxing), transparent),
+    radial-gradient(6% 4% at 30% 82%, var(--foxing), transparent),
+    radial-gradient(3% 2% at 84% 64%, var(--foxing), transparent),
+    radial-gradient(18% 12% at 88% 92%, var(--foxing), transparent);
+  box-shadow: inset 0 0 calc(var(--s) * 0.14) var(--age);
+}
 .sheet-l {
-  background: linear-gradient(
-    to left,
-    var(--paper-shade) 0 12%,
-    var(--paper) 12%
-  );
+  background:
+    var(--spots),
+    linear-gradient(to left, var(--paper-shade) 0 12%, var(--paper) 12%);
 }
 .sheet-r {
-  background: linear-gradient(
-    to right,
-    var(--paper-shade) 0 12%,
-    var(--paper) 12%
-  );
+  background:
+    var(--spots),
+    linear-gradient(to right, var(--paper-shade) 0 12%, var(--paper) 12%);
 }
 /* a half shows its part of a whole page: twice as wide, so the padding
    doubles too (percentages resolve against the half) */
@@ -1151,9 +1422,10 @@ button {
 }
 .sheet i {
   display: block;
-  height: calc(var(--s) * 0.032);
-  margin-bottom: calc(var(--s) * 0.032);
-  border-radius: 99px;
+  height: calc(var(--s) * 0.026);
+  margin-bottom: calc(var(--s) * 0.038);
+  border-radius: 40% 60% 50% 50%;
+  opacity: 0.88;
 }
 .tok-k {
   --c: var(--tok-k);
@@ -1173,7 +1445,7 @@ button {
   width: calc(var(--s) * 0.12);
   height: calc(var(--s) * 0.12);
   margin: 0 auto calc(var(--s) * 0.05);
-  --c: var(--tok-s);
+  --c: var(--gilt);
   clip-path: polygon(
     50% 0,
     60% 40%,
@@ -1184,6 +1456,60 @@ button {
     0 50%,
     40% 40%
   );
+}
+
+/* by day the low sun catches the brass corners and the gilt edges: a
+   glint flares on one, then the other */
+.sun-glint {
+  position: absolute;
+  width: calc(var(--s) * 0.22);
+  aspect-ratio: 1;
+  margin: calc(var(--s) * -0.11);
+  background: radial-gradient(
+    closest-side,
+    #fff,
+    rgb(255 236 180 / 0.6) 30%,
+    transparent
+  );
+  clip-path: polygon(
+    50% 0,
+    54% 46%,
+    100% 50%,
+    54% 54%,
+    50% 100%,
+    46% 54%,
+    0 50%,
+    46% 46%
+  );
+  opacity: 0;
+  animation: sun-glint 6s ease-in-out infinite;
+}
+.sun-glint:nth-of-type(1) {
+  left: 4%;
+  top: 92%;
+}
+.sun-glint:nth-of-type(2) {
+  left: 97%;
+  top: 4%;
+  animation-delay: -3s;
+}
+.sun-glint:nth-of-type(3) {
+  left: 30%;
+  top: 99%;
+  animation-delay: -1.4s;
+  scale: 0.6;
+}
+@keyframes sun-glint {
+  0%,
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(0.2) rotate(0deg);
+  }
+  80% {
+    opacity: 1;
+    transform: scale(1) rotate(20deg);
+  }
 }
 
 /* sparkles pop where the page lands */
@@ -1295,9 +1621,20 @@ button {
   }
   /* particles stay where they are and glimmer */
   .petal,
-  .firefly {
+  .firefly,
+  .mote {
     animation-name: glimmer;
     animation-timing-function: ease-in-out;
+  }
+  .sun-glint {
+    animation-name: glimmer;
+  }
+  .sail-drift,
+  .sail-rock {
+    animation: none;
+  }
+  .cloud-shadow {
+    display: none;
   }
   .smoke {
     animation-name: puff;
@@ -1433,6 +1770,151 @@ button {
 @media (prefers-reduced-motion: reduce) {
   .boat {
     animation: none;
+  }
+}
+
+/* the mage by the tree: by day she bobs through her leap among nodding
+   flowers and rising petals, by night she breathes slowly in her sleep */
+.mage-leap,
+.mage-breathe,
+.mage-bloom,
+.mage-petal,
+.mage-glint {
+  transform-box: fill-box;
+}
+.mage-leap {
+  transform-origin: 50% 50%;
+  animation: mage-leap 1.8s ease-in-out infinite alternate;
+}
+@keyframes mage-leap {
+  from {
+    transform: translateY(1.4px) rotate(1.5deg);
+  }
+  to {
+    transform: translateY(-2.2px) rotate(-1.5deg);
+  }
+}
+.mage-bloom {
+  transform-origin: 50% 100%;
+  animation: mage-bloom 2.6s ease-in-out infinite alternate;
+}
+@keyframes mage-bloom {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+.mage-petal {
+  animation: mage-petal 3.6s ease-out infinite;
+}
+@keyframes mage-petal {
+  from {
+    transform: translate(0, 4px) rotate(0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(3px, -10px) rotate(120deg);
+    opacity: 0;
+  }
+}
+.mage-glint {
+  transform-origin: 50% 50%;
+  animation: mage-glint 2s ease-in-out infinite;
+}
+@keyframes mage-glint {
+  0%,
+  100% {
+    transform: scale(0.4);
+    opacity: 0.3;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+}
+.mage-glow {
+  animation: mage-glow 3.2s ease-in-out infinite alternate;
+}
+@keyframes mage-glow {
+  from {
+    opacity: calc(var(--g) * 0.65);
+  }
+  to {
+    opacity: var(--g);
+  }
+}
+.mage-breathe {
+  transform-origin: 30% 100%;
+  animation: mage-breathe 4.2s ease-in-out infinite alternate;
+}
+@keyframes mage-breathe {
+  from {
+    transform: scale(1, 1);
+  }
+  to {
+    transform: scale(1.008, 1.025);
+  }
+}
+.mage-z {
+  animation: mage-z 4.4s ease-in-out infinite;
+}
+@keyframes mage-z {
+  from {
+    transform: translate(-2px, 4px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.9;
+  }
+  to {
+    transform: translate(3px, -6px);
+    opacity: 0;
+  }
+}
+/* portrait screens crop the tree out of view: let her rest there */
+:root[data-theme='night'] .mage-aura {
+  opacity: 0.7;
+}
+@media (max-aspect-ratio: 1/1) {
+  .mage {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mage-leap,
+  .mage-breathe,
+  .mage-bloom,
+  .mage-petal {
+    animation: none;
+  }
+  .mage-glint {
+    animation-name: mage-twinkle;
+  }
+  .mage-z {
+    animation-name: mage-fade;
+  }
+}
+@keyframes mage-twinkle {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes mage-fade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.9;
   }
 }
 

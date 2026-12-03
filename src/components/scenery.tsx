@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
+import { Mage } from './mage';
 
 /*
  * A Frieren-style landscape with a day and a night palette. As in the show,
@@ -486,6 +487,64 @@ const FIREFLIES = (() => {
   });
 })();
 
+/* by day: seeds and pollen drifting through the low sun */
+const MOTES = (() => {
+  const rand = rng(61);
+  return Array.from({ length: 18 }, () => {
+    const size = `${r1(2 + rand() * 2.5)}px`;
+    return {
+      left: `${r1(2 + rand() * 96)}%`,
+      bottom: `${r1(8 + rand() * 40)}%`,
+      width: size,
+      height: size,
+      animationDuration: `${r1(14 + rand() * 10)}s`,
+      animationDelay: `${r1(rand() * -24)}s`,
+      '--dx': `${r1(60 + rand() * 120)}px`,
+    };
+  });
+})();
+
+/* village chimney tops as [x, y]: on the plastered house and the far
+   wooden one */
+const VILLAGE_CHIMNEYS: [number, number][] = [
+  [VILLAGE_X - 4, 612],
+  [VILLAGE_X + 70, 620],
+];
+
+/* bunting: a sagging line from the chapel's bell tower to the plastered
+   house, with little pennants hanging from it */
+const BUNTING = (() => {
+  const [x0, y0] = [VILLAGE_X + 27, 604];
+  const [x1, y1] = [VILLAGE_X - 21, 616];
+  const sag = 5;
+  const at = (t: number): Pt => [
+    x0 + (x1 - x0) * t,
+    y0 + (y1 - y0) * t + sag * 4 * t * (1 - t),
+  ];
+  const colours = ['bunting-a', 'bunting-b', 'bunting-c', 'bunting-d'];
+  const flags: [string, string][] = [];
+  for (let i = 1; i < 9; i++) {
+    const [ax, ay] = at((i - 0.4) / 9);
+    const [bx, by] = at((i + 0.4) / 9);
+    flags.push([
+      `M${r1(ax)} ${r1(ay)}L${r1(bx)} ${r1(by)}L${r1((ax + bx) / 2)} ${r1((ay + by) / 2 + 3.2)}Z`,
+      colours[i % 4],
+    ]);
+  }
+  return {
+    line: `M${x0} ${y0}Q${(x0 + x1) / 2} ${(y0 + y1) / 2 + sag * 2} ${x1} ${y1}`,
+    flags,
+  };
+})();
+
+/* by day: shadows of the clouds sliding over the hills, as [top %, width
+   vw, duration s, delay s] */
+const CLOUD_SHADOWS: [number, number, number, number][] = [
+  [58, 55, 70, -10],
+  [72, 70, 90, -55],
+  [64, 45, 80, -38],
+];
+
 /* the chimney plume as [dx, dy, radius, opacity] puffs, rising and widening */
 const PLUME: [number, number, number, number][] = [
   [0.0, 0.0, 3.4, 0.85],
@@ -695,18 +754,20 @@ export function Scenery() {
           <radialGradient
             id='sun'
             cx='0.06'
-            cy='0'
-            r='0.6'
+            cy='0.05'
+            r='0.85'
           >
             <stop
               offset='0'
-              stopColor='#fffbea'
-              stopOpacity='0.85'
+              style={{ stopColor: 'var(--sun)', stopOpacity: 0.95 }}
+            />
+            <stop
+              offset='0.4'
+              style={{ stopColor: 'var(--sun)', stopOpacity: 0.35 }}
             />
             <stop
               offset='1'
-              stopColor='#fffbea'
-              stopOpacity='0'
+              style={{ stopColor: 'var(--sun)', stopOpacity: 0 }}
             />
           </radialGradient>
           <radialGradient id='wisp'>
@@ -807,14 +868,6 @@ export function Scenery() {
         <div className='moon night-only' />
       </div>
 
-      {/* a dragon far off, gliding behind the clouds */}
-      <div
-        className='layer'
-        style={{ '--d': 5 } as CSSProperties}
-      >
-        <Dragon />
-      </div>
-
       {/* clouds: soft painted edges */}
       <Layer
         d={7}
@@ -844,6 +897,15 @@ export function Scenery() {
           />
         ))}
       </Layer>
+
+      {/* a dragon gliding over the clouds, the one big creature in this
+          world: in front of them so it is never lost behind them */}
+      <div
+        className='layer'
+        style={{ '--d': 8 } as CSSProperties}
+      >
+        <Dragon />
+      </div>
 
       {/* far range: pale with distance, snow-capped */}
       <Layer d={10}>
@@ -927,6 +989,33 @@ export function Scenery() {
           width={W + 400}
           height={120}
           fill='url(#mist)'
+        />
+      </Layer>
+
+      {/* depth: haze over the far range */}
+      <Layer
+        d={10}
+        className='veil-far'
+      >
+        <defs>
+          <Grad
+            id='veil-far'
+            user
+            y1={300}
+            y2={700}
+            stops={[
+              [0, 'haze', 0],
+              [0.75, 'haze', 1],
+              [1, 'haze', 0],
+            ]}
+          />
+        </defs>
+        <rect
+          x='-200'
+          y='300'
+          width='2000'
+          height='400'
+          fill='url(#veil-far)'
         />
       </Layer>
 
@@ -1024,6 +1113,22 @@ export function Scenery() {
             />
           </radialGradient>
         </defs>
+        {/* thin smoke from the village chimneys */}
+        <g style={paint('smoke')}>
+          {VILLAGE_CHIMNEYS.map(([x, y], c) =>
+            [0, 1, 2].map((i) => (
+              <circle
+                key={`${c}-${i}`}
+                cx={x}
+                cy={y - 1}
+                r={1.8}
+                className='smoke smoke-thin'
+                style={{ animationDelay: `${i * -2.1 - c * 1.3}s` }}
+              />
+            )),
+          )}
+        </g>
+        <SailBoat />
         {/* a permanent plume curling from the chimney, widening and fading
             as it rises; it thickens and thins */}
         <g className='inn'>
@@ -1054,6 +1159,33 @@ export function Scenery() {
             ))}
           </g>
         </g>
+      </Layer>
+
+      {/* depth: haze over the castle, the inn and the lake */}
+      <Layer
+        d={16}
+        className='veil-mid'
+      >
+        <defs>
+          <Grad
+            id='veil-mid'
+            user
+            y1={380}
+            y2={760}
+            stops={[
+              [0, 'haze', 0],
+              [0.7, 'haze', 1],
+              [1, 'haze', 0],
+            ]}
+          />
+        </defs>
+        <rect
+          x='-200'
+          y='380'
+          width='2000'
+          height='380'
+          fill='url(#veil-mid)'
+        />
       </Layer>
 
       {/* near hills, the tree and the road */}
@@ -1118,6 +1250,19 @@ export function Scenery() {
         <Flowers
           items={HILL_FLOWERS}
           stem='stem'
+        />
+      </Layer>
+
+      {/* the mage who lives by the tree, in a layer of her own so her small
+          animations only ever repaint her */}
+      <Layer
+        d={26}
+        className='mage'
+      >
+        <Mage
+          day={[300, r1(yAt(NEAR, 300) + 3)]}
+          night={[243, r1(yAt(NEAR, 243) + 4)]}
+          scale={0.68}
         />
       </Layer>
 
@@ -1192,10 +1337,36 @@ export function Scenery() {
         />
       </Layer>
 
+      {/* shadows of passing clouds slide over the hills and the meadow */}
+      <div
+        className='layer day-only'
+        style={{ '--d': 30 } as CSSProperties}
+      >
+        {CLOUD_SHADOWS.map(([top, width, dur, delay], i) => (
+          <span
+            key={i}
+            className='cloud-shadow'
+            style={{
+              top: `${top}%`,
+              width: `${width}vw`,
+              animationDuration: `${dur}s`,
+              animationDelay: `${delay}s`,
+            }}
+          />
+        ))}
+      </div>
+
       <div
         className='layer'
         style={{ '--d': 48 } as CSSProperties}
       >
+        {MOTES.map((m, i) => (
+          <span
+            key={`m${i}`}
+            className='mote day-only'
+            style={m as CSSProperties}
+          />
+        ))}
         {PETALS.map((p, i) => (
           <span
             key={i}
@@ -1211,6 +1382,9 @@ export function Scenery() {
           />
         ))}
       </div>
+
+      {/* the edges of the reader's view */}
+      <div className='vignette' />
     </div>
   );
 }
@@ -1576,6 +1750,61 @@ function Castle({ still }: { still: boolean }) {
  * A handful of cottages and a chapel in the valley by the shore: a gabled
  * front in plaster, a shaded side wall and roof running off to the right.
  */
+/**
+ * A fishing boat with one sail, drifting slowly back and forth on the far
+ * side of the lake, between the castle and the village.
+ */
+function SailBoat() {
+  return (
+    <g transform={`translate(1150 ${LAKE_Y + 10})`}>
+      <g className='sail-drift'>
+        {/* its reflection, faint and broken */}
+        <path
+          d='M-9 1.5H9M-6 4H6M-3 6.5H3'
+          stroke='var(--shimmer)'
+          strokeWidth='0.8'
+          opacity={0.45}
+        />
+        <g className='sail-rock'>
+          <path
+            d='M-11 -3H11L7 1H-7Z'
+            style={paint('boat')}
+          />
+          <path
+            d='M-11 -3H11L10 -1.6H-10Z'
+            style={paint('boat-shade')}
+          />
+          <path
+            d='M0 -3V-25'
+            stroke='var(--boat-shade)'
+            strokeWidth='0.8'
+          />
+          <path
+            d='M0.8 -24Q9 -14 8 -4H0.8Z'
+            style={paint('plaster')}
+          />
+          <path
+            d='M0.8 -24Q5 -13 4.4 -4H0.8Z'
+            style={paint('plaster-shade')}
+          />
+          <path
+            d='M-0.8 -20Q-6 -12 -7 -4H-0.8Z'
+            style={paint('plaster')}
+          />
+          {/* a lamp at the stern for night fishing */}
+          <circle
+            className='night-only lamplight'
+            cx={-9}
+            cy={-5}
+            r={1.4}
+            fill='#ffcf6b'
+          />
+        </g>
+      </g>
+    </g>
+  );
+}
+
 function Village({ still }: { still: boolean }) {
   const v = VILLAGE_X;
   /* [x, base, width, wall height, gable height, side depth, wooden] */
@@ -1633,6 +1862,31 @@ function Village({ still }: { still: boolean }) {
           </g>
         );
       })}
+
+      {/* chimneys, smoking (the smoke is in the moving layer) */}
+      {VILLAGE_CHIMNEYS.map(([x, y], i) => (
+        <path
+          key={i}
+          d={`M${x - 1.3} ${y + 6}V${y}H${x + 1.3}V${y + 6}Z`}
+          style={paint('roof-shade')}
+        />
+      ))}
+
+      {/* bunting strung from the bell tower down to the nearest house,
+          for whatever the village is celebrating */}
+      <path
+        d={BUNTING.line}
+        fill='none'
+        stroke='var(--timber)'
+        strokeWidth='0.4'
+      />
+      {BUNTING.flags.map(([d, colour], i) => (
+        <path
+          key={i}
+          d={d}
+          style={paint(colour)}
+        />
+      ))}
 
       <path
         d={`M${c} ${cb}V${cb - 16}H${c + 28}V${cb}Z`}

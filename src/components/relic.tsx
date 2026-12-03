@@ -317,6 +317,7 @@ export function Relic() {
           <div className='cover cover-r' />
           <div className='stack stack-l' />
           <div className='stack stack-r' />
+          <div className='ribbon' />
           <div className='page page-l'>
             <Sheet side='l' />
           </div>
@@ -357,6 +358,9 @@ export function Relic() {
             </div>
           </div>
         </div>
+        <span className='sun-glint day-only' />
+        <span className='sun-glint day-only' />
+        <span className='sun-glint day-only' />
         <span className='twinkle-a' />
         <span className='twinkle-b' />
         <span className='twinkle-c' />
