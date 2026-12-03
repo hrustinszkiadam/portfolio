@@ -11,6 +11,7 @@ import type { CSSProperties } from 'react';
 type Pt = [number, number];
 
 const c = (name: string) => `var(--mage-${name})`;
+const r2 = (n: number) => Math.round(n * 100) / 100;
 const fill = (name: string): CSSProperties => ({ fill: c(name) });
 
 /* a filled shape with the dark ink line around it, so she reads at a
@@ -59,6 +60,56 @@ function Limb({ d, w, tone }: { d: string; w: number; tone: string }) {
   );
 }
 
+/* a long wooden staff from its foot (x0, y0) up to just under its head
+   (x1, y1), with gold bands at the neck and a gold cap at the foot */
+function Staff({
+  x0,
+  y0,
+  x1,
+  y1,
+}: {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}) {
+  const len = Math.hypot(x1 - x0, y1 - y0);
+  const ux = (x1 - x0) / len;
+  const uy = (y1 - y0) / len;
+  const at = (t: number) => `${r2(x1 - ux * t)} ${r2(y1 - uy * t)}`;
+  const foot = (t: number) => `${r2(x0 + ux * t)} ${r2(y0 + uy * t)}`;
+  return (
+    <>
+      <Limb
+        d={`M${x0} ${y0}L${x1} ${y1}`}
+        w={1.7}
+        tone='wand'
+      />
+      {/* a lighter grain along the lit side */}
+      <Line
+        d={`M${foot(3)}L${at(4)}`}
+        tone='wand-hi'
+        w={0.45}
+      />
+      <Limb
+        d={`M${at(0)}L${at(2.2)}`}
+        w={2.6}
+        tone='gold'
+      />
+      <Limb
+        d={`M${at(4.4)}L${at(5.6)}`}
+        w={2.3}
+        tone='gold'
+      />
+      <Limb
+        d={`M${foot(0)}L${foot(1.6)}`}
+        w={2.2}
+        tone='gold'
+      />
+    </>
+  );
+}
+
 /* a four-pointed glint of magic */
 function Glint({ x, y, r }: { x: number; y: number; r: number }) {
   const s = r * 0.28;
@@ -94,39 +145,50 @@ function StaffHead({
         className='mage-glow'
         style={{ '--g': glow } as CSSProperties}
       />
-      <circle
-        cx={x}
-        cy={y}
-        r='3.4'
-        fill='none'
-        stroke={c('line')}
-        strokeWidth='2.3'
-      />
-      <circle
-        cx={x}
-        cy={y}
-        r='3.4'
-        fill='none'
-        stroke={c('gold')}
-        strokeWidth='1.1'
+      {/* gold wings curling up either side of the ring */}
+      <S
+        d={`M${x - 1.6} ${y + 4.6}Q${x - 6.4} ${y + 3.6} ${x - 6.6} ${y - 1.4}Q${x - 5} ${y + 1.4} ${x - 3} ${y + 2.4}Z`}
+        tone='gold'
+        w={0.45}
       />
       <S
-        d={`M${x - 1.2} ${y + 3.2}L${x} ${y + 5.6}L${x + 1.2} ${y + 3.2}Z`}
+        d={`M${x + 1.6} ${y + 4.6}Q${x + 6.4} ${y + 3.6} ${x + 6.6} ${y - 1.4}Q${x + 5} ${y + 1.4} ${x + 3} ${y + 2.4}Z`}
+        tone='gold'
+        w={0.45}
+      />
+      <circle
+        cx={x}
+        cy={y}
+        r='4'
+        fill='none'
+        stroke={c('line')}
+        strokeWidth='2.5'
+      />
+      <circle
+        cx={x}
+        cy={y}
+        r='4'
+        fill='none'
+        stroke={c('gold')}
+        strokeWidth='1.3'
+      />
+      <S
+        d={`M${x - 1.4} ${y + 3.8}L${x} ${y + 6.6}L${x + 1.4} ${y + 3.8}Z`}
         tone='gold'
         w={0.4}
       />
       <circle
         cx={x}
         cy={y}
-        r='1.7'
+        r='2.2'
         style={fill('gem')}
         stroke={c('line')}
         strokeWidth='0.45'
       />
       <circle
-        cx={x - 0.5}
-        cy={y - 0.6}
-        r='0.5'
+        cx={x - 0.7}
+        cy={y - 0.8}
+        r='0.6'
         fill='#fff'
         opacity='0.85'
       />
@@ -555,10 +617,11 @@ function Practising() {
             <Head happy />
           </g>
           {/* the staff reaching ahead of her, the spell spilling from it */}
-          <Limb
-            d='M9.4 -74.6L25 -97.4'
-            w={1.1}
-            tone='wand'
+          <Staff
+            x0={-11}
+            y0={-45}
+            x1={29.6}
+            y1={-104.4}
           />
           <Limb
             d='M4.6 -73L10.6 -78.6L15.6 -84.2'
@@ -576,8 +639,8 @@ function Practising() {
             strokeWidth='0.5'
           />
           <StaffHead
-            x={26}
-            y={-99.2}
+            x={31.4}
+            y={-108.6}
           />
           <Glint
             x={33.6}
@@ -680,10 +743,11 @@ function Sleeping() {
           w={0.6}
         />
         {/* her staff, hugged to her shoulder */}
-        <Limb
-          d='M27 0L4.8 -57.8'
-          w={1.1}
-          tone='wand'
+        <Staff
+          x0={27}
+          y0={0}
+          x1={2.4}
+          y1={-64}
         />
         {/* hands peeking out to hold it */}
         <ellipse
@@ -729,8 +793,8 @@ function Sleeping() {
         />
         {/* the stone dimmed to a night light */}
         <StaffHead
-          x={3.8}
-          y={-61.2}
+          x={0.9}
+          y={-68.4}
           glow={0.7}
         />
       </g>
