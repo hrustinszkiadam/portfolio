@@ -6,6 +6,7 @@
   --color-ink: #f3f4ef;
   --color-void: #07080a;
   --color-blue: #2f5bff;
+  --color-violet: #8b5cf6;
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
 }
@@ -17,8 +18,8 @@
   background:
     linear-gradient(to right, rgb(47 91 255 / 0.22) 1px, transparent 1px) 0 0 /
       64px 64px,
-    linear-gradient(to bottom, rgb(47 91 255 / 0.22) 1px, transparent 1px) 0 0 /
-      64px 64px;
+    linear-gradient(to bottom, rgb(139 92 246 / 0.22) 1px, transparent 1px) 0
+      0 / 64px 64px;
   mask-image: linear-gradient(
     to bottom,
     transparent,
@@ -53,7 +54,8 @@
   display: grid;
   place-items: center;
   border: 1px solid rgb(243 244 239 / 0.14);
-  background: rgb(18 21 26 / 0.85);
+  background: #12151a;
+  backface-visibility: hidden;
   font: 600 calc(var(--s) * 0.42)/1 var(--font-mono);
   color: var(--color-ink);
 }
@@ -71,7 +73,7 @@
 }
 .cube > .f5 {
   transform: rotateX(90deg) translateZ(calc(var(--s) / 2));
-  background: var(--color-blue);
+  background: linear-gradient(135deg, var(--color-blue), var(--color-violet));
 }
 .cube > .f6 {
   transform: rotateX(-90deg) translateZ(calc(var(--s) / 2));
@@ -98,7 +100,9 @@
   width: 60vmin;
   height: 60vmin;
   border-radius: 50%;
-  background: radial-gradient(circle, rgb(47 91 255 / 0.28), transparent 65%);
+  background:
+    radial-gradient(circle at 35% 40%, rgb(47 91 255 / 0.3), transparent 60%),
+    radial-gradient(circle at 65% 60%, rgb(139 92 246 / 0.26), transparent 60%);
   filter: blur(20px);
 }
 .enter {

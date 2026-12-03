@@ -31,7 +31,7 @@ function ComingSoon() {
           </span>
         </a>
         <span className='flex items-center gap-2 font-mono text-xs text-ink/60'>
-          <span className='size-2 animate-pulse rounded-full bg-blue' />
+          <span className='size-2 animate-pulse rounded-full bg-violet' />
           building
         </span>
       </header>
