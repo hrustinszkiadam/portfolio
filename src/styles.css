@@ -258,6 +258,10 @@ button {
 .scenery {
   position: fixed;
   inset: 0;
+  /* wide, short windows crop the top of the painting, which pushes the
+     castle up behind the title: sink the scene a little there (cropping
+     meadow at the bottom instead) so the castle sits below the text */
+  bottom: calc(-1 * clamp(0px, (62.5vw - 100dvh) * 0.3, 90px));
   z-index: 0;
   overflow: hidden;
   background: var(--page-bg);
@@ -613,6 +617,14 @@ button {
   box-shadow: inset calc(var(--m) * -0.3) calc(var(--m) * 0.06) 0 0
     rgb(255 255 255 / 0.75);
   transform: rotate(-24deg);
+}
+/* wide, short windows raise the right-hand clouds over the moon's spot:
+   lift it into the open sky above them */
+@media (min-aspect-ratio: 16/10) {
+  .moon {
+    top: calc(4% + var(--m) / 2);
+    right: 11%;
+  }
 }
 :root[data-theme='night'] .moon {
   box-shadow: inset calc(var(--m) * -0.3) calc(var(--m) * 0.06) 0 0 #fbf6e4;
@@ -1252,7 +1264,6 @@ button {
   .sway,
   .flock,
   .bird,
-  .dragon,
   .dragon-y,
   .wing,
   .moon,
@@ -1262,6 +1273,13 @@ button {
   }
   .rot {
     animation-name: none, charge;
+  }
+  /* the dragon holds still in open sky, between the title and the clouds,
+     rather than wherever its flight happened to stop */
+  .dragon {
+    animation: none;
+    top: 7vh;
+    transform: translateX(62vw);
   }
   .enter,
   .title {

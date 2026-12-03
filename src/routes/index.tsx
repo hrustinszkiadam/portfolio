@@ -55,17 +55,17 @@ function ComingSoon() {
         id='main'
         className='relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col items-center px-6 text-center md:px-10'
       >
-        <div className='pt-[clamp(1rem,7vh,4.5rem)]'>
+        <div className='pt-[clamp(1rem,7vh,4.5rem)] [@media(min-aspect-ratio:16/10)]:pt-[clamp(0.5rem,3vh,4.5rem)]'>
           <p className='enter halo font-mono text-base font-medium'>
             Fullstack web developer
           </p>
           <h1
-            className='title halo mt-3 font-serif text-[clamp(2.75rem,min(11vw,12vh),6.75rem)] leading-[0.95] font-semibold tracking-[-0.01em]'
+            className='title halo mt-3 font-serif text-[clamp(2.75rem,min(11vw,10vh),6.75rem)] leading-[0.95] font-semibold tracking-[-0.01em]'
             translate='no'
           >
             Adam Hrustinszki
           </h1>
-          <p className='enter halo mx-auto mt-6 max-w-lg font-serif text-[clamp(1.3rem,2.6vw,1.65rem)] leading-snug font-medium text-balance italic [animation-delay:600ms]'>
+          <p className='enter halo mx-auto mt-6 max-w-lg font-serif text-[clamp(1.3rem,2.6vw,1.65rem)] leading-snug font-medium text-balance italic [animation-delay:600ms] [@media(min-aspect-ratio:16/10)]:mt-4'>
             A new portfolio is on its way: projects, work and a CV you can
             wander through.
           </p>
