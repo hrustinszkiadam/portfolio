@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useRef } from 'react';
+import logo from '../assets/logo.svg?no-inline';
 import { Relic } from '../components/relic';
 import { Scenery } from '../components/scenery';
 import { ThemeToggle } from '../components/theme';
@@ -36,7 +37,7 @@ function ComingSoon() {
           aria-label='Adam Hrustinszki, home'
         >
           <img
-            src='/logo.svg'
+            src={logo}
             alt=''
             width={40}
             height={40}

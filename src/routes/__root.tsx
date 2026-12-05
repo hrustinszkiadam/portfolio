@@ -8,7 +8,9 @@ import {
 import css from '../styles.css?url';
 import serif from '@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-normal.woff2?url';
 import mono from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url';
-import { SITE_URL } from '../site';
+import appleTouchIcon from '../assets/apple-touch-icon.png?url';
+import favicon from '../assets/favicon.svg?no-inline';
+import { OG_IMAGE, SITE_URL } from '../site';
 import type { ReactNode } from 'react';
 import { THEME_COLOURS, THEME_SCRIPT } from '../components/theme';
 
@@ -30,7 +32,7 @@ export const Route = createRootRoute({
       { property: 'og:type', content: 'website' },
       { property: 'og:site_name', content: title },
       { property: 'og:locale', content: 'en_US' },
-      { property: 'og:image', content: `${SITE_URL}/og.png` },
+      { property: 'og:image', content: OG_IMAGE },
       { property: 'og:image:width', content: '1200' },
       { property: 'og:image:height', content: '630' },
       {
@@ -40,7 +42,7 @@ export const Route = createRootRoute({
       { name: 'twitter:card', content: 'summary_large_image' },
       { name: 'twitter:title', content: title },
       { name: 'twitter:description', content: description },
-      { name: 'twitter:image', content: `${SITE_URL}/og.png` },
+      { name: 'twitter:image', content: OG_IMAGE },
       { name: 'author', content: title },
       {
         'script:ld+json': {
@@ -50,7 +52,7 @@ export const Route = createRootRoute({
           alternateName: 'Hrustinszki Ádám',
           jobTitle: 'Fullstack web developer',
           url: SITE_URL,
-          image: `${SITE_URL}/og.png`,
+          image: OG_IMAGE,
         },
       },
     ],
@@ -72,8 +74,8 @@ export const Route = createRootRoute({
         type: 'font/woff2',
         crossOrigin: 'anonymous',
       },
-      { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
-      { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+      { rel: 'icon', href: favicon, type: 'image/svg+xml' },
+      { rel: 'apple-touch-icon', href: appleTouchIcon },
       { rel: 'canonical', href: SITE_URL },
     ],
   }),
