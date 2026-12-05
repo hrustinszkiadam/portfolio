@@ -866,6 +866,7 @@ export function Scenery() {
         style={{ '--d': 4 } as CSSProperties}
       >
         <div className='moon night-only' />
+        <div className='sun-bloom day-only' />
       </div>
 
       {/* clouds: soft painted edges */}
@@ -1128,7 +1129,9 @@ export function Scenery() {
             )),
           )}
         </g>
-        <SailBoat />
+        <g className='sail-place'>
+          <SailBoat />
+        </g>
         {/* a permanent plume curling from the chimney, widening and fading
             as it rises; it thickens and thins */}
         <g className='inn'>

@@ -2066,3 +2066,35 @@ button {
     display: none;
   }
 }
+
+/* portrait screens crop the low sun out on the left: let its warmth
+   bloom in from the corner, soften the beams that would otherwise cross
+   the title, and sail the boat into view */
+.sun-bloom {
+  display: none;
+}
+@media (max-aspect-ratio: 1/1) {
+  .sun-bloom {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(
+        circle at 4% 2%,
+        rgb(255 236 190 / 0.95),
+        rgb(255 214 150 / 0.45) 22%,
+        transparent 55%
+      ),
+      radial-gradient(
+        ellipse 90% 30% at 30% 52%,
+        rgb(255 210 160 / 0.35),
+        transparent
+      );
+  }
+  .beams {
+    opacity: 0.55;
+  }
+  .sail-place {
+    transform: translateX(-250px);
+  }
+}
