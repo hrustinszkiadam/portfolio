@@ -1,0 +1,47 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+Personal portfolio of Adam Hrustinszki (hrustinszki.com): a single landing page set in a hand-drawn, Frieren-inspired fantasy landscape with a day (golden hour) and a night theme.
+
+## Stack and commands
+
+TanStack Start (React 19, file routes in `src/routes`) on Cloudflare Workers via `@cloudflare/vite-plugin`, Tailwind v4, TypeScript, pnpm.
+
+- `pnpm dev`: dev server on port 5173. The user runs it themselves, so don't start or stop it. Using it for screenshots is fine; if it isn't answering, ask the user to start it.
+- `pnpm check`: runs `format:check`, `lint` (oxlint) and `typecheck`. CI runs this plus `pnpm build`.
+- `pnpm format` / `pnpm lint:fix`: fix formatting and lint problems.
+- There are no tests.
+- D1 + drizzle is wired up (`src/db`, binding `DB`), but there are no tables yet. Use `pnpm db:generate`, then `db:migrate` (local). CI applies remote migrations when `drizzle/*.sql` exists.
+
+## Workflow rules (from the user)
+
+- Pushing to `main` deploys to production (`.github/workflows/deploy.yml`). Commit and push only when asked.
+- Commit messages are one-line conventional commits (commitlint), with no Co-Authored-By trailer.
+- Husky pre-commit runs `prettier --check` and oxlint. If it fails, run `pnpm format` and commit again.
+- Don't run builds to "check" work.
+- Visual and design changes: show the user screenshots and wait for their review before committing.
+- Copy tone: plain and understated. The user rejected "edgy", "cringe" and student-focused lines. The hero is just the eyebrow "Fullstack web developer" over the name.
+- Colours: white, blue and black, with a king-blue accent.
+
+## Architecture
+
+### Scene (`src/components/scenery.tsx`, `mage.tsx`, `relic.tsx`, `src/styles.css`)
+
+- **Layers and parallax:** the landscape is a stack of `Layer`s. Each is its own absolutely positioned `<div>` with an SVG sharing one `1600×1000` viewBox and `preserveAspectRatio='xMidYMax slice'`, so the layers stay aligned at any size. `--d` sets parallax depth, driven by `--px/--py` from `use-parallax.ts` (fine pointers only, off for reduced motion).
+- **Seeded shapes:** shapes are generated deterministically from seeds (`rng`, `displace`, `curve`), so server and client render the same output. Never use `Math.random()` there.
+- **Paint cost:** anything animated gets its own Layer or element, so WebKit repaints only that part. Animate `transform` and `opacity` only. Performance target: 60fps, and the theme toggle should stay under ~80ms on iPhone.
+- **Colours:** all colours are CSS variables in `styles.css`. Day is `:root`; night is `:root[data-theme='night']`. The theme switch only swaps the palette. `.day-only` / `.night-only` show elements in one theme only.
+- **Mobile crop:** on portrait screens the `slice` crop shows roughly viewBox x≈570–1030 only. Elements off to the sides (sun, village, mage, sailboat) are hidden or moved in with media queries such as `max-aspect-ratio: 1/1` or `9/16`. Check phone (390×844) and tablet portrait (768×1024) as well as desktop for any visual change.
+- **The book (`relic.tsx`):** an antique grimoire floating above a magic circle, seen from the point of view of a character holding it.
+  - Its theme colours are `@property`-registered variables with transitions, so they ease during the theme switch.
+- **Theme switch (`theme.tsx`):** uses `document.startViewTransition`, a 0.8s root crossfade.
+  - The book is excluded from the snapshot with `view-transition-name: relic`, so it stays live during the fade instead of ghosting.
+  - The `<html data-theme>` attribute is the single source of truth for the theme.
+
+### Head, meta and assets (`src/routes/__root.tsx`, `src/site.ts`)
+
+- **Fingerprinted images:** images referenced from meta or link tags (OG image, favicon, apple-touch-icon, logo) live in `src/assets`. They're imported via Vite (`?url`, or `?no-inline` for SVGs under 4 KB) so their URLs carry a content hash and link-preview and favicon caches pick up changes.
+- **`public/`:** holds only `robots.txt` and `sitemap.xml`. These need fixed URLs.
+- **Fonts:** Cormorant Garamond (serif) and Geist Mono come from `@fontsource-variable`. Their woff2 files are preloaded via `?url` imports in `__root.tsx`.
+- **`SITE_URL`:** the domain lives only in `src/site.ts`.
