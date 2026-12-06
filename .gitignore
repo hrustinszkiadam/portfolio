@@ -9,3 +9,6 @@ dist
 !.dev.vars.example
 .DS_Store
 worker-configuration.d.ts
+
+# Blender backups
+*.blend1

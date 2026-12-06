@@ -28,7 +28,7 @@ TanStack Start (React 19, file routes in `src/routes`) on Cloudflare Workers via
 
 ### Scene (`src/components/scenery.tsx`, `mage.tsx`, `relic.tsx`, `src/styles.css`)
 
-- **Layers and parallax:** the landscape is a stack of `Layer`s. Each is its own absolutely positioned `<div>` with an SVG sharing one `1600×1000` viewBox and `preserveAspectRatio='xMidYMax slice'`, so the layers stay aligned at any size. `--d` sets parallax depth, driven by `--px/--py` from `use-parallax.ts` (fine pointers only, off for reduced motion).
+- **Layers and parallax:** the landscape is a stack of `Layer`s. Each is its own absolutely positioned `<div>` with an SVG sharing one `1600×1000` viewBox and `preserveAspectRatio='xMidYMax slice'`, so the layers stay aligned at any size. `--d` sets parallax depth, driven by `--px/--py` from `use-parallax.ts` (fine pointers only, off for reduced motion). `--px/--py` are non-inherited and set on each layer, never on the page root (that restyled every element each frame).
 - **Seeded shapes:** shapes are generated deterministically from seeds (`rng`, `displace`, `curve`), so server and client render the same output. Never use `Math.random()` there.
 - **Paint cost:** anything animated gets its own Layer or element, so WebKit repaints only that part. Animate `transform` and `opacity` only. Performance target: 60fps, and the theme toggle should stay under ~80ms on iPhone.
 - **Colours:** all colours are CSS variables in `styles.css`. Day is `:root`; night is `:root[data-theme='night']`. The theme switch only swaps the palette. `.day-only` / `.night-only` show elements in one theme only.
@@ -38,6 +38,13 @@ TanStack Start (React 19, file routes in `src/routes`) on Cloudflare Workers via
 - **Theme switch (`theme.tsx`):** uses `document.startViewTransition`, a 0.8s root crossfade.
   - The book is excluded from the snapshot with `view-transition-name: relic`, so it stays live during the fade instead of ghosting.
   - The `<html data-theme>` attribute is the single source of truth for the theme.
+
+### 3D (`blender/`, `grimoire-gl.ts`, `props.json`)
+
+- Models are built by Python scripts run in Blender 5 headless (`/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P blender/<script>.py -- ...`). The scripts are the source; each run also saves the built scene to `models/*.blend` (keep those committed, the user opens them). Look follows the anime cel style: two flat tones, hard terminators, inverted-hull ink lines on foreground things, no PBR.
+- **The book** (`blender/grimoire.py` → `src/assets/grimoire.glb`) is the old CSS book made solid: the same planes (covers, gilt page edges, pages, a two-half turning leaf) hinged at the spine at the same angles. `grimoire-gl.ts`, a small dependency-free WebGL2 renderer (no three.js), paints each plane with a canvas texture drawn just as the CSS painted it, and replays the CSS transforms, perspective and keyframes (hover, leaf, bend, shade-back; the ink fade under reduced motion). Colours come from the book's `@property` CSS variables, read only while a theme switch eases. Never read layout or CSS animation state per frame: it forces a full-page restyle.
+  - Without WebGL it falls back to `src/assets/book-{day,night}.webp` (screenshots of the canvas at rest).
+- **Buildings, the rowboat and the old tree** (`blender/props.py`) are pre-rendered sprites per theme in `src/assets/props/`, with colours parsed from `styles.css`; `props.json` places them and lists their lit windows, chimneys and bunting anchors. Re-run the script after changing their palette colours. The mage stays a 2D SVG drawing (`mage.tsx`).
 
 ### Head, meta and assets (`src/routes/__root.tsx`, `src/site.ts`)
 

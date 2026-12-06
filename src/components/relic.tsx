@@ -1,4 +1,5 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { mountGrimoire } from './grimoire-gl';
 
 /*
  * A grimoire written in code, floating open above a spell circle. Collecting
@@ -62,53 +63,37 @@ function Glow({ children }: { children: ReactNode }) {
   );
 }
 
-/* code on the pages, as [indent, width %, token] lines */
-type Ln = [number, number, 'k' | 's' | 'p'];
-const LEFT: Ln[] = [
-  [0, 46, 'k'],
-  [1, 70, 'p'],
-  [1, 54, 's'],
-  [2, 62, 'p'],
-  [2, 40, 'k'],
-  [1, 30, 'p'],
-  [0, 18, 'k'],
-  [0, 0, 'p'],
-  [0, 58, 'k'],
-  [1, 44, 's'],
-];
-const RIGHT: Ln[] = [
-  [0, 52, 'k'],
-  [1, 38, 'p'],
-  [1, 64, 's'],
-  [2, 48, 'p'],
-  [2, 56, 'k'],
-  [1, 24, 'p'],
-  [0, 0, 'p'],
-  [0, 66, 'k'],
-  [1, 42, 'p'],
-  [0, 20, 'k'],
-];
-
-/* one page of the book; `half` shows only one half of it, for the two
-   hinged halves of the turning page */
-function Sheet({ side, half }: { side: 'l' | 'r'; half?: 'a' | 'b' }) {
+/**
+ * The book itself is a 3D model (blender/grimoire.py) drawn live in WebGL,
+ * so it can turn its page and lean toward the pointer. Until its first
+ * frame it is simply not there: it fades in with the circle's ignition.
+ */
+function Book() {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const el = canvas.current;
+    const host = el?.closest<HTMLElement>('.relic');
+    if (!el || !host) return;
+    const fail = () => host.classList.add('gl-failed');
+    let stop: (() => void) | null = null;
+    try {
+      stop = mountGrimoire(
+        el,
+        host,
+        () => host.classList.add('gl-ready'),
+        fail,
+      );
+    } catch (e) {
+      console.error(e);
+    }
+    if (!stop) fail();
+    return () => stop?.();
+  }, []);
   return (
-    <div className={`sheet sheet-${side}${half ? ` half-${half}` : ''}`}>
-      {side === 'l' && <span className='sigil' />}
-      {(side === 'l' ? LEFT : RIGHT).map(([indent, width, token], i) => (
-        <i
-          key={i}
-          className={`tok-${token}`}
-          style={
-            {
-              marginLeft: `${indent * 10}%`,
-              width: `${width}%`,
-              '--i': i + (side === 'r' ? LEFT.length + 1 : 1),
-            } as CSSProperties
-          }
-        />
-      ))}
-    </div>
+    <canvas
+      ref={canvas}
+      className='book-gl'
+    />
   );
 }
 
@@ -312,52 +297,7 @@ export function Relic() {
       </div>
 
       <div className='float'>
-        <div className='book'>
-          <div className='cover cover-l' />
-          <div className='cover cover-r' />
-          <div className='stack stack-l' />
-          <div className='stack stack-r' />
-          <div className='ribbon' />
-          <div className='page page-l'>
-            <Sheet side='l' />
-          </div>
-          <div className='page page-r'>
-            <Sheet side='r' />
-          </div>
-          {/* the turning page, hinged in the middle so it can bend. Its
-              front is the right page and its back the left one, so at rest
-              it matches the page beneath it and the loop never pops. */}
-          <div className='leaf'>
-            <div className='leaf-in'>
-              <div className='face front'>
-                <Sheet
-                  side='r'
-                  half='a'
-                />
-              </div>
-              <div className='face back'>
-                <Sheet
-                  side='l'
-                  half='b'
-                />
-              </div>
-            </div>
-            <div className='leaf-out'>
-              <div className='face front'>
-                <Sheet
-                  side='r'
-                  half='b'
-                />
-              </div>
-              <div className='face back'>
-                <Sheet
-                  side='l'
-                  half='a'
-                />
-              </div>
-            </div>
-          </div>
-        </div>
+        <Book />
         <span className='sun-glint day-only' />
         <span className='sun-glint day-only' />
         <span className='sun-glint day-only' />

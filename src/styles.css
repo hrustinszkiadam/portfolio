@@ -145,7 +145,6 @@
   --magic-core: #fff1c2;
   --spark-glow: rgb(242 184 75 / 0.75);
   --cover: #1e3388;
-  --cover-hi: rgb(150 180 255 / 0.22);
   --cover-trim: #d6a548;
   --brass: #c9973c;
   --brass-hi: #f4d488;
@@ -154,6 +153,12 @@
   --paper-shade: #d8bf8a;
   --age: rgb(140 90 30 / 0.4);
   --foxing: rgb(150 100 40 / 0.2);
+  --cover-hi: rgb(150 180 255 / 0.22);
+  /* the 3D book's toon light: shadows multiply by the tint, and a hard rim
+     of light (its alpha is its strength) traces the edges facing it */
+  --book-tint: #cfc3e0;
+  --book-rim: rgb(255 238 196 / 0.9);
+  --book-night: 0;
   --tok-k: #22398f;
   --tok-s: #a8721c;
   --tok-p: #7f6a4f;
@@ -299,7 +304,6 @@
   --magic-core: #ffd77a;
   --spark-glow: rgb(255 196 92 / 0.9);
   --cover: #18266a;
-  --cover-hi: rgb(255 210 130 / 0.2);
   --cover-trim: #d9a441;
   --brass: #b9862f;
   --brass-hi: #ffd98a;
@@ -308,6 +312,10 @@
   --paper-shade: #d9b675;
   --age: rgb(120 70 20 / 0.45);
   --foxing: rgb(130 80 30 / 0.22);
+  --cover-hi: rgb(255 210 130 / 0.2);
+  --book-tint: #8f95c8;
+  --book-rim: rgb(255 205 120 / 0.85);
+  --book-night: 1;
   --tok-k: #2a3f9e;
   --tok-s: #a5681a;
   --tok-p: #7a6347;
@@ -371,11 +379,6 @@ button {
   inherits: true;
   initial-value: transparent;
 }
-@property --cover-hi {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
 @property --cover-trim {
   syntax: '<color>';
   inherits: true;
@@ -416,6 +419,11 @@ button {
   inherits: true;
   initial-value: transparent;
 }
+@property --cover-hi {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
 @property --tok-k {
   syntax: '<color>';
   inherits: true;
@@ -440,6 +448,21 @@ button {
   syntax: '<color>';
   inherits: true;
   initial-value: transparent;
+}
+@property --book-tint {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --book-rim {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --book-night {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
 }
 @property --magic-line {
   syntax: '<color>';
@@ -493,11 +516,11 @@ button {
 }
 .relic {
   transition-property:
-    --cover, --cover-hi, --cover-trim, --brass, --brass-hi, --gilt, --paper,
-    --paper-shade, --age, --foxing, --tok-k, --tok-s, --tok-p, --outline,
-    --ribbon, --magic-line, --magic-glow, --magic-core, --spark-glow,
-    --relic-light, --book-light-0, --book-light-1, --book-light-stop,
-    --glow-wide, --glow-near;
+    --cover, --cover-trim, --brass, --brass-hi, --gilt, --paper, --paper-shade,
+    --age, --foxing, --cover-hi, --tok-k, --tok-s, --tok-p, --outline, --ribbon,
+    --book-tint, --book-rim, --book-night, --magic-line, --magic-glow,
+    --magic-core, --spark-glow, --relic-light, --book-light-0, --book-light-1,
+    --book-light-stop, --glow-wide, --glow-near;
   transition-duration: 0.8s;
   transition-timing-function: ease;
 }
@@ -523,6 +546,18 @@ button {
   mix-blend-mode: overlay;
   opacity: 0.22;
   pointer-events: none;
+}
+/* the pointer, eased, set on each layer by use-parallax.ts; not inherited,
+   so moving it restyles the layers and nothing inside them */
+@property --px {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --py {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
 }
 .layer {
   position: absolute;
@@ -1277,327 +1312,29 @@ button {
   );
   transition: inset 0.8s ease;
 }
-.book {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  transform-style: preserve-3d;
-  transform: rotateX(50deg) rotateZ(-6deg);
-  animation: hover-book 9s ease-in-out infinite;
-}
-@keyframes hover-book {
-  0%,
-  100% {
-    transform: rotateX(50deg) rotateZ(-8deg);
-  }
-  50% {
-    transform: rotateX(45deg) rotateZ(-2deg);
-  }
-}
-/* every surface is a flat plane hinged at the spine (x = 50%). Angles:
-   covers 9deg, page edges 12.5deg, pages 16deg, the leaf a hair above.
-   The angles alone keep them apart: they only meet along the spine. */
-.cover,
-.stack,
-.page {
+/* the book is a 3D model drawn in WebGL (grimoire-gl.ts). Its canvas
+   reaches well past .float, above all, where the turning page rises; the
+   camera is framed so the spread fills .float and is centred on it */
+.book-gl {
   position: absolute;
-  width: 50%;
-  backface-visibility: hidden;
-}
-/* worn leather: scuffed lighter where hands have held it for centuries,
-   a gold-tooled double frame, and brass guards on the outer corners */
-.cover {
-  top: -8%;
-  bottom: -8%;
-  width: 54%;
-  background:
-    radial-gradient(60% 40% at 30% 30%, var(--cover-hi), transparent),
-    radial-gradient(50% 30% at 70% 80%, var(--cover-hi), transparent),
-    var(--cover);
-  box-shadow:
-    0 0 0 1.5px var(--outline),
-    inset 0 0 0 calc(var(--s) * 0.03) var(--cover),
-    inset 0 0 0 calc(var(--s) * 0.04) var(--cover-trim),
-    inset 0 0 0 calc(var(--s) * 0.055) var(--cover),
-    inset 0 0 0 calc(var(--s) * 0.062) var(--cover-trim),
-    inset 0 0 calc(var(--s) * 0.12) rgb(0 0 0 / 0.45);
-}
-.cover::after {
-  --c:
-    var(--brass) 0 7%, var(--brass-hi) 7% 8.5%, var(--outline) 8.5% 9.5%,
-    transparent 9.5%;
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background:
-    linear-gradient(var(--a1), var(--c)), linear-gradient(var(--a2), var(--c));
-}
-.cover-l {
-  --a1: 135deg;
-  --a2: 45deg;
-}
-.cover-r {
-  --a1: 225deg;
-  --a2: 315deg;
-}
-/* the page block's edges are gilt, ruled leaf by leaf */
-.stack {
-  top: 1.5%;
-  bottom: -2.5%;
-  width: 50.5%;
-  background:
-    repeating-linear-gradient(
-      to bottom,
-      transparent 0 2px,
-      rgb(120 70 10 / 0.35) 2px 3px
-    ),
-    var(--gilt);
-  box-shadow: 0 0 0 1.25px var(--outline);
-}
-/* a silk ribbon marks the page, lying in the gutter and hanging out
-   past the foot of the book */
-.ribbon {
-  position: absolute;
-  top: 90%;
-  bottom: -18%;
-  left: 50.6%;
-  width: 2.6%;
-  background: linear-gradient(
-    to right,
-    var(--ribbon),
-    color-mix(in srgb, var(--ribbon) 60%, black)
-  );
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 94%, 0 100%);
-  transform: translateZ(1px);
-}
-.page {
-  top: 0;
-  bottom: 0;
-  overflow: hidden;
-  box-shadow: 0 0 0 1.25px var(--outline);
-}
-.cover-l,
-.stack-l,
-.page-l {
-  right: 50%;
-  transform-origin: 100% 50%;
-  border-radius: 7% 0 0 7% / 5% 0 0 5%;
-}
-.cover-r,
-.stack-r,
-.page-r {
-  left: 50%;
-  transform-origin: 0 50%;
-  border-radius: 0 7% 7% 0 / 0 5% 5% 0;
-}
-.cover-l {
-  transform: rotateY(9deg);
-}
-.cover-r {
-  transform: rotateY(-9deg);
-}
-.stack-l {
-  transform: rotateY(12.5deg);
-}
-.stack-r {
-  transform: rotateY(-12.5deg);
-}
-.page-l {
-  transform: rotateY(16deg);
-}
-.page-r {
-  transform: rotateY(-16deg);
-}
-
-/* the turning page: rests at -16.5deg just above the right page and lands
-   at -163.5deg, which is the left page's plane (180 - 16) plus the same
-   hair above it */
-.leaf {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 50%;
-  transform-style: preserve-3d;
-  transform-origin: 0 50%;
-  transform: rotateY(-16.5deg);
-  animation: leaf 7s infinite;
-}
-.leaf-in,
-.leaf-out {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 50%;
-  transform-style: preserve-3d;
-}
-.leaf-in {
-  left: 0;
-}
-.leaf-out {
-  left: 50%;
-  transform-origin: 0 50%;
-  animation: bend 7s infinite;
-}
-.face {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  backface-visibility: hidden;
-}
-.face.back {
-  transform: rotateY(180deg);
-}
-/* outlines on the outer edges only, so the hinge leaves no seam */
-.face {
-  box-shadow:
-    0 -1.25px 0 var(--outline),
-    0 1.25px 0 var(--outline);
-}
-.leaf-out .front {
-  border-radius: 0 14% 14% 0 / 0 5% 5% 0;
-  box-shadow:
-    0 -1.25px 0 var(--outline),
-    0 1.25px 0 var(--outline),
-    1.25px 0 0 var(--outline);
-}
-.leaf-out .back {
-  border-radius: 14% 0 0 14% / 5% 0 0 5%;
-  box-shadow:
-    0 -1.25px 0 var(--outline),
-    0 1.25px 0 var(--outline),
-    -1.25px 0 0 var(--outline);
-}
-/* the back of the page turns away from the light: one hard cel shade */
-.face::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: var(--paper-shade);
+  left: -45%;
+  top: -110%;
+  width: 190%;
+  height: 255%;
   opacity: 0;
+  transition: opacity 0.6s ease;
 }
-.face.back::after {
-  animation: shade-back 7s infinite;
+.gl-ready .book-gl {
+  opacity: 1;
 }
-
-@keyframes leaf {
-  /* one continuous swing: slow peel, steady flight, soft landing */
-  0%,
-  55% {
-    transform: rotateY(-16.5deg);
-    animation-timing-function: cubic-bezier(0.6, 0, 0.25, 1);
-  }
-  75%,
-  100% {
-    transform: rotateY(-163.5deg);
-  }
+/* without WebGL (or the model), a picture of the book at rest stands in,
+   fetched only then */
+.gl-failed .book-gl {
+  opacity: 1;
+  background: url('./assets/book-day.webp') center / 100% 100% no-repeat;
 }
-/* the outer half leads as the corner peels up, trails through the air,
-   and settles in the same moment the page lands */
-@keyframes bend {
-  0%,
-  55% {
-    transform: none;
-    animation-timing-function: ease-in-out;
-  }
-  59% {
-    transform: rotateY(-20deg);
-    animation-timing-function: ease-in-out;
-  }
-  65% {
-    transform: rotateY(18deg);
-    animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1);
-  }
-  75%,
-  100% {
-    transform: none;
-  }
-}
-@keyframes shade-back {
-  0%,
-  62% {
-    opacity: 0.6;
-  }
-  75%,
-  100% {
-    opacity: 0;
-  }
-}
-
-/* page content: the spine side of each page carries a hard shadow band */
-.sheet {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 100%;
-  padding: 10% 9%;
-}
-/* old vellum: foxed with spots, browned toward its edges */
-.sheet {
-  --spots:
-    radial-gradient(4% 3% at 72% 18%, var(--foxing), transparent),
-    radial-gradient(6% 4% at 30% 82%, var(--foxing), transparent),
-    radial-gradient(3% 2% at 84% 64%, var(--foxing), transparent),
-    radial-gradient(18% 12% at 88% 92%, var(--foxing), transparent);
-  box-shadow: inset 0 0 calc(var(--s) * 0.14) var(--age);
-}
-.sheet-l {
-  background:
-    var(--spots),
-    linear-gradient(to left, var(--paper-shade) 0 12%, var(--paper) 12%);
-}
-.sheet-r {
-  background:
-    var(--spots),
-    linear-gradient(to right, var(--paper-shade) 0 12%, var(--paper) 12%);
-}
-/* a half shows its part of a whole page: twice as wide, so the padding
-   doubles too (percentages resolve against the half) */
-.sheet.half-a,
-.sheet.half-b {
-  width: 200%;
-  padding: 20% 18%;
-}
-.sheet.half-b {
-  left: -100%;
-}
-.sheet i {
-  display: block;
-  height: calc(var(--s) * 0.026);
-  margin-bottom: calc(var(--s) * 0.038);
-  border-radius: 40% 60% 50% 50%;
-  opacity: 0.88;
-}
-.tok-k {
-  --c: var(--tok-k);
-}
-.tok-s {
-  --c: var(--tok-s);
-}
-.tok-p {
-  --c: var(--tok-p);
-}
-.sheet i,
-.sigil {
-  background-color: var(--c);
-}
-.sigil {
-  display: block;
-  width: calc(var(--s) * 0.12);
-  height: calc(var(--s) * 0.12);
-  margin: 0 auto calc(var(--s) * 0.05);
-  --c: var(--gilt);
-  clip-path: polygon(
-    50% 0,
-    60% 40%,
-    100% 50%,
-    60% 60%,
-    50% 100%,
-    40% 60%,
-    0 50%,
-    40% 40%
-  );
+:root[data-theme='night'] .gl-failed .book-gl {
+  background-image: url('./assets/book-night.webp');
 }
 
 /* by day the low sun catches the brass corners and the gilt edges: a
@@ -1735,8 +1472,7 @@ button {
   .dragon-y,
   .wing,
   .moon,
-  .float,
-  .book {
+  .float {
     animation: none;
   }
   .rot {
@@ -1805,14 +1541,6 @@ button {
       ignite 1.6s 0.5s ease-out both,
       breathe 5s 2s ease-in-out infinite alternate;
   }
-  /* no page turn: the ink fades out line by line and writes itself back */
-  .leaf {
-    display: none;
-  }
-  .page .sheet i,
-  .page .sigil {
-    animation: ink 7s calc(var(--i, 0) * 0.14s) ease-in-out infinite;
-  }
   .twinkle-a,
   .twinkle-b,
   .twinkle-c {
@@ -1870,24 +1598,6 @@ button {
     opacity: 0.7;
   }
 }
-/* the ink fades by colour, not opacity: opacity would lift every line onto
-   its own GPU layer, and Chrome then drops the tilted right page behind
-   the cover */
-@keyframes ink {
-  0%,
-  45% {
-    background-color: var(--c);
-  }
-  55%,
-  68% {
-    background-color: transparent;
-  }
-  80%,
-  100% {
-    background-color: var(--c);
-  }
-}
-
 /* tall phones crop the sides of the scene: nudge the inn into view */
 @media (max-aspect-ratio: 9/16) {
   .inn {

@@ -1,5 +1,18 @@
 import type { CSSProperties, ReactNode } from 'react';
+import boatDay from '../assets/props/boat-day.webp?no-inline';
+import boatNight from '../assets/props/boat-night.webp?no-inline';
+import castleDay from '../assets/props/castle-day.webp?no-inline';
+import castleNight from '../assets/props/castle-night.webp?no-inline';
+import innDay from '../assets/props/inn-day.webp?no-inline';
+import innNight from '../assets/props/inn-night.webp?no-inline';
+import towerDay from '../assets/props/tower-day.webp?no-inline';
+import towerNight from '../assets/props/tower-night.webp?no-inline';
+import treeDay from '../assets/props/tree-day.webp?no-inline';
+import treeNight from '../assets/props/tree-night.webp?no-inline';
+import villageDay from '../assets/props/village-day.webp?no-inline';
+import villageNight from '../assets/props/village-night.webp?no-inline';
 import { Mage } from './mage';
+import PROPS from './props.json';
 
 /*
  * A Frieren-style landscape with a day and a night palette. As in the show,
@@ -10,6 +23,10 @@ import { Mage } from './mage';
  * Every layer shares one 1600×1000 viewBox anchored to the bottom, so they
  * stay aligned at any size, and the shapes come from fixed seeds, so server
  * and client agree.
+ *
+ * The buildings and the rowboat are 3D models (blender/props.py), rendered
+ * cel-shaded for each theme and placed by props.json, which also says where
+ * their windows, chimneys and the like fall in the scene.
  */
 
 type Pt = [number, number];
@@ -352,25 +369,11 @@ const BIRDS: Pt[] = [
 
 /* ---------- land ---------- */
 
+/* the old tree's shadow (the tree is a 3D prop), cast away from the sun and
+   laid on the slope, clipped to the hill */
 const TREE = (() => {
-  const rand = rng(41);
-  const x = 228;
-  const y = yAt(NEAR, x);
-  const leaves = Array.from({ length: 44 }, () => {
-    const a = rand() * Math.PI * 2;
-    const d = Math.sqrt(rand());
-    return {
-      cx: r1(x + Math.cos(a) * d * 76),
-      cy: r1(y - 120 + Math.sin(a) * d * 40 - (1 - d) * 16),
-      r: r1(13 + rand() * 14),
-    };
-  }).toSorted((a, b) => a.cy - b.cy);
-  const trunk = `M${x - 6} ${y + 4}C${x - 4} ${y - 40} ${x - 10} ${y - 70} ${x - 22} ${y - 104}L${x - 14} ${y - 108}C${x - 2} ${y - 86} ${x + 2} ${y - 80} ${x + 6} ${y - 112}L${x + 13} ${y - 108}C${x + 8} ${y - 70} ${x + 4} ${y - 40} ${x + 8} ${y + 4}Z`;
-  const shade = `M${x + 1} ${y + 4}C${x + 1} ${y - 40} ${x + 2} ${y - 80} ${x + 6} ${y - 112}L${x + 13} ${y - 108}C${x + 8} ${y - 70} ${x + 4} ${y - 40} ${x + 8} ${y + 4}Z`;
-  /* cast away from the sun and laid on the slope, clipped to the hill */
-  const sx = x + 30;
-  const shadow = { cx: sx, cy: r1(yAt(NEAR, sx) + 3), rx: 46, ry: 6 };
-  return { leaves, trunk, shade, shadow };
+  const sx = 228 + 30;
+  return { shadow: { cx: sx, cy: r1(yAt(NEAR, sx) + 3), rx: 46, ry: 6 } };
 })();
 
 /* the old road over the hill and down to the shore */
@@ -506,16 +509,13 @@ const MOTES = (() => {
 
 /* village chimney tops as [x, y]: on the plastered house and the far
    wooden one */
-const VILLAGE_CHIMNEYS: [number, number][] = [
-  [VILLAGE_X - 4, 612],
-  [VILLAGE_X + 70, 620],
-];
+const VILLAGE_CHIMNEYS = PROPS.village.chimney;
+const INN_CHIMNEY = PROPS.inn.chimney[0];
 
 /* bunting: a sagging line from the chapel's bell tower to the plastered
    house, with little pennants hanging from it */
 const BUNTING = (() => {
-  const [x0, y0] = [VILLAGE_X + 27, 604];
-  const [x1, y1] = [VILLAGE_X - 21, 616];
+  const [[x1, y1], [x0, y0]] = PROPS.village.bunting;
   const sag = 5;
   const at = (t: number): Pt => [
     x0 + (x1 - x0) * t,
@@ -1102,6 +1102,7 @@ export function Scenery() {
           ))}
         </g>
         <Boat />
+        <BoatHull />
         <defs>
           <radialGradient id='smoke-soft'>
             <stop
@@ -1142,8 +1143,8 @@ export function Scenery() {
             {PLUME.map(([dx, dy, r, o], k) => (
               <circle
                 key={k}
-                cx={INN_X + 82 + dx}
-                cy={583 + dy}
+                cx={r1(INN_CHIMNEY[0] + dx)}
+                cy={r1(INN_CHIMNEY[1] + 5 + dy)}
                 r={r + 2.5}
                 opacity={o}
               />
@@ -1153,8 +1154,8 @@ export function Scenery() {
             {[0, 1, 2, 3].map((i) => (
               <circle
                 key={i}
-                cx={INN_X + 82}
-                cy={581}
+                cx={INN_CHIMNEY[0]}
+                cy={INN_CHIMNEY[1] + 3}
                 r={4}
                 className='smoke'
                 style={{ animationDelay: `${i * -1.6}s` }}
@@ -1238,17 +1239,9 @@ export function Scenery() {
             style={paint('tree-shadow')}
           />
         </g>
-        <path
-          d={TREE.trunk}
-          style={paint('trunk')}
-        />
-        <path
-          d={TREE.shade}
-          style={paint('trunk-shade')}
-        />
-        <Lobes
-          lobes={TREE.leaves}
-          tones={['tree-0', 'tree-1', 'tree-2']}
+        <Prop
+          name='tree'
+          still
         />
         <Flowers
           items={HILL_FLOWERS}
@@ -1448,7 +1441,6 @@ function Dragon() {
 
 /** The mid range with its lit faces, woodland, the tower and the inn. */
 function Range({ lit, still = false }: { lit: string[]; still?: boolean }) {
-  const t = TOWER_X;
   return (
     <>
       <Castle still={still} />
@@ -1474,44 +1466,10 @@ function Range({ lit, still = false }: { lit: string[]; still?: boolean }) {
         <Village still={still} />
       </g>
 
-      {/* tower: lit stone on the left, shade on the right, slate roof */}
-      <path
-        d={`M${t + 20} 572L${t + 22} 512L${t + 26} 507L${t + 30} 515L${t + 33} 509L${t + 35} 576Z`}
-        style={paint('stone-shade')}
-      />
-      <path
-        d={`M${t - 13} 560L${t - 10} 466L${t + 10} 466L${t + 13} 560Z`}
-        style={paint('stone')}
-      />
-      <path
-        d={`M${t + 2} 560L${t + 2} 466L${t + 10} 466L${t + 13} 560Z`}
-        style={paint('stone-shade')}
-      />
-      <path
-        d={`M${t - 14} 468L${t} 414L${t + 14} 468Z`}
-        style={paint('slate')}
-      />
-      <path
-        d={`M${t} 414L${t + 14} 468L${t + 1} 468Z`}
-        style={paint('slate-shade')}
-      />
-      <rect
-        x={t - 4}
-        y={482}
-        width={5}
-        height={9}
-        rx={2.5}
-        style={paint('glass')}
-      />
-      <rect
-        className={still ? 'night-only' : 'night-only lamplight'}
-        x={t - 4}
-        y={482}
-        width={5}
-        height={9}
-        rx={2.5}
-        fill='#ffd27a'
-        {...HALO}
+      {/* the lookout tower, and the stump of another */}
+      <Prop
+        name='tower'
+        still={still}
       />
 
       <g className='inn'>
@@ -1526,233 +1484,80 @@ function Range({ lit, still = false }: { lit: string[]; still?: boolean }) {
  * chimney, white plaster, dark timber, warm windows and a gold sign.
  */
 function Inn({ still }: { still: boolean }) {
-  const x = INN_X;
-  const b = LAKE_Y;
-  const windows: [number, number, number, number][] = [
-    [x + 6, b - 29, 7, 8],
-    [x + 31, b - 29, 7, 8],
-    [x + 5, b - 13, 7, 7],
-    [x + 32, b - 13, 7, 7],
-    [x + 55, b - 16, 7, 7],
-    [x + 72, b - 16, 7, 7],
-    [x + 19, b - 50, 6, 6],
-  ];
   return (
-    <g>
-      {/* side wing */}
-      <path
-        d={`M${x + 44} ${b}V${b - 24}H${x + 98}V${b}Z`}
-        style={paint('plaster-shade')}
-      />
-      <path
-        d={`M${x + 42} ${b - 22}L${x + 100} ${b - 22}L${x + 92} ${b - 42}L${x + 44} ${b - 48}Z`}
-        style={paint('roof-shade')}
-      />
-      <path
-        d={`M${x + 42} ${b - 22}L${x + 100} ${b - 22}L${x + 97} ${b - 29}L${x + 43} ${b - 29}Z`}
-        style={paint('roof')}
-      />
-      <rect
-        x={x + 78}
-        y={b - 58}
-        width={8}
-        height={18}
-        style={paint('stone-shade')}
-      />
-      <rect
-        x={x + 77}
-        y={b - 60}
-        width={10}
-        height={3}
-        style={paint('stone')}
-      />
-
-      {/* front house, gable to the viewer */}
-      <path
-        d={`M${x} ${b}V${b - 32}L${x + 22} ${b - 60}L${x + 44} ${b - 32}V${b}Z`}
-        style={paint('plaster')}
-      />
-      <g
-        fill='none'
-        stroke='var(--timber)'
-        strokeWidth='2'
-      >
-        <path
-          d={`M${x + 1} ${b}V${b - 32}M${x + 43} ${b}V${b - 32}M${x + 22} ${b - 60}V${b - 32}M${x} ${b - 32}H${x + 44}M${x} ${b - 17}H${x + 44}M${x + 44} ${b - 24}V${b}M${x + 66} ${b - 24}V${b}M${x + 97} ${b - 24}V${b}M${x + 44} ${b - 23}H${x + 98}`}
-        />
-        <path
-          d={`M${x + 2} ${b - 18}L${x + 14} ${b - 31}M${x + 42} ${b - 18}L${x + 30} ${b - 31}`}
-          strokeWidth='1.4'
-        />
-      </g>
-      {/* roof edges over the gable */}
-      <path
-        d={`M${x - 6} ${b - 29}L${x + 22} ${b - 66}L${x + 50} ${b - 29}L${x + 45} ${b - 29}L${x + 22} ${b - 59}L${x - 1} ${b - 29}Z`}
-        style={paint('roof')}
-      />
-      <path
-        d={`M${x + 22} ${b - 66}L${x + 50} ${b - 29}L${x + 45} ${b - 29}L${x + 22} ${b - 59}Z`}
-        style={paint('roof-shade')}
-      />
-
-      {windows.map(([wx, wy, w, h], i) => (
-        <rect
-          key={i}
-          x={wx}
-          y={wy}
-          width={w}
-          height={h}
-          rx={1}
-          style={paint('glass')}
-        />
-      ))}
-      <g
-        className='night-only'
-        fill='#ffcf6b'
-      >
-        {windows.map(([wx, wy, w, h], i) => (
-          <rect
-            key={i}
-            className={still ? undefined : 'lamplight'}
-            style={still ? undefined : { animationDelay: `${i * -0.73}s` }}
-            {...HALO}
-            x={wx}
-            y={wy}
-            width={w}
-            height={h}
-            rx={1}
-          />
-        ))}
-      </g>
-      {/* door */}
-      <path
-        d={`M${x + 18} ${b}V${b - 9}a4 4 0 0 1 8 0V${b}Z`}
-        style={paint('timber')}
-      />
-      {/* hanging sign */}
-      <path
-        d={`M${x + 1} ${b - 24}H${x - 9}`}
-        stroke='var(--timber)'
-        strokeWidth='1.4'
-      />
-      <rect
-        x={x - 12}
-        y={b - 23}
-        width={9}
-        height={7}
-        rx={1}
-        style={paint('sign')}
-      />
-    </g>
+    <Prop
+      name='inn'
+      still={still}
+    />
   );
 }
 
 /**
  * A castle on the far side of the ridge: only its walls and towers clear
- * the hill, slightly hazed with distance. Lit on the left like the tower.
+ * the hill, slightly hazed with distance.
  */
 function Castle({ still }: { still: boolean }) {
-  const base = 650;
-  /* [left, right, top, crenellated] */
-  const blocks: [number, number, number, boolean][] = [
-    [812, 934, 556, true],
-    [842, 890, 506, true],
-    [804, 826, 522, false],
-    [912, 930, 532, false],
-    [858, 873, 474, false],
-  ];
-  /* [left, right, eave, peak] */
-  const roofs: [number, number, number, number][] = [
-    [801, 829, 524, 488],
-    [909, 933, 534, 502],
-    [855, 876, 476, 440],
-  ];
-  const windows: [number, number][] = [
-    [812, 534],
-    [919, 544],
-    [863, 486],
-    [850, 520],
-    [876, 520],
-    [826, 566],
-    [902, 566],
-  ];
-  /* drawn full size, then shrunk towards its right foot so it sits far
-     back, with the tower in front standing as its lookout */
   return (
-    <g transform='translate(934 608) scale(0.82) translate(-934 -600)'>
-      {blocks.map(([l, r, top, crenel], i) => {
-        const split = l + (r - l) * 0.62;
-        let merlons = '';
-        if (crenel) {
-          for (let x = l; x < r - 2; x += 8) merlons += `M${x} ${top}v-5h4v5Z`;
-        }
-        return (
-          <g key={i}>
-            <path
-              d={`M${l} ${base}V${top}H${r}V${base}Z${merlons}`}
-              style={paint('castle')}
-            />
-            <path
-              d={`M${split} ${base}V${top}H${r}V${base}Z`}
-              style={paint('castle-shade')}
-            />
-          </g>
-        );
-      })}
-      {roofs.map(([l, r, eave, peak], i) => {
-        const m = (l + r) / 2;
-        return (
-          <g key={i}>
-            <path
-              d={`M${l} ${eave}L${m} ${peak}L${r} ${eave}Z`}
-              style={paint('castle-roof')}
-            />
-            <path
-              d={`M${m} ${peak}L${r} ${eave}L${m + 1} ${eave}Z`}
-              style={paint('castle-roof-shade')}
-            />
-          </g>
-        );
-      })}
-      {/* a pennant over the keep */}
-      <path
-        d='M865.5 440V426'
-        stroke='var(--castle-shade)'
-        strokeWidth='1'
-      />
-      <path
-        d='M866 426l11 3l-11 3Z'
-        style={paint('sign')}
-      />
-      {windows.map(([x, y], i) => (
-        <path
+    <Prop
+      name='castle'
+      still={still}
+    />
+  );
+}
+
+/* the 3D props' renders, by name: [day, night] */
+const SPRITES = {
+  castle: [castleDay, castleNight],
+  tower: [towerDay, towerNight],
+  inn: [innDay, innNight],
+  village: [villageDay, villageNight],
+  boat: [boatDay, boatNight],
+  tree: [treeDay, treeNight],
+} as const;
+
+/**
+ * A prop rendered from its 3D model, one picture per theme, with its
+ * windows lit and flickering by night. `still` (the reflection) skips the
+ * flicker, so the mirrored copy never repaints.
+ */
+function Prop({ name, still }: { name: keyof typeof SPRITES; still: boolean }) {
+  const { x, y, w, h, lights } = PROPS[name];
+  const [day, night] = SPRITES[name];
+  return (
+    <>
+      {[day, night].map((href, i) => (
+        <image
           key={i}
-          d={`M${x} ${y + 7}V${y + 2}a2 2 0 0 1 4 0V${y + 7}Z`}
-          style={paint('glass')}
+          className={i ? 'night-only' : 'day-only'}
+          href={href}
+          x={x}
+          y={y}
+          width={w}
+          height={h}
         />
       ))}
       <g
         className='night-only'
         fill='#ffcf6b'
       >
-        {windows.map(([x, y], i) => (
-          <path
+        {lights.map(([lx, ly, lw, lh], i) => (
+          <rect
             key={i}
             className={still ? undefined : 'lamplight'}
-            style={still ? undefined : { animationDelay: `${i * -0.9}s` }}
+            style={still ? undefined : { animationDelay: `${i * -0.73}s` }}
             {...HALO}
-            d={`M${x} ${y + 7}V${y + 2}a2 2 0 0 1 4 0V${y + 7}Z`}
+            x={lx}
+            y={ly}
+            width={lw}
+            height={lh}
+            rx={Math.min(lw, lh) / 2.5}
           />
         ))}
       </g>
-    </g>
+    </>
   );
 }
 
-/**
- * A handful of cottages and a chapel in the valley by the shore: a gabled
- * front in plaster, a shaded side wall and roof running off to the right.
- */
 /**
  * A fishing boat with one sail, out by day only, drifting slowly back and
  * forth on the far side of the lake, between the castle and the village.
@@ -1803,73 +1608,14 @@ function SailBoat() {
   );
 }
 
+/** A handful of cottages and a chapel in the valley by the shore. */
 function Village({ still }: { still: boolean }) {
-  const v = VILLAGE_X;
-  /* [x, base, width, wall height, gable height, side depth, wooden] */
-  const houses: [number, number, number, number, number, number, boolean][] = [
-    [v - 64, 637, 16, 12, 10, 12, true],
-    [v - 30, 637, 18, 13, 11, 14, false],
-    [v + 48, 637, 15, 11, 9, 12, true],
-  ];
-  const lights: [number, number][] = houses.map(([x, b, w, h]) => [
-    x + w / 2 - 2,
-    b - h + 3,
-  ]);
-  /* chapel: nave, then a bell tower with a spire */
-  const c = v + 4;
-  const cb = 634;
-  lights.push([c + 9, cb - 11]);
   return (
-    <g>
-      {houses.map(([x, b, w, h, g, d, wooden], i) => {
-        const peak = b - h - g;
-        let planks = '';
-        if (wooden) {
-          for (let y = b - 3; y > b - h; y -= 3)
-            planks += `M${x} ${y}H${x + w + d}`;
-        }
-        return (
-          <g key={i}>
-            <path
-              d={`M${x + w} ${b}V${b - h}H${x + w + d}V${b}Z`}
-              style={paint(wooden ? 'wood-shade' : 'plaster-shade')}
-            />
-            <path
-              d={`M${x + w / 2} ${peak}H${x + w / 2 + d}L${x + w + d + 2} ${b - h + 1}H${x + w + 2}Z`}
-              style={paint('roof-shade')}
-            />
-            <path
-              d={`M${x} ${b}V${b - h}L${x + w / 2} ${peak}L${x + w} ${b - h}V${b}Z`}
-              style={paint(wooden ? 'wood' : 'plaster')}
-            />
-            {wooden && (
-              <path
-                d={planks}
-                stroke='var(--timber)'
-                strokeWidth='0.6'
-                opacity={0.5}
-              />
-            )}
-            <path
-              d={`M${x - 2} ${b - h + 1}L${x + w / 2} ${peak - 1}L${x + w + 2} ${b - h + 1}`}
-              fill='none'
-              stroke='var(--roof)'
-              strokeWidth='2.4'
-              strokeLinejoin='round'
-            />
-          </g>
-        );
-      })}
-
-      {/* chimneys, smoking (the smoke is in the moving layer) */}
-      {VILLAGE_CHIMNEYS.map(([x, y], i) => (
-        <path
-          key={i}
-          d={`M${x - 1.3} ${y + 6}V${y}H${x + 1.3}V${y + 6}Z`}
-          style={paint('roof-shade')}
-        />
-      ))}
-
+    <>
+      <Prop
+        name='village'
+        still={still}
+      />
       {/* bunting strung from the bell tower down to the nearest house,
           for whatever the village is celebrating */}
       <path
@@ -1885,66 +1631,7 @@ function Village({ still }: { still: boolean }) {
           style={paint(colour)}
         />
       ))}
-
-      <path
-        d={`M${c} ${cb}V${cb - 16}H${c + 28}V${cb}Z`}
-        style={paint('plaster-shade')}
-      />
-      <path
-        d={`M${c - 2} ${cb - 15}L${c + 4} ${cb - 25}H${c + 26}L${c + 30} ${cb - 15}Z`}
-        style={paint('slate-shade')}
-      />
-      <path
-        d={`M${c + 22} ${cb}V${cb - 34}H${c + 32}V${cb}Z`}
-        style={paint('stone')}
-      />
-      <path
-        d={`M${c + 28} ${cb}V${cb - 34}H${c + 32}V${cb}Z`}
-        style={paint('stone-shade')}
-      />
-      <path
-        d={`M${c + 21} ${cb - 33}L${c + 27} ${cb - 54}L${c + 33} ${cb - 33}Z`}
-        style={paint('slate')}
-      />
-      <path
-        d={`M${c + 27} ${cb - 54}L${c + 33} ${cb - 33}H${c + 27.5}Z`}
-        style={paint('slate-shade')}
-      />
-      <path
-        d={`M${c + 25} ${cb - 22}v-4a2 2 0 0 1 4 0v4Z`}
-        style={paint('glass')}
-      />
-
-      {lights.map(([x, y], i) => (
-        <rect
-          key={i}
-          x={x}
-          y={y}
-          width={4}
-          height={4}
-          rx={0.8}
-          style={paint('glass')}
-        />
-      ))}
-      <g
-        className='night-only'
-        fill='#ffcf6b'
-      >
-        {lights.map(([x, y], i) => (
-          <rect
-            key={i}
-            className={still ? undefined : 'lamplight'}
-            style={still ? undefined : { animationDelay: `${i * -0.61}s` }}
-            {...HALO}
-            x={x}
-            y={y}
-            width={4}
-            height={4}
-            rx={0.8}
-          />
-        ))}
-      </g>
-    </g>
+    </>
   );
 }
 
@@ -2014,7 +1701,8 @@ function FarVillage({ still }: { still: boolean }) {
 
 /**
  * An empty rowboat out on the lake, just right of the tower, its oar shipped,
- * a faint reflection, and a lantern on the bow that is lit at night.
+ * a faint reflection, and a lantern on the bow that is lit at night. This
+ * draws the water round it; BoatHull is the boat.
  */
 function Boat() {
   const x = 980;
@@ -2084,85 +1772,26 @@ function Boat() {
       >
         <ellipse
           className='lamplight'
-          cx={x + 18}
+          cx={x + 14.5}
           cy={y + 9}
           rx={1.2}
           ry={4.5}
           fill='#ffd27a'
         />
       </g>
-      <g className='boat'>
-        {/* the inside, seen a little from above, with two benches and an
-            oar laid along it, its blade over the stern */}
-        <path
-          d={`M${x - 18} ${y - 3}Q${x} ${y - 8} ${x + 18} ${y - 4}Q${x} ${y + 1} ${x - 18} ${y - 3}Z`}
-          style={paint('boat-inner')}
-        />
-        <path
-          d={`M${x - 8} ${y - 6.2}L${x - 7} ${y - 1.4}M${x + 5} ${y - 6.6}L${x + 6} ${y - 1.6}`}
-          stroke='var(--boat-rim)'
-          strokeWidth='1.6'
-        />
-        <g
-          style={paint('boat-oar')}
-          stroke='var(--boat-shade)'
-          strokeWidth='0.5'
-        >
-          <path
-            d={`M${x - 24} ${y - 1.3}L${x + 11} ${y - 4.4}L${x + 11.2} ${y - 3}L${x - 24} ${y + 0.1}Z`}
-            strokeLinejoin='round'
-          />
-          <ellipse
-            cx={x - 26}
-            cy={y - 0.6}
-            rx={5}
-            ry={2}
-            transform={`rotate(-5 ${x - 26} ${y - 0.6})`}
-          />
-        </g>
-        <path
-          d={hull}
-          style={paint('boat')}
-        />
-        <path
-          d={`M${x - 15} ${y + 2}Q${x} ${y + 6} ${x + 14} ${y + 2}L${x + 16} ${y - 1}Q${x} ${y + 3} ${x - 17} ${y - 1}Z`}
-          style={paint('boat-shade')}
-        />
-        {/* the gunwale catches the light, sun or moon */}
-        <path
-          d={`M${x - 18} ${y - 3}Q${x} ${y - 8} ${x + 18} ${y - 4}Q${x} ${y + 1} ${x - 18} ${y - 3}Z`}
-          fill='none'
-          stroke='var(--boat-rim)'
-          strokeWidth='1'
-          strokeLinejoin='round'
-        />
-        {/* lantern on the bow */}
-        <path
-          d={`M${x + 15} ${y - 4}V${y - 11}H${x + 18}`}
-          fill='none'
-          stroke='var(--boat-shade)'
-          strokeWidth='0.9'
-        />
-        <rect
-          x={x + 16.6}
-          y={y - 11}
-          width={2.8}
-          height={3.4}
-          rx={0.6}
-          style={paint('glass')}
-        />
-        <rect
-          className='night-only lamplight'
-          x={x + 16.6}
-          y={y - 11}
-          width={2.8}
-          height={3.4}
-          rx={0.6}
-          fill='#ffd27a'
-          {...HALO}
-          strokeWidth={2.6}
-        />
-      </g>
+    </g>
+  );
+}
+
+/* the boat itself, rendered from its model; it rocks on the water while
+   its reflection and ripples (in Boat) stay put */
+function BoatHull() {
+  return (
+    <g className='boat'>
+      <Prop
+        name='boat'
+        still={false}
+      />
     </g>
   );
 }
