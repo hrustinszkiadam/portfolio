@@ -30,10 +30,10 @@ function ComingSoon() {
       </a>
       <Scenery />
 
-      <header className='enter relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-5 md:px-10'>
+      <header className='chrome enter relative z-10 mx-auto flex w-full max-w-[72em] items-center justify-between px-[1.5em] py-[1.25em] md:px-[2.5em]'>
         <a
           href='/'
-          className='-ml-2 flex min-h-11 items-center gap-3 rounded-md px-2'
+          className='-ml-[0.5em] flex min-h-[2.75em] items-center gap-[0.75em] rounded-md px-[0.5em]'
           aria-label='Adam Hrustinszki, home'
         >
           <img
@@ -41,9 +41,10 @@ function ComingSoon() {
             alt=''
             width={40}
             height={40}
+            className='size-[2.5em]'
           />
           <span
-            className='halo font-mono text-[15px] font-medium tracking-tight'
+            className='halo font-mono text-[0.9375em] font-medium tracking-tight'
             translate='no'
           >
             {new URL(SITE_URL).host}
@@ -57,11 +58,11 @@ function ComingSoon() {
         className='relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col items-center px-6 text-center md:px-10'
       >
         <div className='pt-[clamp(1rem,7vh,4.5rem)] [@media(min-aspect-ratio:16/10)]:pt-[clamp(0.5rem,3vh,4.5rem)]'>
-          <p className='enter halo font-mono text-base font-medium'>
+          <p className='chrome enter halo mb-[0.75em] font-mono font-medium'>
             Fullstack web developer
           </p>
           <h1
-            className='title halo mt-3 font-serif text-[clamp(2.75rem,min(11vw,10vh),6.75rem)] leading-[0.95] font-semibold tracking-[-0.01em]'
+            className='title halo font-serif text-[clamp(2.75rem,min(11vw,10vh),6.75rem)] leading-[0.95] font-semibold tracking-[-0.01em]'
             translate='no'
           >
             Adam Hrustinszki
@@ -73,17 +74,17 @@ function ComingSoon() {
         </div>
       </main>
 
-      <footer className='relative z-10 mx-auto w-full max-w-6xl px-6 md:px-10'>
-        <div className='flex items-center justify-between gap-4 border-t border-white/30 py-3 font-mono text-sm'>
+      <footer className='chrome relative z-10 mx-auto w-full max-w-[72em] px-[1.5em] md:px-[2.5em]'>
+        <div className='flex items-center justify-between gap-[1em] border-t border-white/30 py-[0.75em] font-mono text-[0.875em]'>
           <span className='text-white'>© {year}</span>
           <a
             href='https://github.com/hrustinszkiadam'
-            className='group -mr-2 inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-white underline-offset-4 hover:underline'
+            className='group -mr-[0.5em] inline-flex min-h-[3.143em] items-center gap-[0.375em] rounded-md px-[0.5em] text-white underline-offset-4 hover:underline'
             rel='me noopener'
           >
             <svg
               viewBox='0 0 16 16'
-              className='size-4'
+              className='size-[1.143em]'
               fill='currentColor'
               aria-hidden
             >

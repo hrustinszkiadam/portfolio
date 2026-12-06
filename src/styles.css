@@ -1016,11 +1016,26 @@ button {
 }
 
 /* ---------- header controls and text ---------- */
+/* The header, the eyebrow and the footer keep their size against the scene,
+   as the title and the book do. On a desktop window short in CSS pixels (a
+   full HD laptop at 125% or 150% zoom or display scaling) they shrink with
+   it, so the page looks as it does at 100%. The title is min(11vw, 10vh),
+   94px in a 940px-tall window, where this is 1rem. Zooming far enough to
+   narrow the window under 1024px brings them back to full size. */
+.chrome {
+  font-size: 1rem;
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) and (min-aspect-ratio: 4/3) {
+  .chrome {
+    font-size: clamp(0.625rem, min(1.872vw, 1.702vh), 1rem);
+  }
+}
+
 .theme-toggle {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 2.75em;
+  height: 2.75em;
   border-radius: 999px;
   border: 1px solid var(--chip-border);
   background: var(--chip-bg);
@@ -1038,8 +1053,8 @@ button {
   transform: scale(0.94);
 }
 .theme-toggle svg {
-  width: 20px;
-  height: 20px;
+  width: 1.25em;
+  height: 1.25em;
 }
 :root[data-theme='night'] .icon-moon,
 :root:not([data-theme='night']) .icon-sun {
@@ -1598,8 +1613,9 @@ button {
     opacity: 0.7;
   }
 }
-/* tall phones crop the sides of the scene: nudge the inn into view */
-@media (max-aspect-ratio: 9/16) {
+/* phones crop the sides of the scene: nudge the inn into view. 3/5, not
+   9/16: with Safari's bars showing, a 390x844 iPhone leaves about 390x690 */
+@media (max-aspect-ratio: 3/5) {
   .inn {
     transform: translateX(85px);
   }
@@ -1767,6 +1783,21 @@ button {
   }
   40% {
     opacity: 0.9;
+  }
+}
+
+/* 4:3-ish screens (an iPad on its side, a 1440x1080 window) crop the
+   tree's crown on the left: walk the tree, its shadow and the mage a little
+   way down the hill, each kept on the slope */
+@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 3/2) {
+  .tree-place {
+    transform: translate(45px, 7.5px);
+  }
+  .tree-shadow-place {
+    transform: translate(45px, 10px);
+  }
+  .mage-place {
+    transform: translate(45px, 11.5px);
   }
 }
 

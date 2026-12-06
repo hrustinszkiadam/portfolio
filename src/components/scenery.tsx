@@ -1236,13 +1236,16 @@ export function Scenery() {
           />
           <ellipse
             {...TREE.shadow}
+            className='tree-shadow-place'
             style={paint('tree-shadow')}
           />
         </g>
-        <Prop
-          name='tree'
-          still
-        />
+        <g className='tree-place'>
+          <Prop
+            name='tree'
+            still
+          />
+        </g>
         <Flowers
           items={HILL_FLOWERS}
           stem='stem'
@@ -1255,11 +1258,13 @@ export function Scenery() {
         d={26}
         className='mage'
       >
-        <Mage
-          day={[300, r1(yAt(NEAR, 300) + 3)]}
-          night={[243, r1(yAt(NEAR, 243) + 4)]}
-          scale={0.68}
-        />
+        <g className='tree-place mage-place'>
+          <Mage
+            day={[300, r1(yAt(NEAR, 300) + 3)]}
+            night={[243, r1(yAt(NEAR, 243) + 4)]}
+            scale={0.68}
+          />
+        </g>
       </Layer>
 
       {/* meadow: the grass sways as whole layers on the compositor, so the
