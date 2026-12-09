@@ -1279,6 +1279,9 @@ export function Scenery() {
             day={[300, r1(yAt(NEAR, 300) + 3)]}
             night={[243, r1(yAt(NEAR, 243) + 4)]}
             scale={0.68}
+            slope={
+              Math.round(((yAt(NEAR, 350) - yAt(NEAR, 300)) / 50) * 1000) / 1000
+            }
           />
         </g>
       </Layer>
