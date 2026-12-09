@@ -865,7 +865,23 @@ export function Scenery() {
         className='layer'
         style={{ '--d': 4 } as CSSProperties}
       >
-        <div className='moon night-only' />
+        <div className='moon night-only'>
+          {/* anime crescent: sharp upright horns, a warm shade band along
+              the inner edge and a bright lit face */}
+          <svg
+            viewBox='0 0 100 100'
+            aria-hidden='true'
+          >
+            <path
+              d='M31.5 10.08A44 44 0 1 1 31.5 89.92A40 40 0 1 0 31.5 10.08Z'
+              fill='var(--moon-shade)'
+            />
+            <path
+              d='M28.2 11.78A44 44 0 1 1 28.2 88.22A40 40 0 1 0 28.2 11.78Z'
+              fill='var(--moon-lit)'
+            />
+          </svg>
+        </div>
         <div className='sun-bloom day-only' />
       </div>
 
