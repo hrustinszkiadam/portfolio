@@ -485,7 +485,7 @@ const FIELD: Bloom[] = (() => {
       sway: i % 3 === 0,
     });
   }
-  return out.sort((a, b) => a.z - b.z);
+  return out.toSorted((a, b) => a.z - b.z);
 })();
 
 /* petals thrown up by the spell over the field, as [x, y, angle, colour] */
