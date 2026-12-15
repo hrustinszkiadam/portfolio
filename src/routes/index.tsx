@@ -77,6 +77,14 @@ function ComingSoon() {
       <footer className='chrome relative z-10 mx-auto w-full max-w-[72em] px-[1.5em] md:px-[2.5em]'>
         <div className='flex items-center justify-between gap-[1em] border-t border-white/30 py-[0.75em] font-mono text-[0.875em]'>
           <span className='text-white'>© {year}</span>
+          <span className='status'>
+            Coming soon
+            <span aria-hidden>
+              <span>.</span>
+              <span>.</span>
+              <span>.</span>
+            </span>
+          </span>
           <a
             href='https://github.com/hrustinszkiadam'
             className='group -mr-[0.5em] inline-flex min-h-[3.143em] items-center gap-[0.375em] rounded-md px-[0.5em] text-white underline-offset-4 hover:underline'

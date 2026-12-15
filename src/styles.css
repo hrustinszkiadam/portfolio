@@ -1068,6 +1068,31 @@ button {
   display: none;
 }
 
+/* the footer's "Coming soon...": plain white text whose three dots come in
+   one by one once the page has entered, then stay (opacity only) */
+.status {
+  color: #fff;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.status span span {
+  animation: dot 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.status span span:nth-child(1) {
+  animation-delay: 1s;
+}
+.status span span:nth-child(2) {
+  animation-delay: 1.25s;
+}
+.status span span:nth-child(3) {
+  animation-delay: 1.5s;
+}
+@keyframes dot {
+  from {
+    opacity: 0;
+  }
+}
+
 .halo {
   text-shadow:
     0 0 2px var(--halo),
