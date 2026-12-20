@@ -1,26 +1,19 @@
 """
-The buildings and boats of the landscape, modelled in Blender and rendered
-as cel-shaded sprites for the day and the night theme.
+Models the landscape's buildings, rowboat and old tree, and renders them as
+cel-shaded sprites for the day and the night theme.
 
     Blender -b --factory-startup -P blender/props.py [-- castle inn ...]
 
-Writes src/assets/props/<prop>-<theme>.webp and src/components/props.json
-(naming props renders only those; every prop is still built and saved to
-models/props.blend, to open and look around in)
-(run `pnpm format` after, for the JSON),
-which places each sprite in the scenery's 1600x1000 viewBox and lists the
-points the scenery draws on top of it: the windows that are lit at night,
-chimney tops for the smoke, and the like.
+Writes src/assets/props/<prop>-<theme>.webp, src/components/props.json (run
+`pnpm format` after) and models/props.blend. Naming props renders only those.
 
-One Blender unit is one viewBox unit, X runs right, Z up and Y away from the
-viewer. Each prop is modelled around an anchor (its foot on the ground),
-which the JSON pins to a point in the scene.
+props.json places each sprite in the scenery's 1600x1000 viewBox and lists the
+points drawn on top of it, such as lit windows and chimney tops. One Blender
+unit is one viewBox unit, X runs right, Z up and Y away from the viewer. Each
+prop is modelled around an anchor, its foot on the ground.
 
-The look follows an anime background: two flat tones per material with a
-hard terminator and hard cast shadows, the sun low on the left by day and
-the moon high on the right by night, and no outlines (those are for the
-foreground). Colours come from the palettes in src/styles.css, so the
-sprites match the painted scene; re-run this after changing one.
+Colours come from the palettes in src/styles.css: re-run this after changing
+one. There are no outlines on far props; those are for the foreground.
 """
 
 import json
@@ -38,8 +31,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "src/assets/props")
 JSON = os.path.join(ROOT, "src/components/props.json")
 ONLY = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
-
-# ---------- the palettes, from the site's CSS ----------
 
 CSS = open(os.path.join(ROOT, "src/styles.css")).read()
 
@@ -62,7 +53,7 @@ def linear(hexc, k=1.0):
     return tuple(ch(int(hexc[i : i + 2], 16) / 255) for i in (1, 3, 5)) + (1,)
 
 
-# material: [lit colour, shade colour (or a darkening of the lit one)]
+# material: (lit colour, shade colour or a factor darkening the lit one)
 TONES = {
     "castle": ("castle", "castle-shade"),
     "castle-roof": ("castle-roof", "castle-roof-shade"),
@@ -76,12 +67,7 @@ TONES = {
     "timber": ("timber", 0.7),
     "glass": ("glass", 1.0),
     "sign": ("sign", 0.75),
-    "boat": ("boat", "boat-shade"),
-    "boat-inner": ("boat-inner", 0.8),
-    "boat-rim": ("boat-rim", 0.8),
-    "boat-oar": ("boat-oar", 0.78),
     "boat-ink": ("boat-shade", 1.0),
-    # the boat keeps its drawing's flat colours
     "flat-boat": ("boat", 1.0),
     "flat-boat-shade": ("boat-shade", 1.0),
     "flat-inner": ("boat-inner", 1.0),
@@ -92,15 +78,9 @@ TONES = {
     "flat-tree-0": ("tree-0", 1.0),
     "flat-tree-1": ("tree-1", 1.0),
     "flat-tree-2": ("tree-2", 1.0),
-    # the tree
-    "trunk": ("trunk", "trunk-shade"),
-    "leaf": ("tree-1", "tree-0"),
-    "leaf-hi": ("tree-2", "tree-1"),
 }
 # outline materials are drawn on the inside of a pushed-out shell only
 INKS = {"boat-ink"}
-
-# ---------- scene ----------
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -126,8 +106,7 @@ def mat(key):
     nt.links.new(emit.outputs[0], out.inputs[0])
     if key in INKS:
         m.use_backface_culling = True
-        if hasattr(m, "use_transparent_shadow"):
-            m.use_transparent_shadow = True
+        m.use_transparent_shadow = True
         path = nt.nodes.new("ShaderNodeLightPath")
         clear = nt.nodes.new("ShaderNodeBsdfTransparent")
         mix = nt.nodes.new("ShaderNodeMixShader")
@@ -150,7 +129,7 @@ def paint(theme):
         )
 
 
-PROPS = {}  # name -> collection
+PROPS = {}
 CURRENT = None
 
 
@@ -158,7 +137,7 @@ def prop(name):
     global CURRENT
     c = bpy.data.collections.new(name)
     scene.collection.children.link(c)
-    PROPS[name] = {"coll": c, "lights": [], "points": {}, "themes": ("day", "night")}
+    PROPS[name] = {"coll": c, "lights": [], "points": {}}
     CURRENT = PROPS[name]
     return CURRENT
 
@@ -171,9 +150,6 @@ def obj(name, bm, key):
     CURRENT["coll"].objects.link(ob)
     me.materials.append(mat(key))
     return ob
-
-
-# ---------- modelling kit ----------
 
 
 def prism(name, profile, axis, a0, a1, key):
@@ -255,16 +231,17 @@ def cylinder(name, cx, cy, r, z0, z1, key, taper=1.0, seg=32):
     return ob
 
 
-def cone(name, cx, cy, r, z0, h, key, seg=32):
+def cone(name, cx, cy, r, z0, h, key):
     bm = bmesh.new()
-    bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=r, radius2=0, depth=h)
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=32, radius1=r, radius2=0, depth=h)
     bmesh.ops.translate(bm, verts=bm.verts, vec=(cx, cy, z0 + h / 2))
     ob = obj(name, bm, key)
     smooth(ob, 60)
     return ob
 
 
-def merlons(name, x0, x1, y0, y1, z, key, w=3.2, h=3.6, gap=3.2):
+def merlons(name, x0, x1, y0, y1, z, key):
+    w, h, gap = 3.2, 3.6, 3.2
     n = max(1, int((x1 - x0 + gap) // (w + gap)))
     pad = (x1 - x0 - (n * w + (n - 1) * gap)) / 2
     for i in range(n):
@@ -272,10 +249,10 @@ def merlons(name, x0, x1, y0, y1, z, key, w=3.2, h=3.6, gap=3.2):
         box(f"{name}-{i}", a, a + w, y0, y1, z, z + h, key)
 
 
-def window(name, x, z, w, h, face_y, arch=True, lit=True, key="glass", axis="y", turn=None):
-    """A window set into a wall whose face is at face_y (facing -Y), or on
-    a round tower of radius face_y turned by `turn` (radians) from front.
-    Lit windows are listed for the night's lamplight."""
+def window(name, x, z, w, h, face_y, arch=True, lit=True, key="glass", turn=None):
+    """A window in a wall whose face is at face_y (facing -Y), or on a round
+    tower of radius face_y turned by `turn` radians from the front. Lit ones are
+    listed for the night's lamplight."""
     pts = [(x - w / 2, z), (x + w / 2, z)]
     if arch:
         for k in range(0, 9):
@@ -284,7 +261,7 @@ def window(name, x, z, w, h, face_y, arch=True, lit=True, key="glass", axis="y",
     else:
         pts += [(x + w / 2, z + h), (x - w / 2, z + h)]
     if turn is None:
-        ob = prism(name, pts, axis, face_y - 0.35, face_y + 0.6, key)
+        ob = prism(name, pts, "y", face_y - 0.35, face_y + 0.6, key)
     else:
         # local frame: tower axis at the origin, window on the -Y face
         ob = prism(name, [(u - x, v) for u, v in pts], "y", -face_y - 0.35, -face_y + 1.2, key)
@@ -294,12 +271,12 @@ def window(name, x, z, w, h, face_y, arch=True, lit=True, key="glass", axis="y",
     return ob
 
 
-def ink(ob, w=0.4, key="boat-ink"):
+def ink(ob, w):
     """An inked outline: a shell pushed out by w, facing inward, so only its
     far side shows past the silhouette (the inverted hull)."""
     n = len(ob.data.materials)
     for _ in range(n):
-        ob.data.materials.append(mat(key))
+        ob.data.materials.append(mat("boat-ink"))
     mod = ob.modifiers.new("ink", "SOLIDIFY")
     mod.thickness = w
     mod.offset = 1
@@ -336,7 +313,7 @@ def spline(pts, n):
     return out
 
 
-def tube(name, pts, radii, key, seg=10, n=None, cap=True):
+def tube(name, pts, radii, key, seg=10, n=None):
     """A round tube along a smooth curve through pts; its radius runs
     through `radii` (spread evenly along it), 0 for a point."""
     n = n or max(6, len(pts) * 5)
@@ -357,66 +334,10 @@ def tube(name, pts, radii, key, seg=10, n=None, cap=True):
     for i in range(n - 1):
         for j in range(seg):
             bm.faces.new([rings[i][j], rings[i][(j + 1) % seg], rings[i + 1][(j + 1) % seg], rings[i + 1][j]])
-    if cap:
-        bm.faces.new(rings[0][::-1])
-        bm.faces.new(rings[-1])
+    bm.faces.new(rings[0][::-1])
+    bm.faces.new(rings[-1])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     ob = obj(name, bm, key)
-    for f in ob.data.polygons:
-        f.use_smooth = True
-    return ob
-
-
-def loft(name, sections, key, closed=True, cap=True):
-    """A surface through rings of points (all the same length), bottom to
-    top: a skirt, a cloak, a fall of hair."""
-    bm = bmesh.new()
-    rings = [[bm.verts.new(p) for p in ring] for ring in sections]
-    m = len(sections[0])
-    for i in range(len(rings) - 1):
-        for j in range(m if closed else m - 1):
-            k = (j + 1) % m
-            bm.faces.new([rings[i][j], rings[i][k], rings[i + 1][k], rings[i + 1][j]])
-    if cap and closed:
-        bm.faces.new(rings[0][::-1])
-        bm.faces.new(rings[-1])
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    ob = obj(name, bm, key)
-    for f in ob.data.polygons:
-        f.use_smooth = True
-    return ob
-
-
-def ring(c, rx, ry, n=20, a0=0.0, a1=2 * math.pi, closed=True):
-    """Points round an ellipse at c, level: angle 0 is +X, pi/2 is +Y (away
-    from the viewer). Open arcs include both ends."""
-    k = n if closed else n - 1
-    return [Vector((c[0] + cos(a0 + (a1 - a0) * i / k) * rx, c[1] + sin(a0 + (a1 - a0) * i / k) * ry, c[2])) for i in range(n)]
-
-
-def shell(name, outer, inner, key_out, key_in):
-    """A thin open garment between two lofts of open arcs: the outside in
-    one colour, the lining in another."""
-    bm = bmesh.new()
-    O = [[bm.verts.new(p) for p in r] for r in outer]
-    I = [[bm.verts.new(p) for p in r] for r in inner]
-    m = len(outer[0])
-    faces_in = []
-    for i in range(len(O) - 1):
-        for j in range(m - 1):
-            bm.faces.new([O[i][j], O[i][j + 1], O[i + 1][j + 1], O[i + 1][j]])
-            faces_in.append(bm.faces.new([I[i][j + 1], I[i][j], I[i + 1][j], I[i + 1][j + 1]]))
-    for i in range(len(O) - 1):  # the front edges
-        for j in (0, m - 1):
-            bm.faces.new([O[i][j], I[i][j], I[i + 1][j], O[i + 1][j]])
-    for j in range(m - 1):  # the hem and the top
-        for r in (0, len(O) - 1):
-            bm.faces.new([O[r][j], I[r][j], I[r][j + 1], O[r][j + 1]])
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    for f in faces_in:
-        f.material_index = 1
-    ob = obj(name, bm, key_out)
-    ob.data.materials.append(mat(key_in))
     for f in ob.data.polygons:
         f.use_smooth = True
     return ob
@@ -443,26 +364,16 @@ def point(name, *p):
     CURRENT["points"].setdefault(name, []).append(Vector(p))
 
 
-# ---------- the castle ----------
-
-
 def castle():
-    """
-    The castle behind the ridge: a crenellated curtain wall between two
-    round towers, a hall behind it and a tall keep with a pennant. Blue
-    cone roofs, after the castles in Frieren. Only the top clears the hill.
-    """
+    """Only the top clears the hill in front of it."""
     p = prop("castle")
     p["anchor"] = (880, 648)
     p["view"] = (6, 8)
     k = "castle"
-    # curtain wall and its parapet
     box("wall", -40, 46, -4, 6, 0, 76, k)
     merlons("wall-m", -38, 44, -4.6, -1.4, 76, k)
-    # the hall behind
     box("hall", -21, 18, 8, 26, 0, 116, k)
     merlons("hall-m", -21, 18, 7.4, 10.6, 116, k)
-    # round towers: left, right and the keep
     for name, cx, cy, r, top, roof in (
         ("tower-l", -43.6, 1, 9, 104, 30),
         ("tower-r", 46, 1, 7.6, 96, 26),
@@ -471,10 +382,8 @@ def castle():
         cylinder(name, cx, cy, r, 0, top, k)
         cylinder(f"{name}-ring", cx, cy, r + 1.1, top - 4, top, k)
         cone(f"{name}-roof", cx, cy, r + 2.3, top - 0.5, roof, "castle-roof")
-    # pennant on the keep
     cylinder("pole", -2, 16, 0.35, 172, 186, "timber", seg=8)
     prism("flag", [(-1.8, 185.6), (9, 182.6), (-1.8, 179.6)], "y", 15.6, 16.4, "sign")
-    # windows: arched slits, lit at night
     for i, (cx, cy, r, z, turn) in enumerate(
         ((-43.6, 1, 9, 86, 0.25), (46, 1, 7.6, 78, -0.2), (-2, 16, 6.6, 126, 0.15), (-2, 16, 6.6, 98, 0.15))
     ):
@@ -485,17 +394,11 @@ def castle():
         window(f"ww-{i}", x, 58, 3, 6, -4)
 
 
-# ---------- the lookout tower ----------
-
-
 def tower():
-    """The lookout on the ridge, a slender round tower with a tall slate
-    cone and one lit window, and the broken stump of another beside it."""
     p = prop("tower")
     p["anchor"] = (968, 562)
     p["view"] = (6, 10)
     cylinder("ruin", 27.5, 8, 7.2, -14, 44, "stone", taper=0.92)
-    # its broken top: uneven blocks round the rim
     for i, (a, h) in enumerate(((-0.6, 9), (0.1, 4), (0.8, 12), (1.6, 6), (2.6, 3), (3.6, 7))):
         ob = box(f"ruin-top-{i}", -2.4, 2.4, -7, -4.6, 43, 43 + h, "stone")
         ob.location = (27.5, 8, 0)
@@ -509,14 +412,7 @@ def tower():
     on_tower(bpy.data.objects["slit"], 0, 0, -0.3)
 
 
-# ---------- the inn ----------
-
-
 def inn():
-    """
-    The half-timbered inn on the far shore: a gabled front house, a lower
-    wing with a chimney, white plaster, dark timbers and a gold sign.
-    """
     p = prop("inn")
     p["anchor"] = (540, 638)
     p["view"] = (3, 4)
@@ -525,7 +421,6 @@ def inn():
     box("chimney", 78, 86, 18, 24, 28, 58, "stone-dim")
     box("chimney-cap", 77, 87, 17, 25, 58, 61, "stone")
     point("chimney", 82, 21, 61)
-    # timber framing on the gable
     T, y = 1.5, -0.25
     for i, (x0, z0, x1, z1) in enumerate(
         ((1, 0, 1, 32), (43, 0, 43, 32), (22, 32, 22, 58), (0, 32, 44, 32), (0, 17, 44, 17),
@@ -540,16 +435,11 @@ def inn():
     ):
         window(f"win-{i}", x, z, w, h, 2.6 if x > 44 else -0.4, arch=False)
     window("door", 22, 0, 8, 12, -0.5, lit=False, key="timber")
-    # the hanging sign on its bracket
     box("bracket", -9, 1, -2, -1, 23.5, 25, "timber")
     box("sign", -12, -3, -2.2, -0.8, 14, 21.5, "sign")
 
 
-# ---------- the village ----------
-
-
 def village():
-    """The cottages and the chapel in the valley by the shore."""
     p = prop("village")
     p["anchor"] = (1336, 637)
     p["view"] = (3, 5)
@@ -565,7 +455,6 @@ def village():
     box("h3-chimney", 58, 60.4, 6, 8.4, 12, 20, "roof")
     point("chimney", 59.2, 7.2, 20)
     point("bunting", -21, 0, 21)
-    # the chapel: a nave, then a bell tower with a spire
     gable_house("nave", 4, 26, 2, 16, 16, 9, "plaster", "slate", ridge="x", ov=2.4, t=1.8)
     box("bell", 26, 36, 2, 12, -3, 34, "stone")
     prism("spire", [(25.2, 34), (36.8, 34), (31, 57)], "y", 1.4, 12.6, "slate")
@@ -574,19 +463,11 @@ def village():
     point("bunting", 31, 2, 33)
 
 
-# ---------- the rowboat ----------
-
-
 def boat():
     """
-    The rowboat out on the lake: the painted one, built in 3D. Every curve
-    of the drawing it replaces is kept (in its units: x along the boat, y
-    down the picture, scaled 1.8 about the anchor): the two gunwale curves
-    that frame the opening, the keel line, the shaded lower band, the two
-    benches, the oar with its round blade out past the stern, and the
-    lantern on its post at the bow. The hull's sections are solved so the
-    model, seen from EL above, draws exactly those lines, in the drawing's
-    flat colours.
+    The numbers are the boat's original 2D drawing: x along the boat, y down the
+    picture, scaled by S about the anchor. The hull's sections are solved so the
+    model, seen from EL degrees above, draws exactly those lines.
     """
     p = prop("boat")
     p["anchor"] = (980, 688)
@@ -630,8 +511,7 @@ def boat():
         return quad(-1, 3, -1, solve_x(16, 0, -17, x))
 
     def to3d(x, yd, sy):
-        """the point at depth yd that the camera sees at the drawing's
-        (x, sy)"""
+        """The point at depth yd that the camera sees at the drawing's (x, sy)."""
         up = -sy
         return Vector((x, yd, (up - yd * sin(e)) / cos(e)))
 
@@ -663,7 +543,6 @@ def boat():
             for j in range(M):
                 bm.faces.new([rings[i][j], rings[i + 1][j], rings[i + 1][j + 1], rings[i][j + 1]])
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    # the lower band of the hull in the shade colour, as drawn
     for f in bm_out.faces:
         c = f.calc_center_median()
         top = band_y(c.x)
@@ -685,7 +564,6 @@ def boat():
     gunwale("near", -1)
     gunwale("far", 1)
 
-    # the benches: from the far gunwale to the near, 1.6 wide
     for k, (xf, yf_, xn, yn_) in enumerate(((-8, -6.2, -7, -1.4), (5, -6.6, 6, -1.6))):
         bf = (near_y(xf) - far_y(xf)) / 2 / sin(e)
         bn = (near_y(xn) - far_y(xn)) / 2 / sin(e)
@@ -718,20 +596,15 @@ def boat():
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         return obj(name, bm, key)
 
-    # the oar laid along the boat, its blade out past the stern, inked
-    ink(tube("oar", [to3d(-24, 0, -0.6), to3d(11.1, 0, -3.7)], [0.7], "flat-oar", seg=10, n=4), 0.25, "boat-ink")
-    ink(card("blade", -26, -0.6, 5, 2, "flat-oar", rot=5, round_=True), 0.25, "boat-ink")
+    ink(tube("oar", [to3d(-24, 0, -0.6), to3d(11.1, 0, -3.7)], [0.7], "flat-oar", seg=10, n=4), 0.25)
+    ink(card("blade", -26, -0.6, 5, 2, "flat-oar", rot=5, round_=True), 0.25)
 
-    # the lantern on its post at the bow
     tube("post", [to3d(15, 0, -4), to3d(15, 0, -11.45)], [0.45], "flat-boat-shade", seg=6, n=2)
     tube("arm", [to3d(14.55, 0, -11), to3d(18, 0, -11)], [0.45], "flat-boat-shade", seg=6, n=2)
     card("lantern", 18, -9.3, 1.4, 1.7, "glass", depth=-0.3)
     CURRENT["lights"].append(bpy.data.objects["lantern"])
 
     place(made(n0), Matrix.Scale(S, 4))
-
-
-# ---------- the old tree on the hill ----------
 
 
 def path_points(d, steps=16):
@@ -761,12 +634,8 @@ def path_points(d, steps=16):
 
 def tree():
     """
-    The old tree on the near hill, its painting made solid: a forked trunk
-    with its shaded side, under a crown of round leaf clumps. Each clump is
-    the painting's three circles as three nested balls: the dark one, a
-    lighter one set forward and up toward the sun, and a sunlit one in
-    front of that, so from the front it is the painting exactly. Clumps
-    lower in the crown sit in front, as they were painted over the rest.
+    Each clump is three nested balls, the lighter ones set forward and up toward
+    the sun. Clumps lower in the crown sit in front.
     """
     data = json.load(open(os.path.join(ROOT, "blender/data/tree.json")))
     x, y = data["x"], data["y"]
@@ -805,8 +674,6 @@ BUILD = {
     "tree": tree,
 }
 
-# ---------- rendering ----------
-
 scene.render.engine = "BLENDER_EEVEE"
 scene.eevee.taa_render_samples = 32
 scene.render.film_transparent = True
@@ -823,11 +690,9 @@ sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
 sun.data.energy = math.pi
 sun.data.angle = radians(0.5)
 scene.collection.objects.link(sun)
-# the direction the light travels, from the viewer's side of the scene
+# the direction the light travels
 LIGHT = {
-    # the low sun on the left, a little in front
     "day": Vector((0.85, 0.5, -0.45)),
-    # the moon high on the right
     "night": Vector((-0.6, 0.45, -0.75)),
 }
 
@@ -837,7 +702,6 @@ scene.collection.objects.link(cam)
 scene.camera = cam
 
 PPU = 3  # pixels per viewBox unit: sharp on a 3x phone
-PAD = 1.5
 
 for build in BUILD.values():
     build()
@@ -858,12 +722,11 @@ for name in BUILD:
     pts = []
     for ob in p["coll"].objects:
         pts += [inv @ (ob.matrix_world @ v.co) for v in ob.data.vertices]
-    PAD = 2.0 if any(ob.modifiers for ob in p["coll"].objects) else 1.5
-    x0 = min(q.x for q in pts) - PAD
-    x1 = max(q.x for q in pts) + PAD
-    y0 = min(q.y for q in pts) - PAD
-    y1 = max(q.y for q in pts) + PAD
-    # snap the frame to whole pixels
+    pad = 2.0 if any(ob.modifiers for ob in p["coll"].objects) else 1.5
+    x0 = min(q.x for q in pts) - pad
+    x1 = max(q.x for q in pts) + pad
+    y0 = min(q.y for q in pts) - pad
+    y1 = max(q.y for q in pts) + pad
     w = math.ceil((x1 - x0) * PPU) / PPU
     h = math.ceil((y1 - y0) * PPU) / PPU
     cx, cy = x0 + w / 2, y0 + h / 2
@@ -877,7 +740,7 @@ for name in BUILD:
 
     ax, ay = p["anchor"]
 
-    origin = inv @ Vector((0, 0, 0))  # the anchor, as the camera sees it
+    origin = inv @ Vector((0, 0, 0))
 
     def scene_xy(v):
         q = inv @ v - origin
@@ -898,9 +761,9 @@ for name in BUILD:
         "lights": [rect(ob) for ob in p["lights"]],
         **{k: [list(scene_xy(v)) for v in vs] for k, vs in p["points"].items()},
     }
-    for theme in p["themes"]:
+    for theme in THEMES:
         paint(theme)
-        sun.rotation_euler = p.get("light", LIGHT)[theme].to_track_quat("-Z", "Y").to_euler()
+        sun.rotation_euler = LIGHT[theme].to_track_quat("-Z", "Y").to_euler()
         scene.render.filepath = os.path.join(OUT, f"{name}-{theme}.webp")
         bpy.ops.render.render(write_still=True)
     data = json.load(open(JSON)) if os.path.exists(JSON) else {}
@@ -908,7 +771,6 @@ for name in BUILD:
     json.dump(data, open(JSON, "w"), indent=2)
     print("PROP", name, entry["x"], entry["y"], entry["w"], entry["h"])
 
-# keep the built scene to open in Blender: every prop in its collection
 for q in PROPS.values():
     q["coll"].hide_render = False
 os.makedirs(os.path.join(ROOT, "models"), exist_ok=True)

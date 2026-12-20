@@ -14,11 +14,6 @@
   --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
 }
 
-/* ---------- palettes ---------- */
-/* day: golden hour. A low sun from the left fills the air with warm light;
-   everything is lit from one side and glows at its edges, where the night
-   is dark and lit only in points */
-/* day: a Frieren-style clear sky; blue, white and green, gold for magic */
 :root {
   color-scheme: light;
   --fg: #0b1233;
@@ -158,8 +153,6 @@
   --age: rgb(140 90 30 / 0.4);
   --foxing: rgb(150 100 40 / 0.2);
   --cover-hi: rgb(150 180 255 / 0.22);
-  /* the 3D book's toon light: shadows multiply by the tint, and a hard rim
-     of light (its alpha is its strength) traces the edges facing it */
   --book-tint: #cfc3e0;
   --book-rim: rgb(255 238 196 / 0.9);
   --book-night: 0;
@@ -188,7 +181,6 @@
   --vignette: rgb(60 30 30 / 0.2);
 }
 
-/* night: the same world under the moon, lit by windows and lanterns */
 :root[data-theme='night'] {
   color-scheme: dark;
   --fg: #f4f5fb;
@@ -366,9 +358,8 @@ button {
   animation-duration: 0.8s;
 }
 
-/* The book stays out of the page's snapshot crossfade: a frozen picture of
-   a floating, page-turning book fading over the live one showed two books.
-   It stays live instead, and its own colours ease to the new theme. */
+/* the book stays live instead of joining the page's crossfade: a frozen picture
+   of a floating, page-turning book fading over the live one showed two books */
 .relic {
   view-transition-name: relic;
 }
@@ -529,13 +520,11 @@ button {
   transition-timing-function: ease;
 }
 
-/* ---------- scenery ---------- */
 .scenery {
   position: fixed;
   inset: 0;
-  /* wide, short windows crop the top of the painting, which pushes the
-     castle up behind the title: sink the scene a little there (cropping
-     meadow at the bottom instead) so the castle sits below the text */
+  /* wide, short windows crop the top, which pushes the castle up behind the
+     title: sink the scene there and crop the meadow instead */
   bottom: calc(-1 * clamp(0px, (62.5vw - 100dvh) * 0.3, 90px));
   z-index: 0;
   overflow: hidden;
@@ -551,8 +540,7 @@ button {
   opacity: 0.22;
   pointer-events: none;
 }
-/* the pointer, eased, set on each layer by use-parallax.ts; not inherited,
-   so moving it restyles the layers and nothing inside them */
+/* not inherited, so the pointer restyles the layers and nothing inside them */
 @property --px {
   syntax: '<number>';
   inherits: false;
@@ -586,8 +574,7 @@ button {
   opacity: var(--reflection);
 }
 
-/* light that lives without moving: these only change opacity, so they
-   stay on with reduced motion too */
+/* the lights only change opacity, so they stay on with reduced motion */
 .beams i {
   --len: 90vmax;
   position: absolute;
@@ -655,8 +642,6 @@ button {
   }
 }
 
-/* the far dragon: a slow glide across the sky, rising and falling on the
-   air, with a few wingbeats between long glides */
 .dragon {
   position: absolute;
   top: 12vh;
@@ -893,7 +878,6 @@ button {
   }
 }
 
-/* golden hour: pollen and seeds drifting through the sunlight */
 .mote {
   position: absolute;
   border-radius: 50%;
@@ -921,7 +905,6 @@ button {
     transform: translate(var(--dx), -70px);
   }
 }
-/* village smoke: thinner wisps than the inn's */
 .smoke-thin {
   animation-duration: 6.2s;
   animation-name: smoke-thin;
@@ -939,7 +922,6 @@ button {
     transform: translate(9px, -30px) scale(2.4);
   }
 }
-/* the fishing boat drifts along the far shore and rocks on the swell */
 .sail-drift {
   animation: sail-drift 80s ease-in-out infinite alternate;
 }
@@ -965,7 +947,6 @@ button {
   }
 }
 
-/* shadows of passing clouds: soft dark ellipses sliding across */
 .cloud-shadow {
   position: absolute;
   left: 0;
@@ -1009,7 +990,6 @@ button {
     right: 7%;
   }
 }
-/* soft moonlit wash in the sky around it */
 .moon::before {
   content: '';
   position: absolute;
@@ -1022,13 +1002,9 @@ button {
   );
 }
 
-/* ---------- header controls and text ---------- */
-/* The header, the eyebrow and the footer keep their size against the scene,
-   as the title and the book do. On a desktop window short in CSS pixels (a
-   full HD laptop at 125% or 150% zoom or display scaling) they shrink with
-   it, so the page looks as it does at 100%. The title is min(11vw, 10vh),
-   94px in a 940px-tall window, where this is 1rem. Zooming far enough to
-   narrow the window under 1024px brings them back to full size. */
+/* on desktop windows short in CSS pixels (a full HD laptop at 125% or 150%)
+   the header, eyebrow and footer shrink with the scene, as the title does:
+   its min(11vw, 10vh) is 94px where this is 1rem */
 .chrome {
   font-size: 1rem;
 }
@@ -1068,8 +1044,6 @@ button {
   display: none;
 }
 
-/* the footer's "Coming soon...": plain white text whose three dots come in
-   one by one once the page has entered, then stay (opacity only) */
 .status {
   color: #fff;
   letter-spacing: 0.04em;
@@ -1109,16 +1083,13 @@ button {
   }
 }
 
-/* ---------- depth ---------- */
-/* air between the reader and the far hills: each veil pales everything
-   painted before it toward the sky's colour */
+/* the veils pale everything painted before them */
 .veil-far {
   opacity: 0.55;
 }
 .veil-mid {
   opacity: var(--haze-near);
 }
-/* the edges of the reader's view fall off, so the eye rests on the book */
 .vignette {
   position: absolute;
   inset: 0;
@@ -1128,7 +1099,6 @@ button {
   pointer-events: none;
 }
 
-/* ---------- relic: a grimoire over a spell circle ---------- */
 .relic {
   --s: clamp(66px, min(8.4vw, 11.5vh), 108px);
   position: relative;
@@ -1137,7 +1107,6 @@ button {
   perspective: 1000px;
   animation: ignite 1.2s 0.6s ease-out both;
 }
-/* a warm pool of light behind the book at night */
 .relic::before {
   content: '';
   position: absolute;
@@ -1170,7 +1139,6 @@ button {
   --w: calc(var(--s) * 2.6);
   --y: calc(var(--s) * 0.3);
 }
-/* the upper circle hovers over the foundation and rises with the book */
 .circle-top {
   --w: calc(var(--s) * 1.6);
   --y: calc(var(--s) * 0.7);
@@ -1211,9 +1179,8 @@ button {
     opacity: 0.18;
   }
 }
-/* every part of the circles turns at its own pace, and a pulse of light
-   runs outward through them (--n is its order). Both are transform and
-   opacity on whole layers, so the glow is drawn once and never again */
+/* --n orders the pulse of light running outward. Only transform and opacity
+   change, so the glow is drawn once */
 .rot {
   --dir: normal;
   will-change: transform, opacity;
@@ -1336,7 +1303,6 @@ button {
   width: calc(var(--s) * 1.7);
   height: calc(var(--s) * 1.05);
   margin-left: calc(var(--s) * -0.85);
-  /* a short perspective: the book is right in front of the reader */
   perspective: calc(var(--s) * 5);
   animation: float 6s ease-in-out infinite;
 }
@@ -1345,8 +1311,6 @@ button {
     transform: translateY(calc(var(--s) * -0.08));
   }
 }
-/* the book's own light: sunlight caught and thrown back by day, a warm
-   lamp-like glow by night */
 .float::before {
   content: '';
   position: absolute;
@@ -1359,9 +1323,8 @@ button {
   );
   transition: inset 0.8s ease;
 }
-/* the book is a 3D model drawn in WebGL (grimoire-gl.ts). Its canvas
-   reaches well past .float, above all, where the turning page rises; the
-   camera is framed so the spread fills .float and is centred on it */
+/* reaches past .float to fit the turning page; must match CANVAS_W, CANVAS_H and
+   CENTRE_Y in grimoire-gl.ts */
 .book-gl {
   position: absolute;
   left: -45%;
@@ -1374,8 +1337,7 @@ button {
 .gl-ready .book-gl {
   opacity: 1;
 }
-/* without WebGL (or the model), a picture of the book at rest stands in,
-   fetched only then */
+/* the picture is fetched only when WebGL or the model fails */
 .gl-failed .book-gl {
   opacity: 1;
   background: url('./assets/book-day.webp') center / 100% 100% no-repeat;
@@ -1384,8 +1346,6 @@ button {
   background-image: url('./assets/book-night.webp');
 }
 
-/* by day the low sun catches the brass corners and the gilt edges: a
-   glint flares on one, then the other */
 .sun-glint {
   position: absolute;
   width: calc(var(--s) * 0.22);
@@ -1438,7 +1398,7 @@ button {
   }
 }
 
-/* sparkles pop where the page lands */
+/* 7s matches LOOP in grimoire-gl.ts, so they pop where and when the page lands */
 .twinkle-a,
 .twinkle-b,
 .twinkle-c {
@@ -1492,7 +1452,6 @@ button {
   }
 }
 
-/* ---------- entrance ---------- */
 .enter {
   animation: enter 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
@@ -1504,9 +1463,8 @@ button {
 }
 
 /*
- * Reduced motion: nothing travels, spins, sways or zooms (those are what
- * trigger vestibular discomfort). Light still lives: things glow, twinkle
- * and fade in place, and the book rewrites its ink instead of turning a page.
+ * Reduced motion: nothing travels, spins, sways or zooms, as those trigger
+ * vestibular discomfort. Light still glows, twinkles and fades in place.
  */
 @media (prefers-reduced-motion: reduce) {
   .layer {
@@ -1525,8 +1483,8 @@ button {
   .rot {
     animation-name: none, charge;
   }
-  /* the dragon holds still in open sky, between the title and the clouds,
-     rather than wherever its flight happened to stop */
+  /* held in open sky between the title and the clouds, not wherever its
+     flight happened to stop */
   .dragon {
     animation: none;
     top: 7vh;
@@ -1536,15 +1494,12 @@ button {
   .title {
     animation-name: appear;
   }
-  /* the mist thickens and thins where it used to drift, and the sunlit
-     grass tips catch the wind as a shimmer */
   .mist {
     animation: haze 11s ease-in-out infinite alternate;
   }
   .grass-glint {
     animation: haze 3.5s ease-in-out infinite alternate;
   }
-  /* particles stay where they are and glimmer */
   .petal,
   .firefly,
   .mote {
@@ -1582,7 +1537,6 @@ button {
   .spark:nth-of-type(5) {
     translate: 0 calc(var(--s) * -1.1);
   }
-  /* the circles breathe instead of spinning and rising */
   .circle {
     animation:
       ignite 1.6s 0.5s ease-out both,
@@ -1653,7 +1607,6 @@ button {
   }
 }
 
-/* the rowboat rocks on the lake */
 .boat {
   transform-box: fill-box;
   transform-origin: 50% 80%;
@@ -1673,16 +1626,12 @@ button {
   }
 }
 
-/* the mage by the tree: by day she breathes softly among nodding flowers
-   and rising petals as she casts, by night slowly in her sleep */
 .mage-breathe,
 .mage-bloom,
 .mage-petal,
 .mage-glint {
   transform-box: fill-box;
 }
-/* her mana: sparkles over the field drift down, glow and shrink away into
-   the flowers */
 .mage-mana {
   transform-box: fill-box;
   transform-origin: 50% 50%;
@@ -1701,9 +1650,8 @@ button {
     opacity: 0;
   }
 }
-/* the spell's stream: each sparkle leaves the stone, drifts out over the
-   field at an even pace and falls faster as it goes, so it curves down
-   onto the flowers, then fades */
+/* x moves evenly while y speeds up, so each sparkle curves down onto the flowers;
+   4.2s matches FLOW_TIME in mage.tsx */
 .mage-flow-x {
   opacity: 0;
   animation: mage-flow-x 4.2s linear infinite;
@@ -1735,8 +1683,6 @@ button {
     transform: translateY(var(--dy));
   }
 }
-/* a flower coming up at the edge of the field: it grows from nothing,
-   stands a while, then fades so it can come up again */
 .mage-sprout {
   transform-box: fill-box;
   transform-origin: 50% 100%;
@@ -1842,15 +1788,14 @@ button {
     opacity: 0;
   }
 }
-/* portrait screens crop the tree out of view: let her rest there */
-/* by day a soft glow only: a bright one washes her white hair and dress
-   into the pale lake behind her */
+/* a brighter glow by day washes her white hair and dress into the pale lake */
 .mage-aura {
   opacity: 0.4;
 }
 :root[data-theme='night'] .mage-aura {
   opacity: 0.7;
 }
+/* portrait screens crop the tree she leans on out of view */
 @media (max-aspect-ratio: 1/1) {
   .mage {
     display: none;
@@ -1892,9 +1837,8 @@ button {
   }
 }
 
-/* 4:3-ish screens (an iPad on its side, a 1440x1080 window) crop the
-   tree's crown on the left: walk the tree, its shadow and the mage a little
-   way down the hill, each kept on the slope */
+/* 4:3-ish screens crop the tree's crown on the left: move the tree, its shadow
+   and the mage down the hill, each kept on the slope */
 @media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 3/2) {
   .tree-place {
     transform: translate(45px, 7.5px);
@@ -1914,9 +1858,8 @@ button {
   }
 }
 
-/* portrait screens crop the low sun out on the left: let its warmth
-   bloom in from the corner, soften the beams that would otherwise cross
-   the title, and sail the boat into view */
+/* portrait screens crop out the low sun: let its warmth bloom in from the corner,
+   soften the beams that would cross the title, and sail the boat into view */
 .sun-bloom {
   display: none;
 }

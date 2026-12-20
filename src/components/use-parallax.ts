@@ -1,11 +1,8 @@
 import { useEffect, type RefObject } from 'react';
 
 /**
- * Eases the pointer position into --px / --py (-1…1) on the scenery's
- * layers inside the element, so each shifts by its depth. Off for touch and
- * reduced motion. The properties are registered as not inherited and set on
- * the layers alone: set on the page, every element under it would restyle
- * on each frame of pointer movement (thousands of them, in the painting).
+ * Eases the pointer position into --px / --py (-1…1) on every `.layer`. Set on
+ * the layers, not the page: that restyled every element on each frame.
  */
 export function useParallax(ref: RefObject<HTMLElement | null>) {
   useEffect(() => {

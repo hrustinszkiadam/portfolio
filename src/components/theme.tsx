@@ -7,10 +7,7 @@ export const THEME_COLOURS: Record<Theme, string> = {
   night: '#0b1838',
 };
 
-/**
- * Runs in <head> before first paint: a stored choice wins, otherwise the
- * system preference picks day or night. Keeps the page from flashing.
- */
+/** Runs in <head> before first paint, so the page never flashes the wrong theme. */
 export const THEME_SCRIPT = `(function(){var d=document.documentElement,t;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='day'&&t!=='night')t=matchMedia('(prefers-color-scheme: dark)').matches?'night':'day';d.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='night'?'${THEME_COLOURS.night}':'${THEME_COLOURS.day}'})()`;
 
 function apply(theme: Theme, remember: boolean) {
@@ -51,7 +48,6 @@ const current = (): Theme =>
 export function ThemeToggle() {
   const theme = useSyncExternalStore(subscribe, current, () => null);
 
-  /* follow the system until the visitor picks a side */
   useEffect(() => {
     const media = matchMedia('(prefers-color-scheme: dark)');
     const follow = (e: MediaQueryListEvent) => {

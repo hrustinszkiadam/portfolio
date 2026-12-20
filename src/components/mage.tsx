@@ -1,11 +1,9 @@
 import type { CSSProperties } from 'react';
 
 /*
- * An elf mage who lives by the old tree, after Frieren: by day she
- * stands casting her flower-field spell, by night she sleeps wrapped
- * in her cloak against the trunk. Drawn in her own units (about 100 tall,
- * feet at the origin) and scaled into the scene. Nothing here animates, so
- * the hill layer she is painted into never has to repaint.
+ * An elf mage, after Frieren: by day she casts her flower-field spell, by night
+ * she sleeps against the old tree. Drawn in her own units (about 100 tall, feet
+ * at the origin) and scaled into the scene.
  */
 
 type Pt = [number, number];
@@ -14,9 +12,7 @@ const c = (name: string) => `var(--mage-${name})`;
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const fill = (name: string): CSSProperties => ({ fill: c(name) });
 
-/* a filled shape with the dark ink line around it, so she reads at a
-   small size */
-function S({ d, tone, w = 0.7 }: { d: string; tone: string; w?: number }) {
+function Shape({ d, tone, w = 0.7 }: { d: string; tone: string; w?: number }) {
   return (
     <path
       d={d}
@@ -28,7 +24,6 @@ function S({ d, tone, w = 0.7 }: { d: string; tone: string; w?: number }) {
   );
 }
 
-/* an unfilled line */
 function Line({ d, tone, w }: { d: string; tone: string; w: number }) {
   return (
     <path
@@ -42,7 +37,6 @@ function Line({ d, tone, w }: { d: string; tone: string; w: number }) {
   );
 }
 
-/* an arm, a leg or the staff: a round-ended stroke with an ink edge */
 function Limb({ d, w, tone }: { d: string; w: number; tone: string }) {
   return (
     <>
@@ -60,8 +54,6 @@ function Limb({ d, w, tone }: { d: string; w: number; tone: string }) {
   );
 }
 
-/* a long wooden staff from its foot (x0, y0) up to just under its head
-   (x1, y1), with gold bands at the neck and a gold cap at the foot */
 function Staff({
   x0,
   y0,
@@ -76,8 +68,8 @@ function Staff({
   const len = Math.hypot(x1 - x0, y1 - y0);
   const ux = (x1 - x0) / len;
   const uy = (y1 - y0) / len;
-  const at = (t: number) => `${r2(x1 - ux * t)} ${r2(y1 - uy * t)}`;
-  const foot = (t: number) => `${r2(x0 + ux * t)} ${r2(y0 + uy * t)}`;
+  const fromHead = (t: number) => `${r2(x1 - ux * t)} ${r2(y1 - uy * t)}`;
+  const fromFoot = (t: number) => `${r2(x0 + ux * t)} ${r2(y0 + uy * t)}`;
   return (
     <>
       <Limb
@@ -85,24 +77,23 @@ function Staff({
         w={1.7}
         tone='wand'
       />
-      {/* a lighter grain along the lit side */}
       <Line
-        d={`M${foot(3)}L${at(4)}`}
+        d={`M${fromFoot(3)}L${fromHead(4)}`}
         tone='wand-hi'
         w={0.45}
       />
       <Limb
-        d={`M${at(0)}L${at(2.2)}`}
+        d={`M${fromHead(0)}L${fromHead(2.2)}`}
         w={2.6}
         tone='gold'
       />
       <Limb
-        d={`M${at(4.4)}L${at(5.6)}`}
+        d={`M${fromHead(4.4)}L${fromHead(5.6)}`}
         w={2.3}
         tone='gold'
       />
       <Limb
-        d={`M${foot(0)}L${foot(1.6)}`}
+        d={`M${fromFoot(0)}L${fromFoot(1.6)}`}
         w={2.2}
         tone='gold'
       />
@@ -110,7 +101,6 @@ function Staff({
   );
 }
 
-/* a four-pointed glint of magic */
 function Glint({
   x,
   y,
@@ -135,7 +125,24 @@ function Glint({
   );
 }
 
-/* the head of her staff: a red stone held in a golden ring */
+function Sparkle({ x, y, r }: { x: number; y: number; r: number }) {
+  return (
+    <>
+      <Glint
+        x={x}
+        y={y}
+        r={r2(r * 1.6)}
+        tone='moonweed'
+      />
+      <Glint
+        x={x}
+        y={y}
+        r={r}
+      />
+    </>
+  );
+}
+
 function StaffHead({
   x,
   y,
@@ -155,13 +162,12 @@ function StaffHead({
         className='mage-glow'
         style={{ '--g': glow } as CSSProperties}
       />
-      {/* gold wings curling up either side of the ring */}
-      <S
+      <Shape
         d={`M${x - 1.6} ${y + 4.6}Q${x - 6.4} ${y + 3.6} ${x - 6.6} ${y - 1.4}Q${x - 5} ${y + 1.4} ${x - 3} ${y + 2.4}Z`}
         tone='gold'
         w={0.45}
       />
-      <S
+      <Shape
         d={`M${x + 1.6} ${y + 4.6}Q${x + 6.4} ${y + 3.6} ${x + 6.6} ${y - 1.4}Q${x + 5} ${y + 1.4} ${x + 3} ${y + 2.4}Z`}
         tone='gold'
         w={0.45}
@@ -182,7 +188,7 @@ function StaffHead({
         stroke={c('gold')}
         strokeWidth='1.3'
       />
-      <S
+      <Shape
         d={`M${x - 1.4} ${y + 3.8}L${x} ${y + 6.6}L${x + 1.4} ${y + 3.8}Z`}
         tone='gold'
         w={0.4}
@@ -206,13 +212,11 @@ function StaffHead({
   );
 }
 
-/* her twin tails, hanging from the gold ties down her back and lifted a
-   little behind her by the breeze (drawn behind her, in the head's frame) */
-function TailsDrift() {
+function TwinTails() {
   return (
     <>
       <g transform='rotate(16 9.6 -81)'>
-        <S
+        <Shape
           d='M9.8 -82C12.6 -78 13.2 -72 12.8 -66C12.4 -60 13 -54.4 14.4 -49.6C11.8 -51 10.4 -53.4 9.6 -56C9 -61.4 8.8 -67 8.8 -72C8.8 -76 8.4 -79 7.6 -81Z'
           tone='hair'
         />
@@ -223,7 +227,7 @@ function TailsDrift() {
         />
       </g>
       <g transform='rotate(22 -9.4 -81)'>
-        <S
+        <Shape
           d='M-9.6 -82C-12.4 -78 -13 -72 -12.6 -66C-12.2 -60 -12.8 -54.4 -14.2 -49.6C-11.6 -51 -10.2 -53.4 -9.4 -56C-8.8 -61.4 -8.6 -67 -8.6 -72C-8.6 -76 -8.2 -79 -7.4 -81Z'
           tone='hair'
         />
@@ -237,36 +241,20 @@ function TailsDrift() {
   );
 }
 
-/**
- * Her head, centred on (0, -89): long pointed elf ears with red drops,
- * half-lidded green eyes (closed in sleep, lowered when she remembers), the fringe and the long locks
- * framing her face. The twin tails are drawn by each pose.
- */
-function Head({
-  asleep = false,
-  wistful = false,
-}: {
-  asleep?: boolean;
-  wistful?: boolean;
-}) {
-  const eyes: Pt[] = [
-    [-2.7, -87.2],
-    [3.5, -87.2],
-  ];
+const EYES: Pt[] = [
+  [-2.7, -87.2],
+  [3.5, -87.2],
+];
+
+function Ears() {
   return (
-    <g>
-      {/* the back of her hair */}
-      <S
-        d='M-8.8 -88C-9.4 -96 -4.6 -100 0.4 -100C5.6 -100 9.6 -96 9 -88C9 -84.4 8.2 -82.4 7.2 -81L-7 -81C-8.2 -83 -8.8 -85 -8.8 -88Z'
-        tone='hair'
-      />
-      {/* the ears, long and pointed */}
-      <S
+    <>
+      <Shape
         d='M-7.2 -88.8C-10.2 -89.8 -13.6 -91.8 -16 -93.8C-14.2 -90.4 -11.2 -86.6 -7.4 -85.2Z'
         tone='skin'
         w={0.6}
       />
-      <S
+      <Shape
         d='M7.4 -88.8C10.4 -89.8 13.8 -91.8 16.2 -93.8C14.4 -90.4 11.4 -86.6 7.6 -85.2Z'
         tone='skin'
         w={0.6}
@@ -276,7 +264,13 @@ function Head({
         tone='skin-shade'
         w={0.5}
       />
-      {/* her red earrings */}
+    </>
+  );
+}
+
+function Earrings() {
+  return (
+    <>
       {[-8.4, 8.6].map((x) => (
         <g key={x}>
           <circle
@@ -296,87 +290,140 @@ function Head({
           />
         </g>
       ))}
-      {/* neck (tucked into her collar when she sleeps) */}
+    </>
+  );
+}
+
+function Eye({
+  x,
+  y,
+  asleep,
+  wistful,
+}: {
+  x: number;
+  y: number;
+  asleep: boolean;
+  wistful: boolean;
+}) {
+  if (asleep)
+    return (
+      <g>
+        <Line
+          d={`M${x - 1.6} ${y + 0.2}Q${x} ${y + 1.5} ${x + 1.6} ${y + 0.2}`}
+          tone='line'
+          w={0.65}
+        />
+        <Line
+          d={`M${x + 1.5} ${y + 0.4}l0.7 0.5`}
+          tone='line'
+          w={0.45}
+        />
+      </g>
+    );
+  const outerLid = wistful ? 0.55 : -0.45;
+  const innerLid = wistful ? -0.1 : -0.45;
+  const [l, r] = x < 0 ? [outerLid, innerLid] : [innerLid, outerLid];
+  const look = wistful ? 0.4 : 0;
+  const arch = wistful ? 0.2 : 0;
+  return (
+    <g>
+      <path
+        d={`M${x - 1.45} ${r2(y + l)}Q${x} ${r2(y + (l + r) / 2 - arch)} ${x + 1.45} ${r2(y + r)}Q${x + 1.5} ${y + 1.9} ${x} ${y + 2}Q${x - 1.5} ${y + 1.9} ${x - 1.45} ${r2(y + l)}Z`}
+        style={fill('eye')}
+      />
+      <ellipse
+        cx={x + 0.15}
+        cy={r2(y + 0.8 + look)}
+        rx='0.6'
+        ry={wistful ? 0.75 : 0.85}
+        style={fill('line')}
+      />
+      <circle
+        cx={x + 0.55}
+        cy={r2(y + 0.1 + look * 1.6)}
+        r={wistful ? 0.48 : 0.4}
+        fill='#fff'
+      />
+      {wistful && (
+        <>
+          <circle
+            cx={x - 0.45}
+            cy={y + 1.45}
+            r='0.3'
+            fill='#fff'
+          />
+          <Line
+            d={`M${x - 1.1} ${y + 2.35}Q${x} ${y + 2.7} ${x + 1.1} ${y + 2.35}`}
+            tone='line'
+            w={0.3}
+          />
+        </>
+      )}
+      <Line
+        d={`M${x - 1.8} ${r2(y + l)}Q${x} ${r2(y + (l + r) / 2 - arch)} ${x + 1.8} ${r2(y + r)}`}
+        tone='line'
+        w={wistful ? 0.7 : 0.8}
+      />
+    </g>
+  );
+}
+
+function Fringe() {
+  return (
+    <>
+      <Shape
+        d='M-8.8 -87C-9.8 -95.6 -5 -100.2 0.4 -100C6 -99.8 10 -95.4 9 -87L7.8 -85.6L7.2 -90.4L5.6 -87.4L4.2 -92L2.2 -88.6L0.8 -93.4L0.1 -87.4L-1 -92.6L-2.8 -88.8L-4.6 -92.2L-6 -87.8L-7 -90.2L-7.8 -85.6Z'
+        tone='hair'
+      />
+      <Line
+        d='M-4 -97.4Q-6 -94 -6.4 -91M2.4 -98.8Q3.6 -95.4 3.8 -92.4M6.4 -96.6Q7.6 -93.6 7.4 -90.4M-1.2 -99Q-1.6 -95.6 -1.2 -93.4'
+        tone='hair-shade'
+        w={0.45}
+      />
+      <Line
+        d='M-5.4 -96Q0 -98.4 5.4 -96'
+        tone='hair-shine'
+        w={0.7}
+      />
+    </>
+  );
+}
+
+/** Centred on (0, -89). Each pose draws the twin tails itself. */
+function Head({
+  asleep = false,
+  wistful = false,
+}: {
+  asleep?: boolean;
+  wistful?: boolean;
+}) {
+  return (
+    <g>
+      <Shape
+        d='M-8.8 -88C-9.4 -96 -4.6 -100 0.4 -100C5.6 -100 9.6 -96 9 -88C9 -84.4 8.2 -82.4 7.2 -81L-7 -81C-8.2 -83 -8.8 -85 -8.8 -88Z'
+        tone='hair'
+      />
+      <Ears />
+      <Earrings />
       {!asleep && (
         <path
           d='M-1.7 -81.5L1.7 -81.5L1.6 -75.5L-1.6 -75.5Z'
           style={fill('skin-shade')}
         />
       )}
-      {/* face */}
-      <S
+      <Shape
         d='M-7.6 -90C-7.8 -84.5 -4.5 -80.5 0.4 -80C4.8 -80.5 7.8 -84.5 7.6 -90C7.6 -95.5 4 -98 0 -98C-4 -98 -7.6 -95.5 -7.6 -90Z'
         tone='skin'
       />
-      {/* eyes: calm and half-lidded, shut in sleep, or lowered and a little
-          heavier at the outer corners when she remembers */}
-      {eyes.map(([x, y]) => {
-        if (asleep)
-          return (
-            <g key={x}>
-              <Line
-                d={`M${x - 1.6} ${y + 0.2}Q${x} ${y + 1.5} ${x + 1.6} ${y + 0.2}`}
-                tone='line'
-                w={0.65}
-              />
-              <Line
-                d={`M${x + 1.5} ${y + 0.4}l0.7 0.5`}
-                tone='line'
-                w={0.45}
-              />
-            </g>
-          );
-        /* the lid's height at its inner and outer ends */
-        const outer = wistful ? 0.55 : -0.45;
-        const inner = wistful ? -0.1 : -0.45;
-        const [l, r] = x < 0 ? [outer, inner] : [inner, outer];
-        const look = wistful ? 0.4 : 0;
-        const arch = wistful ? 0.2 : 0;
-        return (
-          <g key={x}>
-            <path
-              d={`M${x - 1.45} ${r2(y + l)}Q${x} ${r2(y + (l + r) / 2 - arch)} ${x + 1.45} ${r2(y + r)}Q${x + 1.5} ${y + 1.9} ${x} ${y + 2}Q${x - 1.5} ${y + 1.9} ${x - 1.45} ${r2(y + l)}Z`}
-              style={fill('eye')}
-            />
-            <ellipse
-              cx={x + 0.15}
-              cy={r2(y + 0.8 + look)}
-              rx='0.6'
-              ry={wistful ? 0.75 : 0.85}
-              style={fill('line')}
-            />
-            <circle
-              cx={x + 0.55}
-              cy={r2(y + 0.1 + look * 1.6)}
-              r={wistful ? 0.48 : 0.4}
-              fill='#fff'
-            />
-            {wistful && (
-              <>
-                {/* a second glint low in the eye, and a soft lower lash:
-                    eyes gone a little glassy */}
-                <circle
-                  cx={x - 0.45}
-                  cy={y + 1.45}
-                  r='0.3'
-                  fill='#fff'
-                />
-                <Line
-                  d={`M${x - 1.1} ${y + 2.35}Q${x} ${y + 2.7} ${x + 1.1} ${y + 2.35}`}
-                  tone='line'
-                  w={0.3}
-                />
-              </>
-            )}
-            <Line
-              d={`M${x - 1.8} ${r2(y + l)}Q${x} ${r2(y + (l + r) / 2 - arch)} ${x + 1.8} ${r2(y + r)}`}
-              tone='line'
-              w={wistful ? 0.7 : 0.8}
-            />
-          </g>
-        );
-      })}
-      {/* a faint blush, nose and a small, unbothered mouth */}
+      {EYES.map(([x, y]) => (
+        <Eye
+          key={x}
+          x={x}
+          y={y}
+          asleep={asleep}
+          wistful={wistful}
+        />
+      ))}
       <ellipse
         cx='-4.8'
         cy='-84.4'
@@ -409,37 +456,21 @@ function Head({
         tone='line'
         w={0.5}
       />
-      {/* long locks framing her face, past the chin */}
-      <S
+      <Shape
         d='M-8.8 -88.6C-9.8 -84 -9.6 -79 -8.4 -75.6L-7.4 -78.4C-7.2 -82 -7.2 -85.2 -6.8 -88.6Z'
         tone='hair'
       />
-      <S
+      <Shape
         d='M9 -88.6C9.9 -84 9.7 -79.4 8.6 -76L7.6 -78.6C7.4 -82 7.3 -85.2 7 -88.6Z'
         tone='hair'
       />
-      {/* the crown and the fringe, parted in soft points */}
-      <S
-        d='M-8.8 -87C-9.8 -95.6 -5 -100.2 0.4 -100C6 -99.8 10 -95.4 9 -87L7.8 -85.6L7.2 -90.4L5.6 -87.4L4.2 -92L2.2 -88.6L0.8 -93.4L0.1 -87.4L-1 -92.6L-2.8 -88.8L-4.6 -92.2L-6 -87.8L-7 -90.2L-7.8 -85.6Z'
-        tone='hair'
-      />
-      <Line
-        d='M-4 -97.4Q-6 -94 -6.4 -91M2.4 -98.8Q3.6 -95.4 3.8 -92.4M6.4 -96.6Q7.6 -93.6 7.4 -90.4M-1.2 -99Q-1.6 -95.6 -1.2 -93.4'
-        tone='hair-shade'
-        w={0.45}
-      />
-      <Line
-        d='M-5.4 -96Q0 -98.4 5.4 -96'
-        tone='hair-shine'
-        w={0.7}
-      />
-      {/* the little ties that gather her twin tails */}
-      <S
+      <Fringe />
+      <Shape
         d='M-9.4 -82.4L-7 -81.6L-7.4 -79.8L-9.8 -80.6Z'
         tone='gold'
         w={0.4}
       />
-      <S
+      <Shape
         d='M9.6 -82.4L7.2 -81.6L7.6 -79.8L10 -80.6Z'
         tone='gold'
         w={0.4}
@@ -448,8 +479,7 @@ function Head({
   );
 }
 
-/* a small seeded random source, so the server and the browser lay out the
-   same field */
+/* seeded, so the server and the browser lay out the same field */
 function rng(seed: number) {
   let a = seed >>> 0;
   return () => {
@@ -461,13 +491,9 @@ function rng(seed: number) {
   };
 }
 
-/* the field her spell brings up ahead of her: mostly blue moon weed,
-   Himmel's favourite flower, with a few others among it. Each is
-   { x, depth (back -1 to front 1), size, kind }, back ones first. */
+/* z is the depth, from -1 at the back to 1 at the front */
 type Bloom = { x: number; z: number; r: number; tone: string; sway: boolean };
 const OTHERS = ['bloom-0', 'bloom-3', 'bloom-0', 'bloom-2'];
-/* mostly Himmel's blue moon weed, then Flamme's white ornithogalum, then
-   a few others */
 const pick = (t: number, i: number) =>
   t < 0.47 ? 'moonweed' : t < 0.88 ? 'flamme' : OTHERS[i % OTHERS.length];
 const FIELD: Bloom[] = (() => {
@@ -488,8 +514,7 @@ const FIELD: Bloom[] = (() => {
   return out.toSorted((a, b) => a.z - b.z);
 })();
 
-/* petals thrown up by the spell over the field, as [x, y, angle, colour] */
-const PETALS: [number, number, number, string][] = [
+const PETALS: [x: number, y: number, angle: number, tone: string][] = [
   [46, -12, 30, 'moonweed'],
   [62, -20, -20, 'bloom-1'],
   [78, -10, 60, 'moonweed'],
@@ -499,18 +524,14 @@ const PETALS: [number, number, number, string][] = [
   [134, -8, -50, 'bloom-3'],
 ];
 
-/* the staff, held upright at her side with its stone just above her
-   head: from its foot to just under its head */
 const STAFF = { x0: 6.8, y0: -41.8, x1: 30.4, y1: -100 };
 const STAFF_ANGLE =
   (Math.atan2(STAFF.y1 - STAFF.y0, STAFF.x1 - STAFF.x0) * 180) / Math.PI;
 const STAFF_HEAD: Pt = [32.1, -104.3];
 
-/* a stream of sparkles flowing from the stone out over the field, each
-   curving down onto its own spot: [where it lands, size, delay], seeded so
-   the server and the browser agree */
+/* seconds; must match the mage-flow animations in styles.css */
 const FLOW_TIME = 4.2;
-const FLOW: [number, number, number][] = (() => {
+const FLOW: [landingX: number, size: number, delay: number][] = (() => {
   const r = rng(53);
   const n = 28;
   return Array.from({ length: n }, (_, i) => [
@@ -520,10 +541,7 @@ const FLOW: [number, number, number][] = (() => {
   ]);
 })();
 
-/* her mana as sparkles over the field, each settling into the flowers:
-   [x, height above the ground, size], seeded so the server and the browser
-   agree */
-const MANA: [number, number, number][] = (() => {
+const MANA: [x: number, height: number, size: number][] = (() => {
   const r = rng(11);
   return Array.from({ length: 30 }, (_, i) => [
     r2(38 + (i / 29) * 96 + (r() - 0.5) * 8),
@@ -532,101 +550,91 @@ const MANA: [number, number, number][] = (() => {
   ]);
 })();
 
-/* flowers still coming up at the far edge of the field, over and over:
-   [x, depth, size, kind, delay] */
-const SPROUTS: [number, number, number, string, number][] = [
+const SPROUTS: [
+  x: number,
+  z: number,
+  size: number,
+  tone: string,
+  delay: number,
+][] = [
   [118, -0.4, 3.6, 'moonweed', 0],
   [128, 0.5, 3.2, 'flamme', 1.6],
   [140, -0.1, 3.4, 'moonweed', 3.1],
   [108, 0.8, 3, 'flamme', 4.2],
 ];
 
-/**
- * By day: in a soft lunge by the tree, staff raised toward the field and
- * the other arm swept back, eyes lowered to the flowers, casting her favourite spell,
- * the one that makes a field of flowers bloom. It was Himmel's favourite
- * too, and most of what comes up is his blue moon weed.
- */
-function Practising({ slope }: { slope: number }) {
-  const ground = (x: number) => r2(slope * x);
+const bloomRadius = (tone: string, r: number) =>
+  tone === 'flamme' ? r * 1.15 : r;
+
+function Flower({
+  x,
+  y,
+  r,
+  tone,
+}: {
+  x: number;
+  y: number;
+  r: number;
+  tone: string;
+}) {
+  const hasOwnSymbol = tone === 'moonweed' || tone === 'flamme';
+  const radius = bloomRadius(tone, r);
   return (
-    <g>
-      <ellipse
-        className='mage-aura'
-        cx='14'
-        cy='-52'
-        rx='56'
-        ry='58'
-        fill='url(#mage-aura)'
+    <>
+      <Line
+        d={`M${x} ${y}L${x} ${r2(y - r * 1.2)}`}
+        tone='stem'
+        w={0.7}
       />
-      <ellipse
-        cx='-1'
-        cy='0.6'
-        rx='15'
-        ry='1.8'
-        style={fill('shadow')}
-        opacity='0.6'
+      <use
+        href={hasOwnSymbol ? `#${tone}` : '#flower'}
+        x={r2(x - radius)}
+        y={r2(y - r * 1.2 - radius)}
+        width={r2(radius * 2)}
+        height={r2(radius * 2)}
+        style={hasOwnSymbol ? undefined : fill(tone)}
       />
-      {/* the field of flowers springing up ahead of her, down the slope */}
-      <ellipse
-        cx='86'
-        cy={ground(86) + 1.4}
-        rx='58'
-        ry='7'
-        transform={`rotate(${r2((Math.atan(slope) * 180) / Math.PI)} 86 ${ground(86)})`}
-        fill='url(#mage-pool)'
-      />
+    </>
+  );
+}
+
+function FlowerField({ slope }: { slope: number }) {
+  return (
+    <>
       {FIELD.map(({ x, z, r, tone, sway }) => {
         const y = r2(slope * x + 1.4 + z * 4.4);
-        const own = tone === 'moonweed' || tone === 'flamme';
-        /* the ornithogalum stands a little taller and wider than the rest */
-        const k = tone === 'flamme' ? r * 1.15 : r;
         return (
           <g
             key={x}
             className={sway ? 'mage-bloom' : undefined}
             style={sway ? { animationDelay: `${-x * 0.07}s` } : undefined}
           >
-            <Line
-              d={`M${x} ${y}L${x} ${r2(y - r * 1.2)}`}
-              tone='stem'
-              w={0.7}
-            />
-            <use
-              href={own ? `#${tone}` : '#flower'}
-              x={r2(x - k)}
-              y={r2(y - r * 1.2 - k)}
-              width={r2(k * 2)}
-              height={r2(k * 2)}
-              style={own ? undefined : fill(tone)}
+            <Flower
+              x={x}
+              y={y}
+              r={r}
+              tone={tone}
             />
           </g>
         );
       })}
       {SPROUTS.map(([x, z, r, tone, delay]) => {
         const y = r2(slope * x + 1.4 + z * 4.4);
-        const k = tone === 'flamme' ? r * 1.15 : r;
         return (
           <g
             key={x}
             className='mage-sprout'
             style={{ animationDelay: `${delay}s` }}
           >
-            <Line
-              d={`M${x} ${y}L${x} ${r2(y - r * 1.2)}`}
-              tone='stem'
-              w={0.7}
-            />
-            <use
-              href={`#${tone}`}
-              x={r2(x - k)}
-              y={r2(y - r * 1.2 - k)}
-              width={r2(k * 2)}
-              height={r2(k * 2)}
+            <Flower
+              x={x}
+              y={y}
+              r={r}
+              tone={tone}
             />
             <Glint
               x={x}
-              y={r2(y - r * 1.2 - k * 1.4)}
+              y={r2(y - r * 1.2 - bloomRadius(tone, r) * 1.4)}
               r={1.6}
             />
           </g>
@@ -648,21 +656,21 @@ function Practising({ slope }: { slope: number }) {
           />
         </g>
       ))}
-      {/* the spell: her mana drifting down as sparkles over the field and
-          settling into the flowers, and a few still gathering at the stone */}
+    </>
+  );
+}
+
+function Spell({ slope }: { slope: number }) {
+  const ground = (x: number) => r2(slope * x);
+  return (
+    <>
       {MANA.map(([x, h, r], i) => (
         <g
           key={`${x}-${h}`}
           className='mage-mana'
           style={{ animationDelay: `${-((i * 0.53) % 4)}s` }}
         >
-          <Glint
-            x={x}
-            y={r2(ground(x) - h)}
-            r={r2(r * 1.6)}
-            tone='moonweed'
-          />
-          <Glint
+          <Sparkle
             x={x}
             y={r2(ground(x) - h)}
             r={r}
@@ -678,21 +686,13 @@ function Practising({ slope }: { slope: number }) {
         [-24.6, -38, 1],
       ].map(([x, y, r]) => (
         <g key={x}>
-          <Glint
-            x={x}
-            y={y}
-            r={r2(r * 1.6)}
-            tone='moonweed'
-          />
-          <Glint
+          <Sparkle
             x={x}
             y={y}
             r={r}
           />
         </g>
       ))}
-      {/* the spell flowing from the stone to the field as a stream of
-          sparkles: each drifts out and curves down onto the flowers */}
       {FLOW.map(([x, r, delay], i) => {
         const from: Pt = [STAFF_HEAD[0], STAFF_HEAD[1] + 14];
         return (
@@ -715,13 +715,7 @@ function Practising({ slope }: { slope: number }) {
                 } as CSSProperties
               }
             >
-              <Glint
-                x={from[0]}
-                y={from[1]}
-                r={r2(r * 1.6)}
-                tone='moonweed'
-              />
-              <Glint
+              <Sparkle
                 x={from[0]}
                 y={from[1]}
                 r={r}
@@ -730,35 +724,103 @@ function Practising({ slope }: { slope: number }) {
           </g>
         );
       })}
-      <g className='mage-breathe'>
-        {/* a soft lunge toward the field: the front knee bent, the back
-            leg long behind her with its toe pointed to the grass */}
-        <Limb
-          d='M-1.6 -34L-8.6 -18.4L-14.4 -4'
-          w={3.2}
-          tone='stocking'
-        />
-        <g transform='translate(-14.6 -3.6) rotate(150)'>
-          <S
-            d='M-1.4 -2L4 -2Q7.6 -1.4 8.4 0Q7.6 1.4 4 2L-1.4 2Z'
-            tone='boot'
-          />
-        </g>
-        <Limb
-          d='M1.8 -34L8.4 -19.6L9.6 -4.6'
-          w={3.2}
-          tone='stocking'
-        />
-        <S
-          d='M7.8 -7L11.4 -7L11.6 -2.8Q14.6 -1.8 14.2 0L9.6 0Q7.8 0 7.8 -1.6Z'
+    </>
+  );
+}
+
+function LungingLegs() {
+  return (
+    <>
+      <Limb
+        d='M-1.6 -34L-8.6 -18.4L-14.4 -4'
+        w={3.2}
+        tone='stocking'
+      />
+      <g transform='translate(-14.6 -3.6) rotate(150)'>
+        <Shape
+          d='M-1.4 -2L4 -2Q7.6 -1.4 8.4 0Q7.6 1.4 4 2L-1.4 2Z'
           tone='boot'
         />
+      </g>
+      <Limb
+        d='M1.8 -34L8.4 -19.6L9.6 -4.6'
+        w={3.2}
+        tone='stocking'
+      />
+      <Shape
+        d='M7.8 -7L11.4 -7L11.6 -2.8Q14.6 -1.8 14.2 0L9.6 0Q7.8 0 7.8 -1.6Z'
+        tone='boot'
+      />
+    </>
+  );
+}
+
+function Capelet() {
+  return (
+    <>
+      <Shape
+        d='M-8.4 -72.6Q-6.4 -78.2 0 -78.4Q6.4 -78.2 8.4 -72.6Q8.6 -69 7.4 -67.4Q0 -65.6 -7.4 -67.4Q-8.6 -69 -8.4 -72.6Z'
+        tone='dress'
+      />
+      <Line
+        d='M7.4 -67.4Q0 -65.6 -7.4 -67.4'
+        tone='gold'
+        w={1.1}
+      />
+      <Line
+        d='M0 -77.6L0 -66.4'
+        tone='gold'
+        w={0.6}
+      />
+      <circle
+        cx='0'
+        cy='-74.2'
+        r='0.9'
+        style={fill('gem')}
+        stroke={c('gold')}
+        strokeWidth='0.45'
+      />
+    </>
+  );
+}
+
+function Casting({ slope }: { slope: number }) {
+  const ground = (x: number) => r2(slope * x);
+  return (
+    <g>
+      <ellipse
+        className='mage-aura'
+        cx='14'
+        cy='-52'
+        rx='56'
+        ry='58'
+        fill='url(#mage-aura)'
+      />
+      <ellipse
+        cx='-1'
+        cy='0.6'
+        rx='15'
+        ry='1.8'
+        style={fill('shadow')}
+        opacity='0.6'
+      />
+      <ellipse
+        cx='86'
+        cy={ground(86) + 1.4}
+        rx='58'
+        ry='7'
+        transform={`rotate(${r2((Math.atan(slope) * 180) / Math.PI)} 86 ${ground(86)})`}
+        fill='url(#mage-pool)'
+      />
+      <FlowerField slope={slope} />
+      <Spell slope={slope} />
+      <g className='mage-breathe'>
+        <LungingLegs />
         <g transform='translate(0 14)'>
           <g transform='translate(0.6 0) rotate(14 0 -89)'>
-            <TailsDrift />
+            <TwinTails />
           </g>
-          {/* the white skirt, stirring in the breeze, a gold hem */}
-          <S
+          <Shape
             d='M-4.2 -59.6L4.2 -59.6L8 -45.6Q0 -43.4 -10.6 -47.2Z'
             tone='dress'
           />
@@ -772,41 +834,16 @@ function Practising({ slope }: { slope: number }) {
             tone='gold'
             w={1.2}
           />
-          {/* black top and a gold belt */}
-          <S
+          <Shape
             d='M-4.6 -74.6L4.6 -74.6L4.2 -59L-4.2 -59Z'
             tone='shirt'
           />
-          <S
+          <Shape
             d='M-4.4 -61.4L4.4 -61.4L4.3 -58.6L-4.3 -58.6Z'
             tone='gold'
             w={0.4}
           />
-          {/* the white capelet edged in gold, a red gem at the throat */}
-          <S
-            d='M-8.4 -72.6Q-6.4 -78.2 0 -78.4Q6.4 -78.2 8.4 -72.6Q8.6 -69 7.4 -67.4Q0 -65.6 -7.4 -67.4Q-8.6 -69 -8.4 -72.6Z'
-            tone='dress'
-          />
-          <Line
-            d='M7.4 -67.4Q0 -65.6 -7.4 -67.4'
-            tone='gold'
-            w={1.1}
-          />
-          <Line
-            d='M0 -77.6L0 -66.4'
-            tone='gold'
-            w={0.6}
-          />
-          <circle
-            cx='0'
-            cy='-74.2'
-            r='0.9'
-            style={fill('gem')}
-            stroke={c('gold')}
-            strokeWidth='0.45'
-          />
-          {/* the other arm swept back and low, palm open, letting the
-              mana go */}
+          <Capelet />
           <Limb
             d='M-5.8 -72L-10.2 -66L-15.4 -61.4'
             w={3}
@@ -822,11 +859,9 @@ function Practising({ slope }: { slope: number }) {
             stroke={c('line')}
             strokeWidth='0.5'
           />
-          {/* her head turned a little down toward the flowers */}
           <g transform='translate(0.6 0) rotate(4 0 -89)'>
             <Head wistful />
           </g>
-          {/* the staff at her side, its stone glowing bright */}
           <circle
             cx={STAFF_HEAD[0]}
             cy={STAFF_HEAD[1]}
@@ -865,137 +900,69 @@ function Practising({ slope }: { slope: number }) {
   );
 }
 
-/** By night: asleep against the trunk, wrapped in her cloak. */
-function Sleeping() {
+function Cloak() {
   return (
-    <g>
+    <>
+      <Shape
+        d='M-10.5 -31C-12.5 -22 -13 -10 -12.5 0L25 0C25 -3 23.5 -5 21 -5.5C20 -11 17 -17 13 -19.5C9 -21.5 6 -26 4 -31C0 -34 -6 -34 -10.5 -31Z'
+        tone='cloak'
+      />
+      <Line
+        d='M-4 -28Q-3 -15 -5.4 -0.6M5 -22Q4 -10 6.4 -0.6M13.4 -18Q12.4 -9 16.4 -5.2'
+        tone='cloak-in'
+        w={0.9}
+      />
+      <Shape
+        d='M-10.8 -30.6C-13 -34 -11 -37.6 -7 -37C-9.2 -34.6 -8.6 -32.4 -6.6 -31.6Z'
+        tone='cloak-in'
+        w={0.5}
+      />
+      <Line
+        d='M1.2 -31C3 -27 6 -23.4 9.4 -21'
+        tone='cloak-in'
+        w={1.3}
+      />
+    </>
+  );
+}
+
+function Hands() {
+  return (
+    <>
       <ellipse
-        className='mage-aura'
-        cx='6'
-        cy='-30'
-        rx='52'
-        ry='46'
-        fill='url(#mage-aura)'
+        cx='15.6'
+        cy='-19.6'
+        rx='1.6'
+        ry='2'
+        style={fill('shirt')}
+        stroke={c('line')}
+        strokeWidth='0.5'
       />
       <ellipse
-        cx='7'
-        cy='0.6'
-        rx='19'
-        ry='2.2'
-        style={fill('shadow')}
+        cx='17.6'
+        cy='-20'
+        rx='1.8'
+        ry='1.4'
+        style={fill('skin')}
+        stroke={c('line')}
+        strokeWidth='0.5'
       />
-      {/* everything of her rises and falls with her breath */}
-      <g className='mage-breathe'>
-        {/* one twin tail spilling down her back to the grass */}
-        <S
-          d='M-6 -36C-12 -36 -15 -32 -14.4 -26C-14 -18 -15 -10 -14 -2.5C-12.4 -5 -11.4 -7 -10.4 -8.4C-10.2 -5.6 -9.2 -3.6 -8 -1.8C-7 -10 -7 -18 -6 -26Z'
-          tone='hair'
-        />
-        {/* boots poking out from under the hem */}
-        <S
-          d='M18 -6L19 -1.5Q19.5 0 22 0L29.4 0Q29.8 -2.4 26.2 -3.2L24.6 -6.6Z'
-          tone='boot'
-        />
-        {/* the hem of her skirt, under the cloak */}
-        <S
-          d='M12 -7.4Q17 -9.4 22.6 -6.4L23.4 -3.4Q17.6 -5 12.4 -3.6Z'
-          tone='dress'
-          w={0.5}
-        />
-        <Line
-          d='M12.4 -3.6Q17.6 -5 23.4 -3.4'
-          tone='gold'
-          w={0.8}
-        />
-        {/* the cloak, pulled round her like a blanket over drawn-up knees */}
-        <S
-          d='M-10.5 -31C-12.5 -22 -13 -10 -12.5 0L25 0C25 -3 23.5 -5 21 -5.5C20 -11 17 -17 13 -19.5C9 -21.5 6 -26 4 -31C0 -34 -6 -34 -10.5 -31Z'
-          tone='cloak'
-        />
-        <Line
-          d='M-4 -28Q-3 -15 -5.4 -0.6M5 -22Q4 -10 6.4 -0.6M13.4 -18Q12.4 -9 16.4 -5.2'
-          tone='cloak-in'
-          w={0.9}
-        />
-        {/* its hood, fallen in folds behind her shoulders */}
-        <S
-          d='M-10.8 -30.6C-13 -34 -11 -37.6 -7 -37C-9.2 -34.6 -8.6 -32.4 -6.6 -31.6Z'
-          tone='cloak-in'
-          w={0.5}
-        />
-        <Line
-          d='M1.2 -31C3 -27 6 -23.4 9.4 -21'
-          tone='cloak-in'
-          w={1.3}
-        />
-        {/* her white collar, edged in gold */}
-        <S
-          d='M-7.4 -31.4Q-2 -27.6 4.6 -31.6Q-1.4 -33.6 -7.4 -31.4Z'
-          tone='dress'
-          w={0.5}
-        />
-        <Line
-          d='M-7 -31Q-2 -27.9 4.3 -31.3'
-          tone='gold'
-          w={0.6}
-        />
-        {/* her staff, hugged to her shoulder */}
-        <Staff
-          x0={27}
-          y0={0}
-          x1={2.4}
-          y1={-64}
-        />
-        {/* hands peeking out to hold it */}
-        <ellipse
-          cx='15.6'
-          cy='-19.6'
-          rx='1.6'
-          ry='2'
-          style={fill('shirt')}
-          stroke={c('line')}
-          strokeWidth='0.5'
-        />
-        <ellipse
-          cx='17.6'
-          cy='-20'
-          rx='1.8'
-          ry='1.4'
-          style={fill('skin')}
-          stroke={c('line')}
-          strokeWidth='0.5'
-        />
-        <ellipse
-          cx='19'
-          cy='-16.6'
-          rx='1.7'
-          ry='1.3'
-          style={fill('skin')}
-          stroke={c('line')}
-          strokeWidth='0.5'
-        />
-        {/* her head, resting against the tree */}
-        <g transform='rotate(-17 -1 -34) translate(-1 48.4)'>
-          <Head asleep />
-        </g>
-        {/* the other twin tail, fallen over her shoulder */}
-        <S
-          d='M5.6 -35.4C8.6 -33.8 9.6 -29 9.4 -24C9.2 -20 10 -16.4 11.6 -13.4C9.4 -14 8.4 -15.2 7.6 -16.6C7.6 -14.8 7 -13.4 6 -12.2C5.6 -16 6.4 -20 6.4 -24C6.4 -28 5.6 -32 4.4 -34.4Z'
-          tone='hair'
-        />
-        <Line
-          d='M7.4 -30Q8 -24 8.2 -18'
-          tone='hair-shade'
-          w={0.45}
-        />
-        {/* the stone dimmed to a night light */}
-        <StaffHead
-          x={0.9}
-          y={-68.4}
-          glow={0.7}
-        />
-      </g>
-      {/* drifting off */}
+      <ellipse
+        cx='19'
+        cy='-16.6'
+        rx='1.7'
+        ry='1.3'
+        style={fill('skin')}
+        stroke={c('line')}
+        strokeWidth='0.5'
+      />
+    </>
+  );
+}
+
+function Snores() {
+  return (
+    <>
       <text
         className='mage-z'
         x='12'
@@ -1018,11 +985,89 @@ function Sleeping() {
       >
         z
       </text>
+    </>
+  );
+}
+
+function Sleeping() {
+  return (
+    <g>
+      <ellipse
+        className='mage-aura'
+        cx='6'
+        cy='-30'
+        rx='52'
+        ry='46'
+        fill='url(#mage-aura)'
+      />
+      <ellipse
+        cx='7'
+        cy='0.6'
+        rx='19'
+        ry='2.2'
+        style={fill('shadow')}
+      />
+      <g className='mage-breathe'>
+        <Shape
+          d='M-6 -36C-12 -36 -15 -32 -14.4 -26C-14 -18 -15 -10 -14 -2.5C-12.4 -5 -11.4 -7 -10.4 -8.4C-10.2 -5.6 -9.2 -3.6 -8 -1.8C-7 -10 -7 -18 -6 -26Z'
+          tone='hair'
+        />
+        <Shape
+          d='M18 -6L19 -1.5Q19.5 0 22 0L29.4 0Q29.8 -2.4 26.2 -3.2L24.6 -6.6Z'
+          tone='boot'
+        />
+        <Shape
+          d='M12 -7.4Q17 -9.4 22.6 -6.4L23.4 -3.4Q17.6 -5 12.4 -3.6Z'
+          tone='dress'
+          w={0.5}
+        />
+        <Line
+          d='M12.4 -3.6Q17.6 -5 23.4 -3.4'
+          tone='gold'
+          w={0.8}
+        />
+        <Cloak />
+        <Shape
+          d='M-7.4 -31.4Q-2 -27.6 4.6 -31.6Q-1.4 -33.6 -7.4 -31.4Z'
+          tone='dress'
+          w={0.5}
+        />
+        <Line
+          d='M-7 -31Q-2 -27.9 4.3 -31.3'
+          tone='gold'
+          w={0.6}
+        />
+        <Staff
+          x0={27}
+          y0={0}
+          x1={2.4}
+          y1={-64}
+        />
+        <Hands />
+        <g transform='rotate(-17 -1 -34) translate(-1 48.4)'>
+          <Head asleep />
+        </g>
+        <Shape
+          d='M5.6 -35.4C8.6 -33.8 9.6 -29 9.4 -24C9.2 -20 10 -16.4 11.6 -13.4C9.4 -14 8.4 -15.2 7.6 -16.6C7.6 -14.8 7 -13.4 6 -12.2C5.6 -16 6.4 -20 6.4 -24C6.4 -28 5.6 -32 4.4 -34.4Z'
+          tone='hair'
+        />
+        <Line
+          d='M7.4 -30Q8 -24 8.2 -18'
+          tone='hair-shade'
+          w={0.45}
+        />
+        <StaffHead
+          x={0.9}
+          y={-68.4}
+          glow={0.7}
+        />
+      </g>
+      <Snores />
     </g>
   );
 }
 
-/** The mage, placed in the scene: `day` and `night` are her ground points. */
+/** `day` and `night` are the points on the ground where she stands in each theme. */
 export function Mage({
   day,
   night,
@@ -1032,13 +1077,12 @@ export function Mage({
   day: Pt;
   night: Pt;
   scale: number;
-  /* the fall of the ground ahead of her by day, down per unit across */
+  /* how far the ground falls ahead of her, down per unit across */
   slope: number;
 }) {
   return (
     <>
       <defs>
-        {/* blue moon weed: five pointed pale-blue petals round a white heart */}
         <symbol
           id='moonweed'
           viewBox='-10 -10 20 20'
@@ -1063,9 +1107,6 @@ export function Mage({
             style={fill('moonweed-eye')}
           />
         </symbol>
-        {/* Flamme's flower, the white ornithogalum: six pointed petals,
-            each with a soft green stripe, round a yellow-green heart, inked
-            so it holds against the pale lake */}
         <symbol
           id='flamme'
           viewBox='-8.6 -8.6 17.2 17.2'
@@ -1110,8 +1151,6 @@ export function Mage({
             style={{ stopColor: c('glow'), stopOpacity: 0 }}
           />
         </radialGradient>
-        {/* a soft light around her so she stands out from the hill:
-            sunlight by day, the gem's glow by night */}
         <radialGradient id='mage-aura'>
           <stop
             offset='0'
@@ -1141,7 +1180,7 @@ export function Mage({
         className='day-only'
         transform={`translate(${day[0]} ${day[1]}) scale(${scale})`}
       >
-        <Practising slope={slope} />
+        <Casting slope={slope} />
       </g>
       <g
         className='night-only'

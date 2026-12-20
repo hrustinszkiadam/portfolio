@@ -14,7 +14,6 @@ import { OG_IMAGE, SITE_URL } from '../site';
 import type { ReactNode } from 'react';
 import { THEME_COLOURS, THEME_SCRIPT } from '../components/theme';
 
-// English: given name first. The Hungarian locale uses 'Hrustinszki Ádám'.
 const title = 'Adam Hrustinszki';
 const description = 'Adam Hrustinszki, fullstack web developer.';
 
@@ -58,8 +57,7 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: 'stylesheet', href: css },
-      /* the title and the eyebrow fonts are needed for the first paint:
-         fetch them alongside the stylesheet instead of after it */
+      /* only the fonts the first paint needs: the title and the eyebrow */
       {
         rel: 'preload',
         href: serif,

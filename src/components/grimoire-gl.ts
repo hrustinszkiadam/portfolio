@@ -1,40 +1,32 @@
 import modelUrl from '../assets/grimoire.glb?url';
 
 /*
- * The grimoire, drawn live with WebGL2 from the model built in
- * blender/grimoire.py: the CSS book it replaces, made solid. Every part is
- * the plane it was, hinged at the spine at the same angle, painted with a
- * texture drawn just as its CSS painted it (worn leather with a gold
- * double frame and brass corners, ruled gilt page edges, foxed vellum with
- * code on it), and seen through the same tilt, sway and perspective. The
- * page turns on the same keyframes.
- *
- * Small on purpose (no three.js): one program, nine quads. It draws only
- * while it is on screen and the tab is visible.
+ * Draws the grimoire with WebGL2 from the quads built in blender/grimoire.py.
+ * Each part is painted on a canvas and placed with the same transforms and
+ * perspective CSS would use. No three.js on purpose: it is one program and
+ * nine quads.
  */
 
-/* ---------- the book, in units of --s (see blender/grimoire.py) ---------- */
+/* in units of --s; W, H and the rims must match blender/grimoire.py */
 
 const W = 1.7;
 const H = 1.05;
 const PAGE = W / 2;
-const RIM = 0.0135; /* the ink outline round a page */
+const RIM = 0.0135;
 const COVER_RIM = 0.016;
 const LEAF_HALF = PAGE / 2;
-/* the canvas reaches past the book's box (.float), see .book-gl: left
-   -45% width 190%, top -110% height 255% */
+/* .book-gl in styles.css: 190% × 255% of .float, starting 110% above it */
 const CANVAS_W = 1.9 * W;
 const CANVAS_H = 2.55 * H;
 const CENTRE_Y = 1.6 / 2.55;
-/* .float's perspective */
+/* .float's perspective in styles.css */
 const PERSPECTIVE = 5;
 /* texture pixels per --s */
 const TEX = 360;
 
-/* the code on the pages, as [indent, width %, token] lines */
-type Tok = 'k' | 's' | 'p';
-type Ln = [number, number, Tok];
-const LEFT: Ln[] = [
+type Token = 'k' | 's' | 'p';
+type CodeLine = [indent: number, widthPercent: number, token: Token];
+const LEFT: CodeLine[] = [
   [0, 46, 'k'],
   [1, 70, 'p'],
   [1, 54, 's'],
@@ -46,7 +38,7 @@ const LEFT: Ln[] = [
   [0, 58, 'k'],
   [1, 44, 's'],
 ];
-const RIGHT: Ln[] = [
+const RIGHT: CodeLine[] = [
   [0, 52, 'k'],
   [1, 38, 'p'],
   [1, 64, 's'],
@@ -59,13 +51,10 @@ const RIGHT: Ln[] = [
   [0, 20, 'k'],
 ];
 
-/* ---------- time: the CSS keyframes ---------- */
-
 const cubic = (t: number, a: number, b: number) =>
   3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
 
-/* cubic-bezier easing, as CSS has it */
-function bezier(x1: number, y1: number, x2: number, y2: number) {
+function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
   return (x: number) => {
     let lo = 0;
     let hi = 1;
@@ -77,12 +66,14 @@ function bezier(x1: number, y1: number, x2: number, y2: number) {
     return cubic((lo + hi) / 2, y1, y2);
   };
 }
-const ease = bezier(0.25, 0.1, 0.25, 1);
-const easeInOut = bezier(0.42, 0, 0.58, 1);
+const ease = cubicBezier(0.25, 0.1, 0.25, 1);
+const easeInOut = cubicBezier(0.42, 0, 0.58, 1);
 
 type Ease = (x: number) => number;
-/* a keyframed value: [offset, value, easing out of this key] */
-function keyed(keys: [number, number, Ease?][], at: number) {
+function keyed(
+  keys: [offset: number, value: number, easing?: Ease][],
+  at: number,
+) {
   for (let i = 1; i < keys.length; i++) {
     const [o1, v1] = keys[i];
     const [o0, v0, e = ease] = keys[i - 1];
@@ -92,12 +83,10 @@ function keyed(keys: [number, number, Ease?][], at: number) {
   return keys[keys.length - 1][1];
 }
 
-/* the page turn loops every 7 s, in step with the CSS sparkles that pop
-   where it lands (.twinkle-*, whose clock it reads) */
+/* ms; must match the sparkles in styles.css that pop as the page lands (.twinkle-*) */
 const LOOP = 7000;
 const DEG = Math.PI / 180;
-const swing = bezier(0.6, 0, 0.25, 1);
-/* @keyframes leaf: one continuous swing, a slow peel and a soft landing */
+const swing = cubicBezier(0.6, 0, 0.25, 1);
 const leafAngle = (p: number) =>
   keyed(
     [
@@ -108,21 +97,20 @@ const leafAngle = (p: number) =>
     ],
     p,
   ) * DEG;
-/* @keyframes bend: the outer half leads as the corner peels, trails
-   through the air, and settles as the page lands */
+/* the outer half leads as the corner peels, trails through the air, then
+   settles as the page lands */
 const bendAngle = (p: number) =>
   keyed(
     [
       [0, 0],
       [0.55, 0, easeInOut],
       [0.59, -20, easeInOut],
-      [0.65, 18, bezier(0.3, 0, 0.3, 1)],
+      [0.65, 18, cubicBezier(0.3, 0, 0.3, 1)],
       [0.75, 0],
       [1, 0],
     ],
     p,
   ) * DEG;
-/* @keyframes shade-back: the back of the page in shade until it lands */
 const backShade = (p: number) =>
   keyed(
     [
@@ -133,14 +121,13 @@ const backShade = (p: number) =>
     ],
     p,
   );
-/* @keyframes hover-book (9 s, ease-in-out) as [rotateX, rotateZ] */
-function hover(t: number): [number, number] {
+function hover(t: number): [rotateX: number, rotateZ: number] {
   const p = (t % 9000) / 9000;
   const q = easeInOut(p < 0.5 ? p * 2 : (p - 0.5) * 2);
   return p < 0.5 ? [50 - 5 * q, -8 + 6 * q] : [45 + 5 * q, -2 - 6 * q];
 }
-/* reduced motion: @keyframes ink, the lines fading out one by one and
-   writing themselves back (line i starts i * 0.14 s late) */
+/* for reduced motion: the lines fade out one by one and write themselves back
+   instead of the page turning */
 function inkAt(t: number, i: number) {
   const local = t - i * 140;
   if (local < 0) return 1;
@@ -156,8 +143,6 @@ function inkAt(t: number, i: number) {
     (local % LOOP) / LOOP,
   );
 }
-
-/* ---------- the model ---------- */
 
 type Part = {
   name: string;
@@ -198,8 +183,6 @@ async function loadModel(signal: AbortSignal): Promise<Part[]> {
   return parts;
 }
 
-/* ---------- the textures, painted as the CSS painted each part ---------- */
-
 const VARS = [
   'cover',
   'cover-hi',
@@ -236,16 +219,13 @@ function parseColour(s: string): Rgba {
     n[3] ?? 1,
   ];
 }
-/* a colour with its alpha set to 0, for gradients that fade to nothing
-   (fading to 'transparent' would darken on the way) */
+/* for gradients that fade out: fading to 'transparent' would darken on the way */
 const clear = (c: string) => {
   const [r, g, b] = parseColour(c);
   return `rgb(${r * 255} ${g * 255} ${b * 255} / 0)`;
 };
 
-type Corner = [number, number];
-/* a box with per-corner elliptical radii: top-left, top-right,
-   bottom-right, bottom-left */
+type Corner = [rx: number, ry: number];
 function roundRect(
   g: CanvasRenderingContext2D,
   x: number,
@@ -274,7 +254,6 @@ const grow = (r: Corner[], by: number): Corner[] =>
     a > 0 ? [Math.max(a + by, 0), Math.max(b + by, 0)] : [0, 0],
   );
 
-/* the element's box on its canvas, the rim round it holding its outline */
 type Box = { g: CanvasRenderingContext2D; w: number; h: number; r: Corner[] };
 function canvasFor(w: number, h: number, rim: number, k = TEX) {
   const c = document.createElement('canvas');
@@ -300,7 +279,6 @@ function begin(
     h: h * TEX,
     r: r.map(([a, b]): Corner => [a * TEX, b * TEX]),
   };
-  /* box-shadow: 0 0 0 <rim> var(--outline) */
   g.fillStyle = outline;
   g.beginPath();
   roundRect(
@@ -317,8 +295,7 @@ function begin(
   g.clip();
   return box;
 }
-/* radial-gradient(<rx> <ry> at <x> <y>, colour, transparent), all as
-   fractions of the box */
+/* x, y, rx and ry are fractions of the box */
 function spot(b: Box, x: number, y: number, rx: number, ry: number, c: string) {
   const { g } = b;
   g.save();
@@ -331,7 +308,6 @@ function spot(b: Box, x: number, y: number, rx: number, ry: number, c: string) {
   g.fillRect(-1, -1, 2, 2);
   g.restore();
 }
-/* box-shadow: inset 0 0 <blur> colour */
 function innerShadow(b: Box, blur: number, c: string, r: Corner[]) {
   const { g } = b;
   const far = 20000;
@@ -347,7 +323,6 @@ function innerShadow(b: Box, blur: number, c: string, r: Corner[]) {
   g.fill('evenodd');
   g.restore();
 }
-/* box-shadow: inset 0 0 0 <width> colour: a band inside the border */
 function band(b: Box, width: number, c: string) {
   const { g } = b;
   g.beginPath();
@@ -363,7 +338,7 @@ function band(b: Box, width: number, c: string) {
   g.fillStyle = c;
   g.fill('evenodd');
 }
-/* linear-gradient(<angle>, stops) over the box */
+/* deg as in CSS linear-gradient() */
 function linear(b: Box, deg: number, stops: [number, string][]) {
   const a = deg * DEG;
   const dx = Math.sin(a);
@@ -376,20 +351,16 @@ function linear(b: Box, deg: number, stops: [number, string][]) {
   b.g.fillStyle = grad;
   b.g.fillRect(0, 0, b.w, b.h);
 }
-/* rounded on the outer corners only: the left side's are its left ones */
-function outer(side: 'l' | 'r', w: number, h: number): Corner[] {
+function outerCorners(side: 'l' | 'r', w: number, h: number): Corner[] {
   const o: Corner = [0.07 * w, 0.05 * h];
   const z: Corner = [0, 0];
   return side === 'l' ? [o, z, z, o] : [z, o, o, z];
 }
 
-/* .cover: worn leather, scuffed lighter where hands have held it for
-   centuries, a gold-tooled double frame, and brass guards on the outer
-   corners */
 function paintCover(c: HTMLCanvasElement, side: 'l' | 'r', t: Theme) {
   const w = 0.54 * W;
   const h = 1.16 * H;
-  const b = begin(c, w, h, COVER_RIM, outer(side, w, h), t.outline);
+  const b = begin(c, w, h, COVER_RIM, outerCorners(side, w, h), t.outline);
   const { g } = b;
   g.fillStyle = t.cover;
   g.fillRect(0, 0, b.w, b.h);
@@ -414,8 +385,7 @@ function paintCover(c: HTMLCanvasElement, side: 'l' | 'r', t: Theme) {
     linear(b, deg, stops);
 }
 
-/* .stack: the page block's edges are gilt, ruled leaf by leaf (a line
-   every 3 CSS pixels; `s` is --s in CSS pixels) */
+/* `s` is --s in CSS pixels, so the rules stay 3 CSS pixels apart */
 function paintStack(
   c: HTMLCanvasElement,
   side: 'l' | 'r',
@@ -424,7 +394,7 @@ function paintStack(
 ) {
   const w = 0.505 * W;
   const h = 1.01 * H;
-  const b = begin(c, w, h, RIM, outer(side, w, h), t.outline);
+  const b = begin(c, w, h, RIM, outerCorners(side, w, h), t.outline);
   const { g } = b;
   g.fillStyle = t.gilt;
   g.fillRect(0, 0, b.w, b.h);
@@ -433,8 +403,6 @@ function paintStack(
   for (let y = 2 * px; y < b.h; y += 3 * px) g.fillRect(0, y, b.w, px);
 }
 
-/* .page and its .sheet: old vellum, foxed with spots and browned toward
-   its edges, a hard shadow band at the spine, and the code */
 function paintPage(
   c: HTMLCanvasElement,
   side: 'l' | 'r',
@@ -443,7 +411,7 @@ function paintPage(
 ) {
   const w = PAGE;
   const h = H;
-  const b = begin(c, w, h, RIM, outer(side, w, h), t.outline);
+  const b = begin(c, w, h, RIM, outerCorners(side, w, h), t.outline);
   const { g } = b;
   g.fillStyle = t.paper;
   g.fillRect(0, 0, b.w, b.h);
@@ -460,7 +428,6 @@ function paintPage(
     [0, 0],
   ]);
 
-  /* the content: padding 10% 9% (of the page's width) */
   const k = TEX;
   const cw = w * 0.82 * k;
   const x0 = w * 0.09 * k;
@@ -510,7 +477,6 @@ function paintPage(
   });
 }
 
-/* .ribbon: silk, a little darker on its far side, cut to a swallowtail */
 function paintRibbon(c: HTMLCanvasElement, t: Theme) {
   const g = c.getContext('2d')!;
   const w = c.width;
@@ -530,8 +496,6 @@ function paintRibbon(c: HTMLCanvasElement, t: Theme) {
   g.lineTo(0, h);
   g.fill();
 }
-
-/* ---------- shaders ---------- */
 
 const f = (n: number) => n.toFixed(5);
 
@@ -553,20 +517,18 @@ vec3 rotZ(vec3 p, float a) {
   return vec3(p.x * cos(a) - p.y * sin(a), p.x * sin(a) + p.y * cos(a), p.z);
 }
 
+/* uKind: 0 is a fixed part, 1 the leaf's inner half, 2 its outer half */
 void main() {
   /* the model's (x, y, z) is the book's (x, -y, z) */
   vec3 p = vec3(aPos.x, -aPos.y, aPos.z);
   vUv = aUv;
   vLeaf = p.xy;
   if (uKind > 0) {
-    /* the leaf: .leaf-out bends at the middle, then the whole leaf swings
-       about the spine */
     vec3 mid = vec3(${f(LEAF_HALF)}, 0.0, 0.0);
     if (uKind == 2) p = rotY(p - mid, uLeaf.y) + mid;
     p = rotY(p, -uLeaf.x);
   }
-  /* .book: rotateX() rotateZ() about its centre, then .float's perspective
-     about its centre, then the canvas round it */
+  /* in CSS order: rotateX() rotateZ(), then .float's perspective */
   p = rotX(rotZ(p, uBook.y), uBook.x);
   float w = 1.0 - p.z / ${f(PERSPECTIVE)};
   vec2 ndc = vec2(p.x / ${f(CANVAS_W / 2)}, ${f(1 - 2 * CENTRE_Y)} * w - p.y * ${f(2 / CANVAS_H)});
@@ -586,17 +548,14 @@ out vec4 color;
 void main() {
   vec4 c;
   if (uKind > 0) {
-    /* the leaf: its front is the right page and its back the left one,
-       as the page beneath it at either end of the turn */
     float u = (vLeaf.x + ${f(RIM)}) / ${f(PAGE + 2 * RIM)};
     float v = (vLeaf.y + ${f(H / 2 + RIM)}) / ${f(H + 2 * RIM)};
-    /* (the book space mirrors y, so its front is the side GL calls back) */
+    /* the book space mirrors y, so the leaf's front is the side GL calls back */
     if (!gl_FrontFacing) {
       c = texture(uTex, vec2(u, v));
     } else {
       c = texture(uBack, vec2(1.0 - u, v));
-      /* the back turns away from the light: one hard cel shade over the
-         page itself (inside its round outer corners), not its outline */
+      /* shade the page only, inside its round outer corners, not its outline */
       vec2 q = vec2(vLeaf.x, abs(vLeaf.y));
       vec2 r = vec2(${f(0.07 * PAGE)}, ${f(0.05 * H)});
       vec2 k = max(q - vec2(${f(PAGE)}, ${f(H / 2)}) + r, 0.0) / r;
@@ -609,8 +568,6 @@ void main() {
   if (c.a < 0.004) discard;
   color = c;
 }`;
-
-/* ---------- GPU ---------- */
 
 type Mesh = {
   name: string;
@@ -625,8 +582,7 @@ type Gpu = {
   tex: Record<string, WebGLTexture>;
 };
 
-/* back to front, roughly: the parts drawn later win where they meet at
-   the spine */
+/* parts drawn later win where they meet at the spine */
 const ORDER = [
   'cover-l',
   'cover-r',
@@ -729,12 +685,9 @@ function setTexture(
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 }
 
-/* ---------- mount ---------- */
-
 /**
- * Draws the book into `canvas` (inside `host`, whose CSS holds its
- * colours). Calls onReady after the first frame, or onFail if the model
- * can't be drawn; returns the cleanup, or null without WebGL2.
+ * Draws the book into `canvas`, in the colours of `host`'s CSS variables.
+ * Returns the cleanup, or null without WebGL2.
  */
 export function mountGrimoire(
   canvas: HTMLCanvasElement,
@@ -760,7 +713,6 @@ export function mountGrimoire(
   let parts: Part[] | null = null;
   let gpu: Gpu | null = null;
 
-  /* ---------- the textures ---------- */
   const canvases: Record<(typeof PAINTED)[number], HTMLCanvasElement> = {
     'cover-l': canvasFor(0.54 * W, 1.16 * H, COVER_RIM),
     'cover-r': canvasFor(0.54 * W, 1.16 * H, COVER_RIM),
@@ -772,7 +724,7 @@ export function mountGrimoire(
   };
   let theme = {} as Theme;
   let paperShade: Rgba = [0, 0, 0, 1];
-  /* --s in CSS pixels, for the gilt's rules */
+  /* --s in CSS pixels */
   let s = 90;
   let painted = '';
   let inked = '';
@@ -783,8 +735,6 @@ export function mountGrimoire(
     theme = next;
     paperShade = parseColour(next['paper-shade']);
   };
-  /* repaint what changed: everything on a new theme or size, the pages
-     alone as their ink fades (reduced motion) */
   const paint = (g: Gpu, t: number) => {
     const key = `${JSON.stringify(theme)}${s.toFixed(1)}`;
     const ink = still
@@ -819,8 +769,7 @@ export function mountGrimoire(
     }
   };
   readTheme();
-  /* the colours are registered CSS properties that ease over 0.8 s on a
-     theme switch: read them every frame until they settle */
+  /* the colours ease over 0.8 s on a theme switch: read them until they settle */
   let readUntil = 0;
   const themeWatch = new MutationObserver(() => {
     readUntil = performance.now() + 1000;
@@ -831,10 +780,8 @@ export function mountGrimoire(
     attributeFilter: ['data-theme'],
   });
 
-  /* ---------- size, visibility and the context ---------- */
-  /* the canvas size comes from the observer, never from reading layout in
-     a frame: the parallax restyles the page on every pointer move, and a
-     layout read would force that whole page to recalculate each frame */
+  /* the observer gives the size because reading layout in a frame would force
+     a restyle of the whole page whenever the parallax moves */
   const resize = (entry: ResizeObserverEntry) => {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     const box = entry.contentBoxSize[0];
@@ -893,11 +840,8 @@ export function mountGrimoire(
     wake();
   }
 
-  /* the book keeps time with the CSS animations around it, which all start
-     with the page. Their start is read once: asking a CSS animation for its
-     time makes the browser restyle the page there and then, which the
-     parallax makes expensive, so every frame then counts from the frame's
-     own timestamp (on the same timeline) */
+  /* keeps time with the CSS animations around the book. Their start is read
+     only once, since asking an animation for its time forces a restyle */
   let start: number | null = null;
   const clock = (now: number) => {
     if (start === null) {
@@ -907,7 +851,6 @@ export function mountGrimoire(
     return now - start;
   };
 
-  /* ---------- a frame ---------- */
   function draw(g: Gpu, now: number) {
     if (now < readUntil) readTheme();
     const w = canvas.width;
@@ -926,7 +869,6 @@ export function mountGrimoire(
     gl.uniform3f(g.u.uPaperShade, paperShade[0], paperShade[1], paperShade[2]);
 
     for (const m of g.meshes) {
-      /* reduced motion: no page turn */
       if (m.kind && still) continue;
       gl.uniform1i(g.u.uKind, m.kind);
       gl.activeTexture(gl.TEXTURE0);
