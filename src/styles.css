@@ -925,14 +925,14 @@ button {
   }
 }
 .sail-drift {
-  animation: sail-drift 80s ease-in-out infinite alternate;
+  animation: sail-drift 34s ease-in-out infinite alternate;
 }
 @keyframes sail-drift {
   from {
-    transform: translateX(-70px);
+    transform: translateX(-90px);
   }
   to {
-    transform: translateX(70px);
+    transform: translateX(90px);
   }
 }
 .sail-rock {
