@@ -12,6 +12,7 @@ import appleTouchIcon from '../assets/apple-touch-icon.png?url';
 import favicon from '../assets/favicon.svg?no-inline';
 import { OG_IMAGE, SITE_URL } from '../site';
 import type { ReactNode } from 'react';
+import { NotFound } from '../components/not-found';
 import { THEME_COLOURS, THEME_SCRIPT } from '../components/theme';
 
 const title = 'Adam Hrustinszki';
@@ -82,6 +83,7 @@ export const Route = createRootRoute({
       <Outlet />
     </RootDocument>
   ),
+  notFoundComponent: NotFound,
 });
 
 function RootDocument({ children }: { children: ReactNode }) {
