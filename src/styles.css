@@ -31,17 +31,17 @@
   --dragon: #7a74a8;
   --dragon-far: #9a90bb;
   --dragon-rim: #ffd9a0;
-  --cloud-shade-0: #f3cdb6;
+  --cloud-shade-0: #dcc5d6;
   --cloud-shade-1: #a99cc9;
-  --cloud-mid: #fff0dc;
-  --cloud-lit: #fffaf0;
-  --far-0: #8d9ad0;
-  --far-1: #e2cfc8;
-  --far-lit-0: #ead0bd;
-  --far-lit-1: #fff0dc;
-  --snow: #e2d3e4;
-  --snow-lit: #fff1da;
-  --mist: #fff6ea;
+  --cloud-mid: #ffeedb;
+  --cloud-lit: #fffdf8;
+  --far-0: #5877bd;
+  --far-1: #8aa3d6;
+  --far-lit-0: #7f9cd6;
+  --far-lit-1: #b0c3e7;
+  --snow: #849fda;
+  --snow-lit: #f7faff;
+  --mist: #d9e4f7;
   --mid-0: #5d7d8e;
   --mid-1: #9aa896;
   --mid-lit-0: #b9ad7c;
@@ -124,8 +124,9 @@
   --mage-shadow: #4d7849;
   --trunk-shade: #55402f;
   --tree-0: #3d6944;
-  --tree-1: #729748;
-  --tree-2: #cccf6c;
+  --tree-1: #5f8a46;
+  --tree-2: #8fae4c;
+  --tree-3: #cccf6c;
   --stem: #3f7a45;
   --meadow-0: #6b8f4a;
   --meadow-1: #4d6f42;
@@ -163,11 +164,8 @@
   --ribbon: #2747c9;
   --haze: #fbeedd;
   --haze-near: 0.24;
+  --haze-far: 0.22;
   --sun: #ffdf9a;
-  --bunting-a: #2f5bff;
-  --bunting-b: #f2b84b;
-  --bunting-c: #ffffff;
-  --bunting-d: #d9534a;
   --beam: 255 226 160;
   --sunlit: rgb(255 222 150 / 0.85);
   --relic-light: var(--sunlit);
@@ -198,10 +196,10 @@
   --dragon: #040916;
   --dragon-far: #0a1228;
   --dragon-rim: #7d95cc;
-  --cloud-shade-0: #16244a;
-  --cloud-shade-1: #1d2f58;
-  --cloud-mid: #2a4170;
-  --cloud-lit: #445f93;
+  --cloud-shade-0: #22376a;
+  --cloud-shade-1: #182852;
+  --cloud-mid: #31497d;
+  --cloud-lit: #4d6aa3;
   --far-0: #22396a;
   --far-1: #3a5585;
   --far-lit-0: #34508a;
@@ -280,8 +278,9 @@
   --mage-shadow: #0b1d1f;
   --trunk-shade: #261d1f;
   --tree-0: #0f2627;
-  --tree-1: #183a36;
-  --tree-2: #2c5a4c;
+  --tree-1: #16332f;
+  --tree-2: #21483f;
+  --tree-3: #35665a;
   --stem: #1d3a34;
   --meadow-0: #142c29;
   --meadow-1: #0f221f;
@@ -319,6 +318,7 @@
   --ribbon: #2a45b8;
   --haze: #2b3f74;
   --haze-near: 0.32;
+  --haze-far: 0.55;
   --vignette: rgb(2 6 20 / 0.55);
   --shade-near: transparent;
   --relic-light: rgb(255 200 110 / 0.45);
@@ -328,10 +328,6 @@
   --book-light-inset: -22% -14%;
   --glow-wide: 0.12;
   --glow-near: 0.3;
-  --bunting-a: #2a3f8f;
-  --bunting-b: #9b7a3c;
-  --bunting-c: #8d93ad;
-  --bunting-d: #7d3f45;
 }
 
 :root[data-theme='night'] .day-only,
@@ -644,7 +640,7 @@ button {
 
 .dragon {
   position: absolute;
-  top: 12vh;
+  top: 30vh;
   left: 0;
   width: clamp(58px, 5.6vw, 86px);
   transform: translateX(70vw);
@@ -655,6 +651,12 @@ button {
   display: block;
   width: 100%;
   overflow: visible;
+}
+/* the title sits lower on 4:3-ish screens */
+@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 3/2) {
+  .dragon {
+    top: 38vh;
+  }
 }
 @keyframes dragon {
   from {
@@ -1085,7 +1087,7 @@ button {
 
 /* the veils pale everything painted before them */
 .veil-far {
-  opacity: 0.55;
+  opacity: var(--haze-far);
 }
 .veil-mid {
   opacity: var(--haze-near);

@@ -1,6 +1,7 @@
 """
-Models the landscape's buildings, rowboat and old tree, and renders them as
-cel-shaded sprites for the day and the night theme.
+Models the landscape's clouds, peaks, buildings, rowboat and old tree, and renders
+them as cel-shaded sprites for the day and the night theme: two to four flat tones
+with hard edges, one key light, no textures.
 
     Blender -b --factory-startup -P blender/props.py [-- castle inn ...]
 
@@ -25,11 +26,16 @@ from math import cos, radians, sin
 
 import bmesh
 import bpy
+import numpy as np
 from mathutils import Matrix, Vector
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "src/assets/props")
 JSON = os.path.join(ROOT, "src/components/props.json")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.dont_write_bytecode = True
+from cel import Nodes, Noise, dabs, grid_faces, mesh  # noqa: E402
+
 ONLY = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 
 CSS = open(os.path.join(ROOT, "src/styles.css")).read()
@@ -73,11 +79,13 @@ TONES = {
     "flat-inner": ("boat-inner", 1.0),
     "flat-rim": ("boat-rim", 1.0),
     "flat-oar": ("boat-oar", 1.0),
-    "flat-trunk": ("trunk", 1.0),
-    "flat-trunk-shade": ("trunk-shade", 1.0),
-    "flat-tree-0": ("tree-0", 1.0),
-    "flat-tree-1": ("tree-1", 1.0),
-    "flat-tree-2": ("tree-2", 1.0),
+    "trunk": ("trunk", "trunk-shade"),
+    "shutter": ("slate", "slate-shade"),
+}
+# painted with dabs: tones from dark to light, and the light levels between them
+MASSES = {
+    "leaves": (("tree-0", "tree-1", "tree-2", "tree-3"), (0.13, 0.42, 0.80)),
+    "cloud": (("cloud-shade-1", "cloud-shade-0", "cloud-mid", "cloud-lit"), (0.07, 0.30, 0.62)),
 }
 # outline materials are drawn on the inside of a pushed-out shell only
 INKS = {"boat-ink"}
@@ -118,8 +126,49 @@ def mat(key):
     return m
 
 
+def mass(key):
+    """A material for dabs(), lit by the normal each dab carries."""
+    m = bpy.data.materials.new(key)
+    n = Nodes(m.node_tree)
+    ramp = n.add("ShaderNodeValToRGB", {0: n.light(n.attr("nrm", "Vector", "INSTANCER"))})
+    ramp.color_ramp.interpolation = "CONSTANT"
+    for cut in MASSES[key][1][1:]:
+        ramp.color_ramp.elements.new(cut)
+    for e, cut in zip(ramp.color_ramp.elements, (0, *MASSES[key][1])):
+        e.position = cut
+    n.add("ShaderNodeOutputMaterial", {0: n.add("ShaderNodeEmission", {0: ramp})})
+    return m
+
+
+ROCK = {}
+
+
+def rock(top, foot):
+    """Two tones of stone fading into the mist at the foot, and two of snow."""
+    m = bpy.data.materials.new("rock")
+    n = Nodes(m.node_tree)
+
+    def colour(name):
+        ROCK[name] = n.add("ShaderNodeRGB")
+        return ROCK[name].outputs[0]
+
+    lit = n.math("GREATER_THAN", n.light(), 0.3)
+    z = n.add("ShaderNodeSeparateXYZ", {0: n.add("ShaderNodeNewGeometry").outputs["Position"]}).outputs[2]
+    fade = n.step(top, foot, z)
+    stone = n.mix(lit, n.mix(fade, colour("far-0"), colour("far-1")), n.mix(fade, colour("far-lit-0"), colour("far-lit-1")))
+    snow = n.mix(lit, colour("snow"), colour("snow-lit"))
+    n.add("ShaderNodeOutputMaterial", {0: n.add("ShaderNodeEmission", {0: n.mix(n.attr("snow"), stone, snow)})})
+    return m
+
+
 def paint(theme):
     pal = THEMES[theme]
+    for name, node in ROCK.items():
+        node.outputs[0].default_value = linear(pal[name])
+    for key, (tones, _) in MASSES.items():
+        ramp = next(n for n in bpy.data.materials[key].node_tree.nodes if n.type == "VALTORGB")
+        for e, tone in zip(ramp.color_ramp.elements, tones):
+            e.color = linear(pal[tone])
     for key, m in MATS.items():
         lit, shade = TONES[key]
         ramp = next(n for n in m.node_tree.nodes if n.type == "VALTORGB")
@@ -231,9 +280,9 @@ def cylinder(name, cx, cy, r, z0, z1, key, taper=1.0, seg=32):
     return ob
 
 
-def cone(name, cx, cy, r, z0, h, key):
+def cone(name, cx, cy, r, z0, h, key, seg=32, turn=0.0):
     bm = bmesh.new()
-    bmesh.ops.create_cone(bm, cap_ends=True, segments=32, radius1=r, radius2=0, depth=h)
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=r, radius2=0, depth=h, matrix=Matrix.Rotation(turn, 4, "Z"))
     bmesh.ops.translate(bm, verts=bm.verts, vec=(cx, cy, z0 + h / 2))
     ob = obj(name, bm, key)
     smooth(ob, 60)
@@ -364,52 +413,44 @@ def point(name, *p):
     CURRENT["points"].setdefault(name, []).append(Vector(p))
 
 
+def turret(name, x, y, r, top, roof):
+    """A round tower with a wider head and a flared roof."""
+    cylinder(name, x, y, r, 0, top, "stone")
+    cylinder(f"{name}-corbel", x, y, r, top - 13, top - 10, "stone", taper=1.16)
+    cylinder(f"{name}-head", x, y, r * 1.16, top - 10, top, "stone")
+    cylinder(f"{name}-skirt", x, y, r * 1.5, top, top + roof * 0.2, "slate", taper=0.66)
+    cone(f"{name}-roof", x, y, r * 0.99, top + roof * 0.2, roof * 0.8, "slate")
+
+
 def castle():
-    """Only the top clears the hill in front of it."""
+    """A keep, a great hall and a gatehouse on the crest, which hides their feet."""
     p = prop("castle")
-    p["anchor"] = (880, 648)
-    p["view"] = (6, 8)
-    k = "castle"
-    box("wall", -40, 46, -4, 6, 0, 76, k)
-    merlons("wall-m", -38, 44, -4.6, -1.4, 76, k)
-    box("hall", -21, 18, 8, 26, 0, 116, k)
-    merlons("hall-m", -21, 18, 7.4, 10.6, 116, k)
-    for name, cx, cy, r, top, roof in (
-        ("tower-l", -43.6, 1, 9, 104, 30),
-        ("tower-r", 46, 1, 7.6, 96, 26),
-        ("keep", -2, 16, 6.6, 143, 30),
+    p["anchor"] = (940, 600)
+    p["view"] = (5, 9)
+    box("wall", -48, 56, -8, 0, 0, 70, "stone")
+    for i in range(12):
+        box(f"wall-m{i}", -46 + i * 8.6, -41.4 + i * 8.6, -8.6, -5.6, 69, 74, "stone")
+    box("hall", -8, 40, 4, 28, 0, 96, "stone")
+    prism("hall-roof", [(0.5, 95), (31.5, 95), (16, 127)], "x", -8, 42, "slate")
+    for i, x in enumerate((13, 29)):
+        prism(f"dormer-{i}", [(x - 4, 98), (x + 4, 98), (x + 4, 105), (x, 111), (x - 4, 105)], "y", 1, 14, "stone")
+        for d in (-1, 1):
+            slab(f"dormer-roof-{i}{d}", [(x + d * 5.6, -0.4, 103.4), (x, -0.4, 111.8), (x, 14, 111.8), (x + d * 5.6, 14, 103.4)], 1.1, "slate")
+        window(f"dormer-w{i}", x, 99.5, 3, 6.4, 1)
+    turret("keep", -17, 6, 14, 144, 42)
+    turret("corner", -48, -4, 8, 88, 27)
+    box("gate", 46, 64, -11, 7, 0, 86, "stone")
+    box("gate-head", 44.8, 65.2, -12.2, 8.2, 78, 86, "stone")
+    cone("gate-roof", 55, -2, 16.4, 86, 27, "slate", seg=4, turn=math.pi / 4)
+    cylinder("pole", -17, 6, 0.4, 185, 197, "timber", seg=8)
+    prism("flag", [(-16.6, 196.6), (-4, 193.2), (-16.6, 189.8)], "y", 5.6, 6.4, "sign")
+    for i, (cx, cy, r, z, w, h, turn) in enumerate(
+        ((-17, 6, 16.3, 135, 3.4, 6, 0.15), (-17, 6, 14, 108, 3.6, 8, 0.15), (-17, 6, 14, 84, 3.6, 8, 0.15), (-48, -4, 9.4, 79.6, 2.8, 5.4, 0.15))
     ):
-        cylinder(name, cx, cy, r, 0, top, k)
-        cylinder(f"{name}-ring", cx, cy, r + 1.1, top - 4, top, k)
-        cone(f"{name}-roof", cx, cy, r + 2.3, top - 0.5, roof, "castle-roof")
-    cylinder("pole", -2, 16, 0.35, 172, 186, "timber", seg=8)
-    prism("flag", [(-1.8, 185.6), (9, 182.6), (-1.8, 179.6)], "y", 15.6, 16.4, "sign")
-    for i, (cx, cy, r, z, turn) in enumerate(
-        ((-43.6, 1, 9, 86, 0.25), (46, 1, 7.6, 78, -0.2), (-2, 16, 6.6, 126, 0.15), (-2, 16, 6.6, 98, 0.15))
-    ):
-        on_tower(window(f"tw-{i}", 0, z, 3, 6.4, r, turn=0), cx, cy, turn)
-    for i, x in enumerate((-12, 8)):
-        window(f"hw-{i}", x, 98, 3.2, 6.6, 8)
-    for i, x in enumerate((-30, 34)):
-        window(f"ww-{i}", x, 58, 3, 6, -4)
-
-
-def tower():
-    p = prop("tower")
-    p["anchor"] = (968, 562)
-    p["view"] = (6, 10)
-    cylinder("ruin", 27.5, 8, 7.2, -14, 44, "stone", taper=0.92)
-    for i, (a, h) in enumerate(((-0.6, 9), (0.1, 4), (0.8, 12), (1.6, 6), (2.6, 3), (3.6, 7))):
-        ob = box(f"ruin-top-{i}", -2.4, 2.4, -7, -4.6, 43, 43 + h, "stone")
-        ob.location = (27.5, 8, 0)
-        ob.rotation_euler.z = a
-    cylinder("tower", 0, 0, 11, -2, 92, "stone", taper=0.9)
-    cylinder("tower-ring", 0, 0, 11.4, 88, 95, "stone")
-    cone("tower-roof", 0, 0, 13.6, 93, 56, "slate")
-    window("lamp", 0, 70, 4.4, 9, 10.3, turn=0)
-    on_tower(CURRENT["lights"][-1], 0, 0, 0.1)
-    window("slit", 0, 34, 2, 6, 10.7, lit=False, turn=0)
-    on_tower(bpy.data.objects["slit"], 0, 0, -0.3)
+        on_tower(window(f"tw-{i}", 0, z, w, h, r, turn=0), cx, cy, turn)
+    for i, x in enumerate((13, 21, 29)):
+        window(f"hw-{i}", x, 80, 3.4, 9, 4)
+    window("gw", 55, 64, 3.6, 8, -11)
 
 
 def inn():
@@ -435,6 +476,18 @@ def inn():
     ):
         window(f"win-{i}", x, z, w, h, 2.6 if x > 44 else -0.4, arch=False)
     window("door", 22, 0, 8, 12, -0.5, lit=False, key="timber")
+    box("plinth", -0.6, 44.6, -0.8, 1, 0, 3, "stone-dim")
+    box("step", 16.5, 27.5, -3.4, 0, 0, 1.4, "stone")
+    for i, (x, z, w, h) in enumerate(((9.5, 21, 7, 8), (34.5, 21, 7, 8), (8.5, 5.5, 7, 7), (35.5, 5.5, 7, 7))):
+        for m in (-1, 1):
+            a = x + m * (w / 2 + 1.5)
+            box(f"shutter-{i}{m}", a - 1.2, a + 1.2, -1.1, 0, z, z + h, "shutter")
+    for i, x in enumerate((57, 77)):
+        m = x + 1.5
+        prism(f"dormer-{i}", [(m - 5, 25), (m + 5, 25), (m + 5, 30.5), (m, 36), (m - 5, 30.5)], "y", 1.6, 14, "plaster-dim")
+        for d in (-1, 1):
+            slab(f"dormer-roof-{i}{d}", [(m + d * 6.6, 0, 29.4), (m, 0, 36.9), (m, 14, 36.9), (m + d * 6.6, 14, 29.4)], 1.1, "roof")
+        window(f"dormer-w{i}", m, 26, 4.4, 5, 1.6, arch=False)
     box("bracket", -9, 1, -2, -1, 23.5, 25, "timber")
     box("sign", -12, -3, -2.2, -0.8, 14, 21.5, "sign")
 
@@ -454,13 +507,11 @@ def village():
     point("chimney", -16.8, 7.2, 26)
     box("h3-chimney", 58, 60.4, 6, 8.4, 12, 20, "roof")
     point("chimney", 59.2, 7.2, 20)
-    point("bunting", -21, 0, 21)
     gable_house("nave", 4, 26, 2, 16, 16, 9, "plaster", "slate", ridge="x", ov=2.4, t=1.8)
     box("bell", 26, 36, 2, 12, -3, 34, "stone")
     prism("spire", [(25.2, 34), (36.8, 34), (31, 57)], "y", 1.4, 12.6, "slate")
     window("bell-w", 31, 23, 3.4, 5, 2, lit=False)
     window("nave-w", 15, 6, 4, 4, 2, arch=False)
-    point("bunting", 31, 2, 33)
 
 
 def boat():
@@ -607,71 +658,104 @@ def boat():
     place(made(n0), Matrix.Scale(S, 4))
 
 
-def path_points(d, steps=16):
-    """The outline of an SVG path made of M, L, C and Z, as points."""
-    toks = re.findall(r"[MLCZ]|-?[\d.]+", d)
-    pts, i, cmd, cur = [], 0, None, (0.0, 0.0)
-    while i < len(toks):
-        if toks[i] in "MLCZ":
-            cmd = toks[i]
-            i += 1
-            if cmd == "Z":
-                continue
-        n = [float(v) for v in toks[i : i + (6 if cmd == "C" else 2)]]
-        i += len(n)
-        if cmd in "ML":
-            cur = (n[0], n[1])
-            pts.append(cur)
-        else:
-            p0, p1, p2, p3 = cur, (n[0], n[1]), (n[2], n[3]), (n[4], n[5])
-            for k in range(1, steps + 1):
-                t = k / steps
-                u = 1 - t
-                pts.append(tuple(u ** 3 * a + 3 * u * u * t * b + 3 * u * t * t * c + t ** 3 * e for a, b, c, e in zip(p0, p1, p2, p3)))
-            cur = p3
-    return pts
-
-
 def tree():
-    """
-    Each clump is three nested balls, the lighter ones set forward and up toward
-    the sun. Clumps lower in the crown sit in front.
-    """
-    data = json.load(open(os.path.join(ROOT, "blender/data/tree.json")))
-    x, y = data["x"], data["y"]
     p = prop("tree")
-    p["anchor"] = (x, round(y, 2))
+    p["anchor"] = (228, 645.92)
     p["view"] = (0, 0)
-
-    def solid(name, d, depth, key):
-        outline = [(px - x, -(py - y)) for px, py in path_points(d.format(x=x, y=y))]
-        if outline[0] == outline[-1]:
-            outline.pop()
-        return prism(name, outline, "y", depth, depth + 8, key)
-
-    X = lambda k: f"{x + k:g}"
-    Y = lambda k: f"{y + k:g}"
-    trunk = (
-        f"M{X(-6)} {Y(4)}C{X(-4)} {Y(-40)} {X(-10)} {Y(-70)} {X(-22)} {Y(-104)}L{X(-14)} {Y(-108)}"
-        f"C{X(-2)} {Y(-86)} {X(2)} {Y(-80)} {X(6)} {Y(-112)}L{X(13)} {Y(-108)}C{X(8)} {Y(-70)} {X(4)} {Y(-40)} {X(8)} {Y(4)}Z"
+    limbs = (
+        ([(0, 0, -4), (1, 0, 18), (-3, 0, 48), (-6, 0, 74), (-20, 0, 106)], [11, 6.6, 5.4, 4.8, 3], 16),
+        ([(-4, 0, 58), (4, 0, 84), (22, 0, 112)], [4.4, 3.6, 2], 12),
+        ([(-4, 0, 70), (2, 4, 96), (4, 6, 125)], [4, 3, 2], 10),
+        ([(-3, 0, 62), (-26, 2, 88), (-46, 2, 106)], [3, 2.4, 1.2], 10),
+        *(([(cos(a) * 3, sin(a) * 3, 8), (cos(a) * 10, sin(a) * 7, 1), (cos(a) * 19, sin(a) * 10, -3)], [4.4, 2.6, 0.4], 8) for a in (-2.6, -0.5, 0.5, 3.4)),
     )
-    shade = f"M{X(1)} {Y(4)}C{X(1)} {Y(-40)} {X(2)} {Y(-80)} {X(6)} {Y(-112)}L{X(13)} {Y(-108)}C{X(8)} {Y(-70)} {X(4)} {Y(-40)} {X(8)} {Y(4)}Z"
-    solid("trunk", trunk, 60, "flat-trunk")
-    solid("trunk-shade", shade, 50, "flat-trunk-shade")
-    for i, l in enumerate(data["leaves"]):
-        cx, cz, r = l["cx"] - x, -(l["cy"] - y), l["r"]
-        base = -i * 90
-        for t, (k, off, fwd, key) in enumerate(((1, 0, 0, "flat-tree-0"), (0.8, 0.17, 0.85, "flat-tree-1"), (0.48, 0.4, 1.65, "flat-tree-2"))):
-            ball(f"clump-{i}-{t}", (cx - r * off, base - r * fwd, cz + r * off * 1.1), r * k, key, seg=32)
+    for i, (pts, radii, seg) in enumerate(limbs):
+        tube(f"limb-{i}", pts, radii, "trunk", seg=seg, n=len(pts) * 7)
+    crown = [
+        (-34, 0, 112, 27), (-60, 6, 105, 21), (-10, -6, 126, 31), (24, 0, 115, 27), (50, 4, 105, 21), (-38, 4, 136, 23),
+        (2, 4, 148, 24), (30, 2, 139, 22), (-22, -14, 101, 20), (12, -14, 97, 20), (64, 6, 118, 14), (-68, 6, 121, 14),
+    ]
+    mid = np.array([-2, 0, 118.0])
+    dabs("leaves", crown, 0.55, lambda s: 3.4, mass("leaves"), p["coll"], lambda q: (q - mid) / 70 * 0.55, seed=3, ragged=0.09, squash=0.86)
+
+
+def cumulus(name, anchor, towers, seed):
+    """Towers of puffs (x, top, half-width, y) on one flat base."""
+    p = prop(name)
+    p["anchor"] = anchor
+    p["view"] = (0, 0)
+    r = np.random.default_rng(seed)
+    balls = []
+    for x, top, half, y in towers:
+        n = max(3, int(top / 26))
+        group = []
+        for k in range(n):
+            t = k / (n - 1)
+            s = half * (0.60 - 0.27 * t**0.9) * r.uniform(0.88, 1.12)
+            group.append((x + r.normal() * half * 0.18, y + r.normal() * 14, s * 0.35 + t * (top - s * 1.3), s))
+        for side in (-1, 1):
+            for k in range(3):
+                s = half * r.uniform(0.2, 0.34)
+                group.append((x + side * half * (0.62 + 0.24 * k), y - 6 * k, s * 0.45, s))
+        for bx, by, bz, s in list(group):
+            for _ in range(7):
+                a, q = r.uniform(-0.1, math.pi + 0.1), s * r.uniform(0.22, 0.42)
+                group.append((bx + cos(a) * s * 0.9, by - r.uniform(-0.2, 0.6) * s, bz + sin(a) * s * 0.9, q))
+        balls += [(*b, x, top, half) for b in group]
+    # each tower is shaded as one mass: bright head, shaded flank and base
+    material = bpy.data.materials.get("cloud") or mass("cloud")
+    for i, (x, top, half, _) in enumerate(towers):
+        own = [b[:4] for b in balls if b[4:] == (x, top, half) and b[2] + b[3] > 0]
+        lump = lambda q, x=x, top=top, half=half: np.stack([(q[:, 0] - x) / half * 0.8, np.full(len(q), -0.3), (q[:, 2] / top - 0.52) * 1.5], -1)
+        dabs(f"{name}-{i}", own, 0.10, lambda s: min(max(s * 0.3, 4.2), 15), material, p["coll"], lump, seed=seed + i)
+
+
+def cloud_left():
+    cumulus("cloud-left", (0, 535), ((70, 175, 100, 30), (232, 246, 120, 40), (390, 150, 100, 20), (490, 74, 70, 0), (-50, 215, 90, 30), (310, 74, 90, -30), (150, 62, 80, -34)), 11)
+
+
+def cloud_right():
+    cumulus("cloud-right", (1040, 515), ((60, 92, 74, 10), (185, 158, 100, 25), (380, 196, 130, 45), (540, 150, 110, 25), (670, 176, 90, 35), (290, 82, 95, -30), (480, 74, 90, -34)), 17)
+
+
+def peaks():
+    """Broad planes, one side lit and the other in shade."""
+    p = prop("peaks")
+    p["anchor"] = (0, 720)
+    p["view"] = (0, 0)
+    tops = (
+        (-20, 170, 150), (150, 222, 165), (330, 160, 140), (520, 302, 225), (690, 172, 130), (840, 246, 175),
+        (1010, 176, 130), (1190, 292, 225), (1360, 200, 140), (1500, 250, 175), (1640, 214, 150),
+    )
+    near, bend = Noise(5), Noise(9)
+    X, Y = np.meshgrid(np.arange(-90, 1691, 9.0), np.arange(-10, 330, 9.0))
+    r = np.random.default_rng(2)
+    X, Y = X + r.normal(size=X.shape) * 2.6, Y + r.normal(size=X.shape) * 2.6
+    wx = X + 22 * bend.fbm(X / 110, Y / 110, 3)
+    Z = np.zeros_like(X)
+    for i, (x, h, half) in enumerate(tops):
+        dx, dy = wx - x, Y - 150 - 14 * sin(i * 5)
+        a = np.arctan2(dy, dx)
+        q = np.hypot(dx, dy * 1.25) / (half * (1 + 0.22 * np.sin(a * 3 + i * 2) + 0.12 * np.sin(a * 5 + i)))
+        Z = np.maximum(Z, h * np.clip(1 - q, 0, 1) ** 1.08)
+    Z = Z * (0.88 + 0.18 * near.ridged(X / 150, Y / 150, 3))
+    f = grid_faces(*X.shape)
+    f = np.vstack([f[:, [0, 1, 2]], f[:, [0, 2, 3]]])
+    ob = mesh("peaks", np.stack([X, Y, Z], -1).reshape(-1, 3), f, rock(300, 60), p["coll"], smooth=False)
+    line = 206 + 34 * near.fbm(X / 40, Y / 40, 2)
+    snow = ((Z - line).ravel()[f].mean(1) > 0).astype(np.float32)
+    ob.data.attributes.new("snow", "FLOAT", "FACE").data.foreach_set("value", snow)
 
 
 BUILD = {
     "castle": castle,
-    "tower": tower,
     "inn": inn,
     "village": village,
     "boat": boat,
     "tree": tree,
+    "cloud-left": cloud_left,
+    "cloud-right": cloud_right,
+    "peaks": peaks,
 }
 
 scene.render.engine = "BLENDER_EEVEE"
@@ -688,7 +772,7 @@ scene.world = world
 
 sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
 sun.data.energy = math.pi
-sun.data.angle = radians(0.5)
+sun.data.angle = 0
 scene.collection.objects.link(sun)
 # the direction the light travels
 LIGHT = {
@@ -701,10 +785,23 @@ cam.data.type = "ORTHO"
 scene.collection.objects.link(cam)
 scene.camera = cam
 
-PPU = 3  # pixels per viewBox unit: sharp on a 3x phone
+# pixels per viewBox unit: sharp on a 3x phone, less for the far and the large
+PPU = 3
+COARSE = {"cloud-left": 2, "cloud-right": 2, "peaks": 2}
 
 for build in BUILD.values():
     build()
+
+
+def corners(ob, inv):
+    """The object's points as the camera sees them; dabs count at full size."""
+    me = ob.data
+    for v in me.vertices:
+        q = inv @ (ob.matrix_world @ v.co)
+        r = me.attributes["scl"].data[v.index].vector.x * 1.2 if "scl" in me.attributes else 0
+        yield q.x - r, q.y - r
+        yield q.x + r, q.y + r
+
 
 for name in BUILD:
     if ONLY and name not in ONLY:
@@ -719,22 +816,21 @@ for name in BUILD:
     cam.rotation_euler = (math.pi / 2 - el, 0, az)
     bpy.context.view_layer.update()
     inv = cam.matrix_world.inverted()
-    pts = []
-    for ob in p["coll"].objects:
-        pts += [inv @ (ob.matrix_world @ v.co) for v in ob.data.vertices]
+    pts = [q for ob in p["coll"].objects for q in corners(ob, inv)]
     pad = 2.0 if any(ob.modifiers for ob in p["coll"].objects) else 1.5
-    x0 = min(q.x for q in pts) - pad
-    x1 = max(q.x for q in pts) + pad
-    y0 = min(q.y for q in pts) - pad
-    y1 = max(q.y for q in pts) + pad
-    w = math.ceil((x1 - x0) * PPU) / PPU
-    h = math.ceil((y1 - y0) * PPU) / PPU
+    ppu = COARSE.get(name, PPU)
+    x0, x1 = min(q[0] for q in pts) - pad, max(q[0] for q in pts) + pad
+    y0, y1 = min(q[1] for q in pts) - pad, max(q[1] for q in pts) + pad
+    if name == "peaks":
+        x0, x1, y0 = -40, 1640, 0
+    w = math.ceil((x1 - x0) * ppu) / ppu
+    h = math.ceil((y1 - y0) * ppu) / ppu
     cx, cy = x0 + w / 2, y0 + h / 2
     cam.location = cam.matrix_world @ Vector((cx, cy, 6000))
     cam.data.ortho_scale = max(w, h)
     cam.data.clip_end = 20000
-    scene.render.resolution_x = round(w * PPU)
-    scene.render.resolution_y = round(h * PPU)
+    scene.render.resolution_x = round(w * ppu)
+    scene.render.resolution_y = round(h * ppu)
     bpy.context.view_layer.update()
     inv = cam.matrix_world.inverted()
 
