@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Personal portfolio of Adam Hrustinszki (hrustinszki.com): a single landing page set in a hand-drawn, Frieren-inspired fantasy landscape with a day (golden hour) and a night theme.
+Personal portfolio of Adam Hrustinszki (hrustinszki.com): a single page set in a hand-drawn, Frieren-inspired fantasy landscape with a day (golden hour) and a night theme. Scrolling follows the road out of the landscape, over four hills with a stop on each.
 
 ## Stack and commands
 
@@ -39,12 +39,20 @@ TanStack Start (React 19, file routes in `src/routes`) on Cloudflare Workers via
   - The book is excluded from the snapshot with `view-transition-name: relic`, so it stays live during the fade instead of ghosting.
   - The `<html data-theme>` attribute is the single source of truth for the theme.
 
+### The road (`src/components/journey.tsx`, `road.ts`, `walker.tsx`, the end of `styles.css`)
+
+- **Hills:** four `Hill` sections (`#about`, `#projects`, `#tools`, `#contact`), each 1600×1000 units, stacked so each crest hides the foot of the one before. `--u` is one unit in CSS. `road.ts` holds the crests and the road; the road must leave one hill where it enters the next. Shared drawing helpers are in `draw.tsx`.
+- **Sprites:** `<Sprite at tall>` stands a prop on its foot at `[x, y, scale]`; `tall` is the spot on portrait screens, which show only x≈580–1020 (`null` leaves it out). Stacking within a hill (`--z` + n): ground 1, sprites 2, mage 3, `front` sprites 4, text 5.
+- **The mage** walks the road as the page scrolls (`walker.tsx`): `walk(at)` turns a distance in hills into a place, including climbing up behind each crest. Her sheet has one row per heading and one column per step; it must match `HEADINGS`, `STEPS` and `CELL` in `props.py`. The mage in the landscape fades out once she sets off. Lamps light as she passes. Under reduced motion she stands at the camp.
+- **The landscape** pauses its animations while off screen (`use-rest.ts`).
+- **Placeholders:** two notices on the project board say "Coming soon" until there are real projects.
+
 ### 3D (`blender/`, `grimoire-gl.ts`, `props.json`)
 
 - Models are built by Python scripts run in Blender 5 headless (`/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P blender/<script>.py -- ...`). The scripts are the source; each run also saves the built scene to `models/*.blend` (keep those committed, the user opens them). Look follows the anime cel style: two flat tones, hard terminators, inverted-hull ink lines on foreground things, no PBR.
 - **The book** (`blender/grimoire.py` → `src/assets/grimoire.glb`) is the old CSS book made solid: the same planes (covers, gilt page edges, pages, a two-half turning leaf) hinged at the spine at the same angles. `grimoire-gl.ts`, a small dependency-free WebGL2 renderer (no three.js), paints each plane with a canvas texture drawn just as the CSS painted it, and replays the CSS transforms, perspective and keyframes (hover, leaf, bend, shade-back; the ink fade under reduced motion). Colours come from the book's `@property` CSS variables, read only while a theme switch eases. Never read layout or CSS animation state per frame: it forces a full-page restyle.
   - Without WebGL it falls back to `src/assets/book-{day,night}.webp` (screenshots of the canvas at rest).
-- **Clouds, peaks, buildings, the rowboat and the old tree** (`blender/props.py`, shared parts in `blender/cel.py`) are pre-rendered sprites per theme in `src/assets/props/`, with colours parsed from `styles.css`; `props.json` places them and lists their lit windows and chimneys. Re-run the script after changing their palette colours. The mage stays a 2D SVG drawing (`mage.tsx`).
+- **Clouds, peaks, buildings, everything along the road, the walking mage, the rowboat and the old tree** (`blender/props.py`, shared parts in `blender/cel.py`) are pre-rendered sprites per theme in `src/assets/props/`, with colours parsed from `styles.css`; `props.json` places them and lists their lit windows and chimneys. Re-run the script after changing their palette colours. The mage in the landscape stays a 2D SVG drawing (`mage.tsx`). Don't run the script twice at once: both runs write `props.json`.
 
 ### Head, meta and assets (`src/routes/__root.tsx`, `src/site.ts`)
 

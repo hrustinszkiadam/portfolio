@@ -57,6 +57,8 @@
 
   --stone: #f7e6ca;
   --stone-shade: #b6a8ba;
+  --crag: #a9a5b4;
+  --crag-shade: #77789a;
   --slate: #5a7fd8;
   --slate-shade: #3653a8;
   --glass: #3a4060;
@@ -222,6 +224,8 @@
 
   --stone: #8f9bb6;
   --stone-shade: #5f6a86;
+  --crag: #46557a;
+  --crag-shade: #2e3b5e;
   --slate: #263d78;
   --slate-shade: #1a2b58;
   --glass: #ffcf6b;
@@ -516,12 +520,20 @@ button {
   transition-timing-function: ease;
 }
 
+/* wide, short windows crop the top, which pushes the castle up behind the
+   title: sink the scene there and crop the meadow instead */
+:root {
+  --sink: clamp(0px, (62.5vw - 100svh) * 0.3, 90px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
 .scenery {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  /* wide, short windows crop the top, which pushes the castle up behind the
-     title: sink the scene there and crop the meadow instead */
-  bottom: calc(-1 * clamp(0px, (62.5vw - 100dvh) * 0.3, 90px));
+  bottom: calc(-1 * var(--sink));
   z-index: 0;
   overflow: hidden;
   background: var(--page-bg);
@@ -656,6 +668,11 @@ button {
 @media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 3/2) {
   .dragon {
     top: 38vh;
+  }
+}
+@media (max-width: 359px) {
+  .dragon {
+    top: 42vh;
   }
 }
 @keyframes dragon {
@@ -1888,5 +1905,434 @@ button {
   }
   .sail-place {
     transform: translateX(-250px);
+  }
+}
+
+/* the road below the landscape (journey.tsx) */
+.journey {
+  /* one unit of a hill, matching the landscape's viewBox scale */
+  --u: max(100vw / 1600, 100svh / 1000);
+  position: relative;
+  z-index: 11;
+  /* the first crest hides where the landscape is cut */
+  margin-top: calc(var(--sink) - 60 * var(--u));
+  color: #2c2118;
+}
+.hill {
+  position: relative;
+  height: calc(1000 * var(--u));
+}
+.hill-about {
+  --ground-lit: #86a552;
+  --ground: #6b8f4a;
+  --ground-low: #557c45;
+  --ground-crest: #b8bb62;
+  --ground-fold: #668a48;
+  --ground-blade: #4c7340;
+}
+.hill-projects {
+  --ground-lit: #a5b25a;
+  --ground: #86a04f;
+  --ground-low: #668a49;
+  --ground-crest: #d3c96f;
+  --ground-fold: #829c4d;
+  --ground-blade: #5c8043;
+}
+.hill-tools {
+  --ground-lit: #5a8a55;
+  --ground: #457549;
+  --ground-low: #2f5c40;
+  --ground-crest: #83a556;
+  --ground-fold: #417147;
+  --ground-blade: #2f5a3b;
+}
+.hill-contact {
+  --ground-lit: #7d9d50;
+  --ground: #587f47;
+  --ground-low: #2c5138;
+  --ground-crest: #b1b35d;
+  --ground-fold: #537a45;
+  --ground-blade: #3d673c;
+}
+:root[data-theme='night'] .hill {
+  --ground-lit: #1a3a36;
+  --ground: #15302d;
+  --ground-low: #0e2422;
+  --ground-crest: #28544a;
+  --ground-fold: #122a28;
+  --ground-blade: #0f2623;
+}
+:root[data-theme='night'] .hill-tools {
+  --ground-lit: #11302f;
+  --ground: #0d2627;
+  --ground-low: #091b1d;
+  --ground-crest: #1d463f;
+  --ground-fold: #0b2122;
+  --ground-blade: #0a1d1e;
+}
+.ground {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 800 * var(--u));
+  z-index: calc(var(--z) + 1);
+  width: calc(1600 * var(--u));
+  height: calc(1000 * var(--u));
+  overflow: visible;
+  pointer-events: none;
+}
+
+.sprite {
+  --x: var(--wx);
+  --y: var(--wy);
+  --k: var(--wk);
+  /* one unit of the sprite */
+  --s: calc(var(--k) * var(--u));
+  position: absolute;
+  left: calc(50% + (var(--x) - 800) * var(--u) + var(--ox) * var(--s));
+  top: calc(var(--y) * var(--u) + var(--oy) * var(--s));
+  z-index: calc(var(--z) + 2);
+  width: calc(var(--w) * var(--s));
+  height: calc(var(--h) * var(--s));
+}
+.sprite.front {
+  z-index: calc(var(--z) + 4);
+}
+.sprite > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  user-select: none;
+}
+.tall-only {
+  display: none;
+}
+
+.walker {
+  position: absolute;
+  top: calc(-142 * var(--u));
+  left: calc(50% - 48 * var(--u));
+  width: calc(96 * var(--u));
+  height: calc(156 * var(--u));
+  transform-origin: 50% calc(142 / 156 * 100%);
+  visibility: hidden;
+  pointer-events: none;
+  will-change: transform;
+}
+.walker > i {
+  position: absolute;
+  inset: 0;
+  background-size: 800% 400%;
+  background-position: calc(var(--step, 0) / 7 * 100%)
+    calc(var(--row, 0) / 3 * 100%);
+}
+/* she has left the tree to walk the road */
+.mage {
+  transition: opacity 0.5s ease;
+}
+[data-walking] .mage {
+  opacity: 0;
+}
+
+.glow {
+  --r: calc(70 * var(--s));
+  position: absolute;
+  width: calc(2 * var(--r));
+  height: calc(2 * var(--r));
+  margin: calc(-1 * var(--r));
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    #fff3c4 0 6%,
+    rgb(255 206 107 / 0.6) 12%,
+    rgb(255 190 90 / 0.24) 38%,
+    transparent
+  );
+  pointer-events: none;
+}
+[data-lamp] .glow {
+  opacity: 0;
+  scale: 0.4;
+  transition:
+    opacity 0.35s ease-out,
+    scale 0.5s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+[data-lamp].lit .glow {
+  opacity: 1;
+  scale: 1;
+}
+
+.paper {
+  position: absolute;
+  top: calc(300 * var(--u));
+  left: max(1.5rem, 50% - 670 * var(--u));
+  z-index: calc(var(--z) + 5);
+  width: 25em;
+  max-width: calc(440 * var(--u));
+  min-width: 18rem;
+  padding: 1.4em 1.65em 1.5em;
+  background: var(--paper);
+  border: 2px solid var(--trunk-shade);
+  border-radius: 3px 5px 4px 6px;
+  box-shadow: 6px 7px 0 rgb(20 30 20 / 0.22);
+  font-size: clamp(1.0625rem, 18 * var(--u), 1.375rem);
+  text-wrap: pretty;
+  line-height: 1.55;
+  rotate: -1deg;
+}
+.paper h2,
+.notices h2 {
+  font-size: 2em;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.paper h2 {
+  margin-bottom: 0.3em;
+}
+.paper a {
+  font-weight: 600;
+  color: #1f3fae;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25em 1.25em;
+}
+.tools li {
+  padding-block: 0.25em;
+  border-bottom: 1.5px solid var(--paper-shade);
+}
+
+.sign {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: calc(118 * var(--s));
+  height: calc(33 * var(--s));
+  translate: -50% -50%;
+  font-size: calc(19 * var(--s));
+  font-weight: 700;
+  line-height: 1;
+  color: #fff2d8;
+  text-shadow: 0 1px 0 rgb(50 25 10 / 0.8);
+  transition: scale 0.2s ease-out;
+}
+@media (hover: hover) {
+  .sign:hover {
+    scale: 1.07;
+  }
+}
+
+.notices {
+  position: absolute;
+  left: calc(50% + (var(--x) - 800) * var(--u));
+  top: calc(var(--y) * var(--u));
+  z-index: calc(var(--z) + 5);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  width: calc(var(--nw) * var(--u));
+  height: calc(var(--nh) * var(--u));
+  padding: 0.875em;
+  font-size: clamp(0.9375rem, 16 * var(--u), 1.25rem);
+  --x: var(--wx);
+  --y: var(--wy);
+  --nw: var(--ww);
+  --nh: var(--wh);
+}
+.notices h2 {
+  color: #fff2d8;
+  text-align: center;
+  text-shadow: 0 1px 0 rgb(50 25 10 / 0.8);
+}
+.notices ul {
+  display: grid;
+  flex: 1;
+  grid-template: 1fr 1fr / 1.35fr 1fr;
+  gap: 0.875em;
+}
+.notice {
+  position: relative;
+  padding: 1.3em 1em 0.75em;
+  background: var(--paper);
+  border: 1.5px solid var(--trunk-shade);
+  box-shadow: 3px 4px 0 rgb(40 20 10 / 0.3);
+  line-height: 1.45;
+}
+.notice::before {
+  content: '';
+  position: absolute;
+  top: 0.375rem;
+  left: 50%;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-left: -0.3125rem;
+  border: 1.5px solid var(--trunk-shade);
+  border-radius: 50%;
+  background: var(--mage-gem);
+}
+.notice h3 {
+  font-size: 1.45em;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.notice:nth-child(1) {
+  grid-row: span 2;
+  rotate: -1.2deg;
+}
+.notice:nth-child(2) {
+  rotate: 1.4deg;
+}
+.notice:nth-child(3) {
+  rotate: -0.8deg;
+}
+.notice p {
+  margin-top: 0.375em;
+}
+
+.chest {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+.bite {
+  animation: bite 0.38s cubic-bezier(0.3, 1.8, 0.5, 1);
+  transform-origin: 50% 100%;
+}
+@keyframes bite {
+  from {
+    transform: scale(1.12, 0.72);
+  }
+}
+.caption {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  translate: -50% 0.375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #fff;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
+}
+
+.campfire > svg {
+  position: absolute;
+  bottom: 38%;
+  left: 50%;
+  width: calc(80 * var(--s));
+  height: calc(100 * var(--s));
+  margin-left: calc(-40 * var(--s));
+  overflow: visible;
+}
+.campfire path {
+  transform-origin: 0 10px;
+  animation: flame 0.9s steps(4) infinite alternate;
+}
+@keyframes flame {
+  from {
+    transform: scale(1.04, 0.9) skewX(-4deg);
+  }
+  to {
+    transform: scale(0.94, 1.1) skewX(5deg);
+  }
+}
+.campfire .glow {
+  --r: calc(130 * var(--s));
+}
+.ember {
+  position: absolute;
+  bottom: 60%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ffc552;
+  animation: ember 3.7s linear infinite;
+}
+@keyframes ember {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--dx), calc(-150 * var(--s)));
+  }
+}
+
+.resting *,
+.resting *::before,
+.resting *::after {
+  animation-play-state: paused !important;
+}
+
+.cue {
+  color: #2c2118;
+  background: var(--paper);
+  border: 2px solid var(--trunk-shade);
+}
+.cue span {
+  animation: cue 1.6s ease-in-out infinite alternate;
+}
+@keyframes cue {
+  to {
+    transform: translateY(4px);
+  }
+}
+
+/* the middle of the road has to fit on narrow phones */
+@media (max-width: 480px) {
+  .journey {
+    --u: max(100svh / 1000, 100vw / 470);
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .sprite {
+    --x: var(--tx);
+    --y: var(--ty);
+    --k: var(--tk);
+  }
+  .wide-only {
+    display: none;
+  }
+  .tall-only {
+    display: block;
+  }
+  .paper {
+    top: calc(150 * var(--u));
+    left: 50%;
+    width: min(100vw - 3rem, 27em);
+    max-width: none;
+    translate: -50% 0;
+  }
+  .notices {
+    --x: var(--tx);
+    --y: var(--ty);
+    --nw: var(--tw);
+    --nh: var(--th);
+  }
+  .notices ul {
+    grid-template: 1.35fr 1fr / 1fr 1fr;
+  }
+  .notice:nth-child(1) {
+    grid-row: auto;
+    grid-column: span 2;
+  }
+}
+@media (max-width: 359px) {
+  .notices {
+    font-size: 0.8125rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bite,
+  .campfire path,
+  .ember,
+  .cue span {
+    animation: none;
+  }
+  .ember {
+    display: none;
   }
 }

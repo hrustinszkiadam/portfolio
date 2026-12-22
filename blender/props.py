@@ -22,6 +22,7 @@ import math
 import os
 import re
 import sys
+import tempfile
 from math import cos, radians, sin
 
 import bmesh
@@ -31,6 +32,7 @@ from mathutils import Matrix, Vector
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "src/assets/props")
+TMP = tempfile.mkdtemp()
 JSON = os.path.join(ROOT, "src/components/props.json")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.dont_write_bytecode = True
@@ -81,14 +83,31 @@ TONES = {
     "flat-oar": ("boat-oar", 1.0),
     "trunk": ("trunk", "trunk-shade"),
     "shutter": ("slate", "slate-shade"),
+    "slate-dark": ("slate-shade", 1.0),
+    "crag": ("crag", "crag-shade"),
+    "stone-mark": ("stone-shade", 1.0),
+    "dark": ("trunk-shade", 0.55),
+    "gem": ("mage-gem", 0.7),
+    "gold": ("mage-gold", 0.72),
+    "hair": ("mage-hair", "mage-hair-shade"),
+    "skin": ("mage-skin", "mage-skin-shade"),
+    "dress": ("mage-dress", "mage-dress-shade"),
+    "shirt": ("mage-shirt", 0.8),
+    "stocking": ("mage-stocking", 0.8),
+    "boot": ("mage-boot", 0.7),
+    "eye": ("mage-eye", 1.0),
+    "ink": ("trunk-shade", 1.0),
+    "mage-ink": ("mage-line", 1.0),
 }
 # painted with dabs: tones from dark to light, and the light levels between them
 MASSES = {
     "leaves": (("tree-0", "tree-1", "tree-2", "tree-3"), (0.13, 0.42, 0.80)),
+    "ivy": (("tree-0", "tree-1", "tree-2"), (0.2, 0.6)),
+    "pine": (("tree-0", "tree-1", "tree-2"), (0.16, 0.62)),
     "cloud": (("cloud-shade-1", "cloud-shade-0", "cloud-mid", "cloud-lit"), (0.07, 0.30, 0.62)),
 }
 # outline materials are drawn on the inside of a pushed-out shell only
-INKS = {"boat-ink"}
+INKS = {"boat-ink", "ink", "mage-ink"}
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -289,15 +308,6 @@ def cone(name, cx, cy, r, z0, h, key, seg=32, turn=0.0):
     return ob
 
 
-def merlons(name, x0, x1, y0, y1, z, key):
-    w, h, gap = 3.2, 3.6, 3.2
-    n = max(1, int((x1 - x0 + gap) // (w + gap)))
-    pad = (x1 - x0 - (n * w + (n - 1) * gap)) / 2
-    for i in range(n):
-        a = x0 + pad + i * (w + gap)
-        box(f"{name}-{i}", a, a + w, y0, y1, z, z + h, key)
-
-
 def window(name, x, z, w, h, face_y, arch=True, lit=True, key="glass", turn=None):
     """A window in a wall whose face is at face_y (facing -Y), or on a round
     tower of radius face_y turned by `turn` radians from the front. Lit ones are
@@ -320,12 +330,12 @@ def window(name, x, z, w, h, face_y, arch=True, lit=True, key="glass", turn=None
     return ob
 
 
-def ink(ob, w):
+def ink(ob, w, key="boat-ink"):
     """An inked outline: a shell pushed out by w, facing inward, so only its
     far side shows past the silhouette (the inverted hull)."""
     n = len(ob.data.materials)
     for _ in range(n):
-        ob.data.materials.append(mat("boat-ink"))
+        ob.data.materials.append(mat(key))
     mod = ob.modifiers.new("ink", "SOLIDIFY")
     mod.thickness = w
     mod.offset = 1
@@ -411,6 +421,16 @@ def on_tower(ob, cx, cy, turn):
 
 def point(name, *p):
     CURRENT["points"].setdefault(name, []).append(Vector(p))
+
+
+def courses(name, faces, n, seed, size=(3.2, 1.3)):
+    """A few darker stones in walls facing the viewer: (x0, x1, z0, z1, y)."""
+    r = np.random.default_rng(seed)
+    for i in range(n):
+        x0, x1, z0, z1, y = faces[i % len(faces)]
+        w, h = min(size[0] * r.uniform(0.7, 1.3), (x1 - x0) * 0.8), size[1]
+        x, z = r.uniform(x0, x1 - w), r.uniform(z0, z1 - h)
+        box(f"{name}-{i}", x, x + w, y - 0.12, y + 0.4, z, z + h, "stone-mark")
 
 
 def turret(name, x, y, r, top, roof):
@@ -747,6 +767,367 @@ def peaks():
     ob.data.attributes.new("snow", "FLOAT", "FACE").data.foreach_set("value", snow)
 
 
+def inked(since, w=1.1):
+    """Outlines everything made in the current prop since `since`."""
+    for ob in made(since):
+        if len(ob.data.polygons) and not ob.modifiers and "nrm" not in ob.data.attributes:
+            ink(ob, w, "ink")
+
+
+def stop(name, el=10, az=0):
+    """A prop of the journey, placed on the page by its foot."""
+    p = prop(name)
+    p["anchor"] = (0, 0)
+    p["view"] = (el, az)
+    return p
+
+
+def lamp(x, y, z, k=1.0):
+    """A hanging lantern with its lit pane."""
+    box("lamp-pane", x - 4 * k, x + 4 * k, y - 4 * k, y + 4 * k, z, z + 10 * k, "glass")
+    for i, (a, b) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
+        box(f"lamp-bar{i}", x + a * 4.4 * k - 0.6, x + a * 4.4 * k + 0.6, y + b * 4.4 * k - 0.6, y + b * 4.4 * k + 0.6, z, z + 10 * k, "timber")
+    box("lamp-foot", x - 5.4 * k, x + 5.4 * k, y - 5.4 * k, y + 5.4 * k, z - 1.8 * k, z, "timber")
+    cone("lamp-cap", x, y, 8.4 * k, z + 10 * k, 6 * k, "timber", seg=4, turn=math.pi / 4)
+    point("lamp", x, y - 4 * k, z + 5 * k)
+
+
+def stones(name, spots, seed=1, key="crag"):
+    r = np.random.default_rng(seed)
+    for i, (x, y, s) in enumerate(spots):
+        bm = bmesh.new()
+        bmesh.ops.create_icosphere(bm, subdivisions=1, radius=s)
+        for v in bm.verts:
+            v.co = Vector((v.co.x * 1.2, v.co.y, v.co.z * 0.75)) + Vector(r.normal(size=3) * s * 0.09)
+        bmesh.ops.translate(bm, verts=bm.verts, vec=(x, y, s * 0.35))
+        obj(f"{name}-{i}", bm, key)
+
+
+def signpost():
+    stop("signpost", 6)
+    tube("post", [(0, 0, -4), (1, 0, 90), (-2, 0, 214)], [6.5, 5.6, 5], "trunk", seg=9)
+    cone("post-cap", -2, 0, 11, 212, 13, "slate", seg=8)
+    for i, (x0, x1, z, tilt, tip) in enumerate(((-26, 116, 172, 3, 1), (-122, 24, 132, -3, -1), (-22, 112, 91, 2, 1))):
+        a, b = (x0, x1) if tip > 0 else (x1, x0)
+        ob = prism(f"board-{i}", [(a, z - 16), (b - tip * 17, z - 17), (b, z), (b - tip * 17, z + 17), (a, z + 16), (a + tip * 4, z + 5), (a + tip * 1, z - 6)], "y", -11, -6, "wood")
+        ob.data.transform(Matrix.Translation((0, 0, z)) @ Matrix.Rotation(-radians(tilt), 4, "Y") @ Matrix.Translation((0, 0, -z)))
+        for k, x in enumerate((-3, 3)):
+            ball(f"nail-{i}{k}", (x - 1, -11, z + (7 if k else -7)), 1.4, "dark", seg=8)
+        point("board", (x0 + x1) / 2 - tip * 5, -11, z)
+    tube("arm", [(0, 0, 200), (-20, 0, 206), (-34, 0, 201)], [2.2, 2, 1.6], "timber", seg=7)
+    box("arm-chain", -33.6, -32.4, -0.6, 0.6, 186, 201, "timber")
+    lamp(-33, 0, 170)
+    stones("stone", ((-14, -6, 11), (10, -9, 9), (0, -14, 7), (20, -2, 6), (-26, 0, 6)))
+    inked(0)
+
+
+def lantern():
+    """A lamp post at the roadside."""
+    stop("lantern", 8)
+    tube("post", [(0, 0, -3), (0.6, 0, 40), (0, 0, 84)], [3.4, 2.8, 2.4], "trunk", seg=8)
+    tube("arm", [(0, 0, 80), (9, 0, 86), (17, 0, 82)], [1.7, 1.5, 1.2], "timber", seg=6)
+    lamp(17, 0, 63, 0.9)
+    stones("stone", ((-6, -3, 6), (5, -5, 5)), 3)
+    inked(0, 0.9)
+
+
+def board(name, half, rows):
+    """The village notice board; the page pins its notices on the planks."""
+    stop(name, 5)
+    top = 48 + rows * 41
+    for x in (-half, half):
+        box(f"post{x}", x - 8, x + 8, -6, 8, -6, top + 18, "trunk")
+        prism(f"brace{x}", [(x - 5, 0), (x + 5, 0), (x + 3, 60), (x - 3, 60)], "y", -26, -6, "trunk")
+    r = np.random.default_rng(3)
+    for i in range(rows):
+        z = 48 + i * 41
+        box(f"plank-{i}", -half + 6 + r.uniform(-3, 3), half - 6 + r.uniform(-3, 3), -2 - r.uniform(0, 1.5), 4, z, z + 39.8, "wood")
+    eaves = half + 34
+    for d, y0 in ((-1, -40), (1, 44)):
+        quad = [(-eaves, y0, top + 2), (eaves, y0, top + 2), (eaves - 6, 2, top + 52), (6 - eaves, 2, top + 52)]
+        slab(f"roof{d}", quad, 6, "roof")
+        if d < 0:
+            shingles("course", quad, 5, "timber")
+    box("ridge", 2 - eaves, eaves - 2, -2, 6, top + 49, top + 57, "timber")
+    box("beam", -half - 8, half + 8, -9, 9, top - 4, top + 6, "timber")
+    lamp(-half, -20, top - 58, 1.2)
+    box("hook", -half - 1, -half + 1, -21, -6, top - 38, top - 36, "timber")
+    stones("stone", ((-half - 16, -8, 14), (14 - half, -16, 9), (half - 10, -14, 12), (half + 18, -6, 9)), 5)
+    point("panel", 10 - half, -4, top - 4)
+    point("panel", half - 10, -4, 50)
+    inked(0, 1.3)
+
+
+def shingles(name, quad, rows, key):
+    """Darker courses across a roof plane given as in slab()."""
+    a, b, c, d = (Vector(q) for q in quad)
+    n = (b - a).cross(c - a).normalized()
+    n = -n if n.z < 0 else n
+    for i in range(1, rows):
+        t0, t1 = i / rows, i / rows + 0.022
+        slab(f"{name}-{i}", [a.lerp(d, t0) + n * 0.5, b.lerp(c, t0) + n * 0.5, b.lerp(c, t1) + n * 0.5, a.lerp(d, t1) + n * 0.5], 0.8, key)
+
+
+def flowerbox(name, x, y, z, w):
+    box(name, x - w / 2, x + w / 2, y - 6, y, z - 5, z, "wood")
+    for i in range(int(w / 3.4)):
+        ball(f"{name}-{i}", (x - w / 2 + 2 + i * 3.4, y - 4, z + 1.5 + (i % 2) * 1.4), 2.3, "gem" if i % 3 else "sign", seg=8)
+
+
+def house():
+    """A tall half-timbered house, gable to the road."""
+    stop("house", 9, 24)
+    box("ground", 0, 120, 0, 110, -4, 74, "stone")
+    prism("upper", [(-7, 74), (127, 74), (127, 134), (60, 232), (-7, 134)], "y", -8, 112, "plaster")
+    for side, (e, ez) in enumerate(((-21, 118), (141, 118))):
+        quad = [(e, -20, ez), (e, 124, ez), (60, 124, 238), (60, -20, 238)]
+        slab(f"roof-{side}", quad, 5, "roof")
+        shingles(f"course-{side}", quad, 7, "timber")
+    y = -8.6
+    beams = [(-7, 77, 127, 77), (-7, 134, 127, 134), (18, 176, 102, 176), (-5, 77, -5, 134), (125, 77, 125, 134), (38, 77, 38, 134), (82, 77, 82, 134), (60, 134, 60, 228), (-3, 79, 20, 132), (123, 79, 100, 132), (36, 136, 52, 174), (84, 136, 68, 174)]
+    for i, (x0, z0, x1, z1) in enumerate(beams):
+        dx, dz = x1 - x0, z1 - z0
+        k = 2.4 / math.hypot(dx, dz)
+        prism(f"beam-{i}", [(x0 - dz * k, z0 + dx * k), (x1 - dz * k, z1 + dx * k), (x1 + dz * k, z1 - dx * k), (x0 + dz * k, z0 - dx * k)], "y", y - 1.2, y + 1, "timber")
+    for i, (x, z, w, h) in enumerate(((60, 96, 24, 28), (24, 98, 0, 0), (60, 146, 18, 24), (30, 22, 24, 30))):
+        if not w:
+            continue
+        f = -8 if z > 74 else 0
+        box(f"frame-{i}", x - w / 2 - 3, x + w / 2 + 3, f - 2.4, f + 1, z - 3, z + h + 3, "timber")
+        window(f"pane-{i}", x, z, w, h, f - 2.6, arch=False)
+        box(f"cross-{i}", x - 1, x + 1, f - 4, f, z, z + h, "timber")
+        box(f"cross2-{i}", x - w / 2, x + w / 2, f - 4, f, z + h / 2 - 1, z + h / 2 + 1, "timber")
+        for m in (-1, 1):
+            a = x + m * (w / 2 + 8)
+            box(f"shutter-{i}{m}", a - 5, a + 5, f - 2.2, f + 1, z - 2, z + h + 2, "shutter")
+        flowerbox(f"flowers-{i}", x, f - 2, z - 3, w + 8)
+    window("door-frame", 88, 0, 34, 56, -1.6, lit=False, key="timber")
+    window("door", 88, 0, 27, 51, -3, lit=False, key="wood")
+    ball("knob", (97, -4, 24), 1.8, "sign", seg=8)
+    box("step", 66, 110, -16, 0, -4, 4, "stone-dim")
+    for i, yy in enumerate((30, 74)):
+        box(f"side-{i}", 119, 121.5, yy - 10, yy + 10, 24, 52, "glass")
+        box(f"side-frame-{i}", 119, 121, yy - 13, yy + 13, 21, 55, "timber")
+    box("chimney", 92, 112, 60, 80, 170, 256, "stone-dim")
+    box("chimney-cap", 89, 115, 57, 83, 256, 263, "stone")
+    point("chimney", 102, 70, 263)
+    courses("mark", [(2, 14, 4, 70, 0), (48, 68, 4, 70, 0), (106, 118, 6, 70, 0)], 16, 6, (11, 4.4))
+    ivy_big("vine", [(4, -4, 10, 12), (2, -6, 30, 12), (6, -8, 52, 13), (2, -10, 76, 13), (0, -12, 98, 10)], 7)
+    inked(0)
+
+
+def ivy_big(name, balls, seed, squash=0.45, size=4.2):
+    material = bpy.data.materials.get("ivy") or mass("ivy")
+    dabs(name, balls, 0.5, lambda s: size, material, CURRENT["coll"], lambda q: np.zeros_like(q), seed=seed, ragged=0.1, squash=squash)
+
+
+def cottage():
+    """A low house with its eaves to the road and a shop sign."""
+    stop("cottage", 9, -20)
+    box("body", -80, 80, 0, 84, -4, 70, "plaster")
+    box("base", -81.5, 81.5, -1.5, 85, -4, 16, "stone")
+    prism("ends", [(0, 70), (84, 70), (42, 140)], "x", -80, 80, "plaster")
+    for side, (e, ez) in enumerate(((-14, 56), (98, 56))):
+        quad = [(-93, e, ez), (93, e, ez), (93, 42, 146), (-93, 42, 146)]
+        slab(f"roof-{side}", quad, 5, "slate")
+        if not side:
+            shingles("course", quad, 7, "slate-dark")
+    for i, x in enumerate((-78, -30, 26, 78)):
+        box(f"post-{i}", x - 2.4, x + 2.4, -1.4, 1, 16, 70, "timber")
+    box("sill", -80, 80, -1.6, 1, 17, 21, "timber")
+    for i, x in enumerate((-54, 52)):
+        box(f"frame-{i}", x - 16, x + 16, -3, 1, 27, 55, "timber")
+        window(f"pane-{i}", x, 30, 26, 22, -3.2, arch=False)
+        box(f"cross-{i}", x - 1, x + 1, -4.6, 0, 30, 52, "timber")
+        flowerbox(f"flowers-{i}", x, -2.5, 27, 34)
+    window("door-frame", -2, 0, 36, 56, -2, lit=False, key="timber")
+    window("door", -2, 0, 29, 51, -3.4, lit=False, key="wood")
+    ball("knob", (7, -4.4, 24), 1.8, "sign", seg=8)
+    prism("dormer", [(-18, 84), (18, 84), (18, 106), (0, 126), (-18, 106)], "y", 2, 40, "plaster")
+    for d in (-1, 1):
+        slab(f"dormer-roof{d}", [(d * 24, -4, 100), (0, -4, 129), (0, 44, 129), (d * 24, 44, 100)], 4, "slate")
+    window("dormer-pane", 0, 88, 15, 20, 1.6)
+    box("chimney", -62, -44, 48, 66, 100, 172, "stone-dim")
+    box("chimney-cap", -65, -41, 45, 69, 172, 178, "stone")
+    point("chimney", -53, 57, 178)
+    cylinder("barrel", 104, 6, 13, -4, 26, "wood", seg=16)
+    for i, z in enumerate((2, 19)):
+        cylinder(f"hoop-{i}", 104, 6, 13.7, z, z + 2.6, "timber", seg=16)
+    inked(0)
+
+
+def pine(name, h, r, seed):
+    stop(name, 4)
+    tube("trunk", [(0, 0, -6), (1, 0, h * 0.4), (0, 0, h * 0.8)], [h * 0.035, h * 0.026, 1], "trunk", seg=9)
+    g = np.random.default_rng(seed)
+    material = bpy.data.materials.get("pine") or mass("pine")
+    rows = 11
+    for k in range(rows):
+        t = k / (rows - 1)
+        z, w = h * (0.2 + 0.72 * t), r * (1 - t) ** 0.8 + 4
+        balls = []
+        for x in np.linspace(-w, w, max(2, int(w / 7))):
+            drop = (abs(x) / w) ** 1.6 * h * 0.09
+            balls.append((x + g.normal() * 2, 0, z - drop + g.uniform(-3, 3), 9 + (1 - t) * 11))
+
+        def lump(q, z=z, w=w):
+            """Each tier is bright along the top and dark underneath."""
+            edge = z - (np.abs(q[:, 0]) / w) ** 1.6 * h * 0.09
+            return np.stack([q[:, 0] / w * 0.75, np.full(len(q), -0.25), (q[:, 2] - edge) / 11 + 0.15], -1)
+
+        dabs(f"tier-{k}", balls, 0.26, lambda s: 5.6, material, CURRENT["coll"], lump, seed=seed + k, ragged=0.14, squash=0.7, shaded=False)
+        made(-1)[0].location.y -= k * 24
+
+
+def ruin():
+    """What is left of a gate, long overgrown."""
+    stop("ruin", 9, 12)
+    box("floor", -150, 150, -40, 50, -8, 6, "stone")
+    box("floor-2", -132, 132, -26, 44, 6, 15, "stone")
+    for x, h in ((-92, 176), (92, 150)):
+        box(f"plinth{x}", x - 25, x + 25, -22, 28, 15, 32, "stone")
+        cylinder(f"column{x}", x, 3, 18, 32, h, "stone", taper=0.92, seg=12)
+        for i, z in enumerate((70, 110)):
+            cylinder(f"ring{x}{i}", x, 3, 18.6, z, z + 2.4, "stone-mark", seg=12)
+        box(f"capital{x}", x - 24, x + 24, -21, 27, h, h + 13, "stone")
+    for i, a in enumerate(np.linspace(math.pi, math.pi * 0.36, 9)):
+        ob = box(f"voussoir-{i}", -15.5, 15.5, -17, 23, 80, 108, "stone")
+        ob.matrix_world = Matrix.Translation((0, 0, 189)) @ Matrix.Rotation(math.pi / 2 - a, 4, "Y")
+    box("block-1", 40, 78, -34, -8, 15, 38, "stone").rotation_euler.z = 0.12
+    ob = cylinder("drum", 0, 0, 17, 0, 34, "stone", taper=0.96, seg=12)
+    ob.matrix_world = Matrix.Translation((150, -40, 15)) @ Matrix.Rotation(1.4, 4, "Y")
+    courses("mark", [(-150, 150, -5, 5, -40), (-116, -70, 34, 150, -15)], 14, 4, (12, 4))
+    ivy_big("vine-l", [(-108, -14, 40, 16), (-104, -14, 70, 14), (-98, -14, 100, 15), (-104, -16, 130, 16), (-92, -16, 160, 19), (-74, -14, 196, 20), (-50, -14, 236, 18), (-114, -14, 182, 13), (-20, -12, 270, 15)], 8, 0.5, 5)
+    ivy_big("vine-r", [(98, -14, 30, 17), (104, -14, 56, 14), (96, -16, 164, 18), (112, -14, 148, 14), (112, -14, 124, 10), (60, -34, 36, 14)], 9, 0.5, 5)
+    inked(0, 1.2)
+
+
+def chest(name, opened):
+    stop(name, 14, -14)
+    box("box", -34, 34, -20, 20, 0, 32, "wood")
+    for i, x in enumerate((-34.6, -4, 26.6)):
+        box(f"band-{i}", x, x + 8, -21, 21, -0.4, 32.4, "gold")
+    n = len(made(0))
+    arc = [(cos(a) * 20, 33 + sin(a) * 18) for a in np.linspace(math.pi, 0, 13)]
+    prism("lid", arc, "x", -34, 34, "wood")
+    for i, x in enumerate((-34.6, -4, 26.6)):
+        prism(f"lid-band-{i}", [(u * 1.05, 33 + (z - 33) * 1.05) for u, z in arc], "x", x, x + 8, "gold")
+    box("lock", -6, 6, -24, -20, 25, 39, "gold")
+    if opened:
+        place(made(n), Matrix.Translation((0, 20, 33)) @ Matrix.Rotation(radians(-58), 4, "X") @ Matrix.Translation((0, -20, -33)))
+        box("mouth", -31, 31, -17, 19, 31, 33.2, "gem")
+        for i in range(8):
+            x = -28 + i * 8
+            cone(f"tooth-{i}", x, -17, 4, 32, 12, "hair", seg=8)
+            ob = cone(f"fang-{i}", 0, 0, 4, 0, 13, "hair", seg=8)
+            ob.matrix_world = Matrix.Translation((x, 6, 66)) @ Matrix.Rotation(math.pi - 0.45, 4, "X")
+        box("throat", -31, 31, 15, 19, 33, 62, "dark")
+        for x in (-12, 12):
+            ball(f"glare{x}", (x, 13, 51), (5, 1.6, 6), "sign", seg=12)
+            ball(f"pupil{x}", (x, 11.4, 51), (1.6, 0.8, 4.4), "dark", seg=8)
+        tube("tongue", [(4, 10, 34), (6, -14, 37), (9, -26, 26), (12, -33, 9)], [7, 8, 7, 3], "gem", seg=10)
+    inked(0, 1.2)
+
+
+def camp():
+    """A tent and a log to sit on."""
+    stop("camp", 11, 20)
+    for d in (-1, 1):
+        quad = [(d * 78, -70, 0), (d * 78, 74, 0), (0, 74, 122), (0, -70, 122)]
+        slab(f"canvas{d}", quad, 3, "plaster")
+        slab(f"hem{d}", [(d * 79, -71, 0), (d * 79, 75, 0), (d * 68, 75, 17), (d * 68, -71, 17)], 5, "slate")
+    prism("inside", [(-72, 0), (72, 0), (0, 114)], "y", -30, 70, "dark")
+    for d in (-1, 1):
+        prism(f"flap{d}", [(d * 76, 0), (d * 44, 0), (0, 119)], "y", -71, -66, "plaster")
+    tube("ridge", [(0, -84, 124), (0, 0, 123), (0, 88, 124)], [3, 3, 3], "trunk", seg=7)
+    tube("pole", [(0, -74, 0), (0, -74, 132)], [3, 2.6], "trunk", seg=7)
+    for i, (x, y) in enumerate(((-104, -78), (104, -78))):
+        tube(f"rope-{i}", [(0, -76, 122), (x, y, 0)], [0.9, 0.9], "timber", seg=5)
+        tube(f"peg-{i}", [(x, y, 9), (x * 1.03, y, -3)], [2, 1.4], "timber", seg=5)
+    box("bedroll", -30, 30, -60, -10, 0, 9, "slate")
+    lamp(0, -84, 100, 0.9)
+    inked(0, 1.2)
+
+
+def fire():
+    stop("fire", 14)
+    for i, a in enumerate((0.3, 1.35, 2.4)):
+        tube(f"log-{i}", [(cos(a) * 25, sin(a) * 17, 4), (-cos(a) * 25, -sin(a) * 17, 13)], [5, 4.6], "trunk", seg=8)
+    ring = [(cos(a) * 36, sin(a) * 27, 8) for a in np.linspace(0, 2 * math.pi, 13)[:-1]]
+    stones("ring", ring, 6)
+    inked(0)
+
+
+def seat():
+    stop("seat", 12, -12)
+    ob = cylinder("log", 0, 0, 15, -52, 52, "trunk", seg=16)
+    ob.matrix_world = Matrix.Translation((0, 0, 13)) @ Matrix.Rotation(math.pi / 2, 4, "Y")
+    for r, key in ((12.5, "wood"), (8, "trunk"), (4, "wood")):
+        ob = cylinder(f"ring-{r}", 0, 0, r, 0, 52.6 + (13 - r) * 0.08, key, seg=16)
+        ob.matrix_world = Matrix.Translation((0, 0, 13)) @ Matrix.Rotation(math.pi / 2, 4, "Y")
+    tube("stub", [(-14, 0, 24), (-18, -2, 36)], [4, 3.2], "trunk", seg=7)
+    ivy_big("moss", [(18, -6, 25, 9), (30, -4, 26, 8), (4, -6, 26, 7)], 3, 0.6, 4)
+    inked(0)
+
+
+STEPS = 8
+
+
+def walker(step):
+    """The travelling mage, one step of her walk, facing the viewer."""
+    p = prop(f"walker-{step}")
+    a = 2 * math.pi * step / STEPS
+    up = abs(sin(a)) * -1.8 + 1.8
+    sway = sin(a) * 2.4
+    for d in (-1, 1):
+        f = a + (0 if d < 0 else math.pi)
+        y, lift = -sin(f) * 13, max(0.0, cos(f)) * 7
+        foot = (d * 5.2, y, 3 + lift)
+        knee = (d * 5.4, y * 0.45 - 2 - lift * 0.7, 20 + lift * 0.5)
+        tube(f"leg{d}", [(d * 5, 0, 40), knee, (foot[0], foot[1] + 1, foot[2] + 4)], [4, 3.6, 3.2], "stocking", seg=9)
+        tube(f"boot{d}", [(foot[0], foot[1] + 1, foot[2] + 12), (foot[0], foot[1] + 1, foot[2])], [4.6, 4.2], "boot", seg=9)
+        ball(f"toe{d}", (foot[0], foot[1] - 3, foot[2]), (4.4, 6.6, 3.4), "boot", seg=12)
+    n = len(made(0))
+    cylinder("skirt", 0, 0, 18, 30, 62, "dress", taper=0.5)
+    cylinder("hem", 0, 0, 18.5, 29.6, 32.6, "gold", taper=0.955)
+    cylinder("belt", 0, 0, 10.2, 56, 60, "gold")
+    cylinder("cape", 0, 0, 16.5, 54, 73, "dress", taper=0.36)
+    cylinder("cape-hem", 0, 0, 17, 53.4, 56.2, "gold", taper=0.92)
+    ball("brooch", (0, -9.6, 69), 2.4, "gem", seg=10)
+    ball("face", (0, -1.5, 88), (16, 15.4, 15.4), "skin", seg=32)
+    ball("hair", (0, 3.2, 91.5), (18.2, 17.4, 17.6), "hair", seg=32)
+    for i, (x, z, w) in enumerate(((-12.5, 84, 5), (-6.5, 87.5, 5.4), (0, 86, 5.4), (6.5, 87.5, 5.4), (12.5, 84, 5))):
+        tube(f"bang-{i}", [(x * 0.3, -8, 106), (x * 0.86, -15.2, 98), (x, -17 + abs(x) * 0.24, z)], [3.5, w, 0.4], "hair", seg=9, n=10)
+    for d in (-1, 1):
+        tube(f"ear{d}", [(d * 14, 0, 87), (d * 21, 1, 90), (d * 30, 3, 93)], [3.8, 3, 0.3], "skin", seg=8)
+        ball(f"earring{d}", (d * 19, -1, 83), 1.7, "gem", seg=8)
+        ball(f"eye{d}", (d * 6.4, -16, 84.6), (2.5, 1, 4.1), "eye", seg=12)
+        ball(f"lash{d}", (d * 6.6, -16.1, 88.4), (3.4, 1, 1), "shirt", seg=10)
+        ball(f"glint{d}", (d * 6.4 - 0.9, -17.1, 86.2), (0.9, 0.4, 1.1), "dress", seg=8)
+        ball(f"tie{d}", (d * 15.5, 6, 99), 3.6, "gold", seg=10)
+        tube(f"tail{d}", [(d * 15, 7, 99), (d * 25, 9, 90), (d * (26 + sway * 0.3) + sway * 0.4, 10 + sway, 64), (d * 21 + sway * 1.2, 12 + sway * 2, 38)], [3.4, 6.8, 6.2, 0.4], "hair", seg=10, n=18)
+    k = -sin(a) * 3
+    tube("sleeve-l", [(-9, -1, 68), (-16, -5, 60), (-21, -11 + k * 0.4, 55)], [4, 4.4, 4.6], "shirt", seg=9)
+    ball("hand-l", (-22.4, -13 + k * 0.4, 54.5), 3.3, "skin", seg=10)
+    tube("sleeve-r", [(9, -1, 68), (17, 0, 57), (19, k, 47)], [4, 4.4, 4.4], "shirt", seg=9)
+    ball("hand-r", (19.4, k, 43.5), 3.3, "skin", seg=10)
+    case = len(made(0))
+    box("case", 14, 25, -15, 15, 18, 38, "wood")
+    for i, y in enumerate((-10, 7)):
+        box(f"strap-{i}", 13.4, 25.6, y, y + 3, 17.6, 38.4, "boot")
+    tube("handle", [(19.5, -5, 38), (19.5, 0, 42), (19.5, 5, 38)], [1.1, 1.1, 1.1], "boot", seg=6)
+    place(made(case), Matrix.Translation((0, k, 0)))
+    staff = len(made(0))
+    tube("staff", [(-23, -14, 4), (-23, -14, 60), (-23, -14, 118)], [1.7, 1.7, 1.9], "wood", seg=8)
+    tube("crook", [(-23 + cos(t) * 8, -14, 126 + sin(t) * 8) for t in np.linspace(-1.9, 3.6, 9)], [2.2, 2.4, 0.5], "gold", seg=8, n=22)
+    ball("orb", (-23, -14, 126), 5, "gem", seg=14)
+    place(made(staff), Matrix.Translation((0, k * 0.4, max(0, sin(a)) * 3)))
+    place(made(n), Matrix.Translation((0, 0, up)))
+    for ob in made(0):
+        if not ob.name.startswith(("eye", "lash", "glint", "brooch")):
+            ink(ob, 1.0, "mage-ink")
+
+
 BUILD = {
     "castle": castle,
     "inn": inn,
@@ -756,6 +1137,20 @@ BUILD = {
     "cloud-left": cloud_left,
     "cloud-right": cloud_right,
     "peaks": peaks,
+    "signpost": signpost,
+    "lantern": lantern,
+    "board": lambda: board("board", 206, 6),
+    "board-tall": lambda: board("board-tall", 172, 9),
+    "house": house,
+    "cottage": cottage,
+    "pine-tall": lambda: pine("pine-tall", 420, 104, 21),
+    "pine-short": lambda: pine("pine-short", 300, 92, 34),
+    "ruin": ruin,
+    "chest": lambda: chest("chest", False),
+    "mimic": lambda: chest("mimic", True),
+    "camp": camp,
+    "fire": fire,
+    "seat": seat,
 }
 
 scene.render.engine = "BLENDER_EEVEE"
@@ -791,6 +1186,8 @@ COARSE = {"cloud-left": 2, "cloud-right": 2, "peaks": 2}
 
 for build in BUILD.values():
     build()
+for step in range(STEPS):
+    walker(step)
 
 
 def corners(ob, inv):
@@ -866,6 +1263,42 @@ for name in BUILD:
     data[name] = entry
     json.dump(data, open(JSON, "w"), indent=2)
     print("PROP", name, entry["x"], entry["y"], entry["w"], entry["h"])
+
+# the walk: one row per heading (toward the viewer to the right and left, then
+# away to the right and left), one column per step
+HEADINGS = (38, -38, 142, -142)
+CELL = (96, 156)
+if not ONLY or "walker" in ONLY:
+    scene.render.resolution_x, scene.render.resolution_y = (round(c * 2) for c in CELL)
+    cam.data.ortho_scale = max(CELL)
+    for theme in THEMES:
+        paint(theme)
+        rows = []
+        for heading in HEADINGS:
+            spin = Matrix.Rotation(radians(-heading), 4, "Z")
+            cam.matrix_world = spin @ Matrix.Rotation(math.pi / 2 - radians(10), 4, "X") @ Matrix.Translation((0, CELL[1] / 2 - 14, 6000))
+            sun.rotation_euler = (spin.to_3x3() @ LIGHT[theme]).to_track_quat("-Z", "Y").to_euler()
+            row = []
+            for step in range(STEPS):
+                for name, q in PROPS.items():
+                    q["coll"].hide_render = name != f"walker-{step}"
+                scene.render.image_settings.file_format = "PNG"
+                scene.render.filepath = os.path.join(TMP, "step.png")
+                bpy.ops.render.render(write_still=True)
+                im = bpy.data.images.load(scene.render.filepath)
+                px = np.empty(im.size[0] * im.size[1] * 4, np.float32)
+                im.pixels.foreach_get(px)
+                row.append(px.reshape(im.size[1], im.size[0], 4))
+                bpy.data.images.remove(im)
+            rows.append(np.hstack(row))
+        # Blender's pictures start at the bottom
+        px = np.vstack(rows[::-1])
+        im = bpy.data.images.new("walk", px.shape[1], px.shape[0], alpha=True)
+        im.pixels.foreach_set(px.ravel())
+        scene.render.image_settings.file_format = "WEBP"
+        im.save_render(os.path.join(OUT, f"walker-{theme}.webp"), scene=scene)
+        bpy.data.images.remove(im)
+    print("PROP walker")
 
 for q in PROPS.values():
     q["coll"].hide_render = False
