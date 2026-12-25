@@ -16,13 +16,13 @@ import { LAMPS } from './glsl';
 import type { Frame, MakeLayer } from './layer';
 import { PLACES } from './layout';
 import { clamp, fract, lerp, smooth, type V3 } from './math';
-import { headingAt, heightAt, spot } from './route';
+import { headingAt, heightAt, spot, wayAt } from './route';
 
 /*
  * The traveller: a skinned mesh on an armature, both from blender/mage.py. Her
  * bones are posed here every frame: the walk follows the metres she actually
  * covers, so her feet stay planted, and what hangs from her trails behind on damped
- * springs. What she wears is a plain stand-in until her design is chosen. In her own space y is up, -z is ahead and +x is her right.
+ * springs. In his own space y is up, -z is ahead and +x is his right.
  */
 
 let casting = false;
@@ -37,9 +37,9 @@ const JOINTS = [
   'hips',
   'chest',
   'head',
-  'braid1',
-  'braid2',
-  'braid3',
+  'scarf1',
+  'scarf2',
+  'scarf3',
   'cape',
   'lap',
   'thighL',
@@ -55,7 +55,7 @@ const JOINTS = [
   'foreR',
   'wristR',
   'staff',
-  'lantern',
+  'lamp',
   'spark',
 ] as const;
 type Joint = (typeof JOINTS)[number];
@@ -330,7 +330,7 @@ function createGait() {
       still ? to : lerp(to, from, Math.exp(-dt * rate));
 
     /* on the road, leaving it for the log, or up again toward the lake */
-    const go = smooth(3.8, 3.93, f.at) * (1 - smooth(4.04, 4.22, f.at));
+    const go = smooth(3.8, 3.93, f.at) * (1 - smooth(4.08, 4.13, f.at));
     const sit = smooth(3.89, 3.975, f.at) * (1 - smooth(4.01, 4.1, f.at));
     /* she stops in front of the log, then settles back onto it */
     const off = 0.5 * (1 - sit);
@@ -354,7 +354,7 @@ function createGait() {
     if (f.pace < -0.15) back = true;
     if (f.pace > 0.15 || rested > 1.2 || go > 0.5 || still) back = false;
     turned = ease(turned, back ? 1 : 0, 7);
-    let yaw = headingAt(f.d) + Math.PI * turned;
+    let yaw = wayAt(f.d) + Math.PI * turned;
     yaw +=
       (Math.atan2(SEAT[0] - f.mage.x, f.mage.z - SEAT[2]) - yaw) *
       Math.sin(go * Math.PI) *
@@ -550,7 +550,14 @@ function poseArms({ pose, point, rest, limb, joints }: Rig, g: Gait) {
     sit,
   );
   left = mix(left, onChest(-0.29, 0.73, 0.1), glide);
-  arm('L', mix(left, onChest(-0.3, 0.8, -0.1), cast * (1 - sit)));
+  const hand = arm('L', mix(left, onChest(-0.3, 0.8, -0.1), cast * (1 - sit)));
+  /* the lantern hangs from his hand, and stands by the log while he sits */
+  const standing = vec(-0.68, 0.195 + g.ground(-0.68, -0.44), -0.44);
+  pose(
+    'lamp',
+    turns(ry((sit * Math.PI) / 2), rx(swing * 0.12 * (1 - sit) + glide * 0.5)),
+    mix(hand, standing, sit),
+  );
 
   const planted = grip
     .clone()
@@ -578,7 +585,7 @@ function poseArms({ pose, point, rest, limb, joints }: Rig, g: Gait) {
 
 /**
  * What hangs from her: it trails behind, lifts in gusts and bounces with each
- * step. The stand-in has no braid or lantern yet, but their bones are posed.
+ * step.
  */
 function createTrail({ pose }: Rig) {
   const springs = new Map<string, Spring>();
@@ -601,30 +608,7 @@ function createTrail({ pose }: Rig) {
     const flutter = (i: number) =>
       g.still ? 0 : Math.sin(g.time * 3.1 - i * 1.3) * (0.015 + gust * 0.06);
 
-    /* plumb however the staff is held */
-    const forth = spring(
-      'lantern-back',
-      walking * 0.12 +
-        bounce * 0.14 +
-        glide * 0.7 +
-        gust * g.windBack * 0.2 +
-        flutter(1) +
-        cast * 0.2,
-      38,
-      2.6,
-    );
-    const aside = spring(
-      'lantern-side',
-      swing * 0.16 + gust * g.windSide * 0.18 + spin * 0.06 + flutter(3),
-      38,
-      2.6,
-    );
-    pose(
-      'lantern',
-      turns(rz(clamp(aside, -0.28, 0.28)), rx(-clamp(forth, -0.5, 0.9))),
-    );
-
-    let braid = ry(-(g.chestYaw + g.headYaw * 0.75));
+    let tail = ry(-g.chestYaw);
     for (const k of [1, 2, 3] as const) {
       const trail =
         (k === 1 ? 0.03 + sit * 0.12 : 0.03) +
@@ -639,14 +623,14 @@ function createTrail({ pose }: Rig) {
         flutter(k + 2.7) +
         swing * 0.04 * k +
         spin * 0.03;
-      const behind = spring(`braid${k}-back`, trail, 60 - k * 12, 6);
-      const sideways = spring(`braid${k}-side`, out, 55 - k * 11, 5.5);
-      braid = turns(
-        braid,
+      const behind = spring(`scarf${k}-back`, trail, 60 - k * 12, 6);
+      const sideways = spring(`scarf${k}-side`, out, 55 - k * 11, 5.5);
+      tail = turns(
+        tail,
         rz(clamp(sideways, -0.5, 0.5)),
         rx(-clamp(behind, -0.04, 0.6)),
       );
-      pose(`braid${k}`, braid);
+      pose(`scarf${k}`, tail);
     }
 
     const billow = spring(
@@ -689,8 +673,8 @@ function animate(rig: Rig) {
     trail(g, turned);
 
     /* the glints circle the head of the staff */
-    const { x, y, z } = rig.rest('lantern');
-    rig.pose('spark', rz(g.since * 2.4), rig.point('staff', x, y - 0.06, z));
+    const { x, y, z } = rig.rest('staff');
+    rig.pose('spark', rz(g.since * 2.4), rig.point('staff', x, y + 0.92, z));
     rig.joints.spark.bone!.scale.setScalar(
       g.cast * (0.85 + 0.15 * Math.sin(g.since * 14)),
     );
@@ -702,13 +686,19 @@ function animate(rig: Rig) {
 
 /* in the order of MATERIALS in blender/mage.py */
 const TONES = {
-  cloak: '6a8ac4 48639c 5470b0 34487e',
-  lining: '465f94 344a78 3a4f86 263660',
-  hollow: '2b3658 222b48 1f2948 161d36',
+  cloak: '4a72d6 2f4fa6 3d5cae 25397a',
+  lining: '2c4188 1f2f68 25366e 182450',
+  hair: 'ffffff c0cae4 c3cfee 7483b2',
   skin: 'ffe8d4 f3c2ac d8c2cc a88ca8',
-  trousers: '8e8d9a 64637a 646c96 3a4064',
-  boot: '574a50 3a3038 3a3a54 24243c',
-  ash: 'd2b484 98794f 8c8090 565074',
+  eye: '1f49c4 183a9c 2248b0 183278',
+  shirt: 'eef2fa b9c3dc a5b2d8 62709f',
+  trousers: '3a3f56 272b3e 252b46 181c34',
+  boot: '45414f 2f2c38 2f3048 1f2036',
+  silver: 'dde4f2 9ba8c4 97a5cb 5f6c96',
+  scarf: '2c3454 1d2340 1f2748 141a34',
+  iron: '474e68 2f3449 2e3654 1d233c',
+  glow: 'd6eeff d6eeff cfeaff cfeaff',
+  ash: 'a5805f 7a5b42 6d5c62 483c48',
   spark: 'ffffff ffffff ffffff ffffff',
 };
 const NAMED = Object.keys(TONES)
@@ -762,10 +752,11 @@ uniform float uCast;
 void main() {
   int m = vMat;
   if (m == M_SPARK) { outColor = finish(mix(MAGIC, vec3(1), 0.35), wp); return; }
+  if (m == M_GLOW) { outColor = finish(uTone[m * 4], wp); return; }
   vec3 n = normalize(nn);
   /* the inside of the cloak is darker */
   if (!gl_FrontFacing) { n = -n; if (m == M_CLOAK) m = M_LINING; }
-  bool bare = m == M_SKIN;
+  bool bare = m == M_SKIN || m == M_EYE;
   /* what overlaps casts its shape on what is under it, painted into the mesh */
   float open = 1.0 - cut(0.5, under);
   /* looked up half a metre sunward: the land shades her, her own hood does not */

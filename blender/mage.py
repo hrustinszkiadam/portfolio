@@ -3,12 +3,8 @@
     blender -b --factory-startup -P blender/mage.py
 
 Writes models/mage.blend and, meshopt compressed, src/assets/road/mage.glb for
-src/world/mage.ts. Shapes are written in the game's axes: metres, y up, she
-faces -z and her right hand is +x.
-
-What she wears is a plain stand-in until her design is chosen. A new one replaces
-body(), clothes() and staff(), and MATERIALS; the armature already carries bones
-for a braid and a lantern.
+src/world/mage.ts. Shapes are written in the game's axes: metres, y up, he
+faces -z and his right hand is +x.
 """
 
 import math
@@ -25,7 +21,8 @@ BLEND = os.path.join(ROOT, "models/mage.blend")
 
 # name and viewport colour; mage.ts lists the same materials in the same order
 MATERIALS = dict(
-    cloak="6382ba", lining="3f5686", hollow="26304f", skin="f3d3bd", trousers="7d7b88", boot="4a4048", ash="b99a70", spark="d8ecff",
+    cloak="3f66c8", lining="26397a", hair="ffffff", skin="ffe8d4", eye="1f49c4", shirt="e9eef8", trousers="2b2f42", boot="33303c",
+    silver="c3cde0", scarf="232a44", iron="3a4058", glow="bfe4ff", ash="8a6a50", spark="ffffff",
 )
 MATS = list(MATERIALS)
 
@@ -42,13 +39,13 @@ JOINTS = {
     "hips": v(0, 0.70, 0),
     "chest": v(0, 0.86, 0),
     "head": v(0, 1.11, 0),
-    "braid1": v(0, 1.21, 0.15),
-    "braid2": v(0, 1.07, 0.24),
-    "braid3": v(0, 0.92, 0.285),
+    "scarf1": v(0, 1.165, 0.085),
+    "scarf2": v(0, 1.05, 0.165),
+    "scarf3": v(0, 0.92, 0.215),
     "cape": v(0, 1.08, 0.02),
     "lap": v(0, 0.72, 0),
     "staff": v(0.215, 0.62, 0),
-    "lantern": v(0.215, 1.532, 0),
+    "lamp": v(-0.215, 0.633, 0),
     "spark": v(0, 0, 0),
 }
 for s, d in (("L", -1), ("R", 1)):
@@ -64,9 +61,9 @@ BONES = {
     "hips": (None, "chest"),
     "chest": ("hips", "head"),
     "head": ("chest", v(0, 1.45, 0)),
-    "braid1": ("head", "braid2"),
-    "braid2": ("braid1", "braid3"),
-    "braid3": ("braid2", v(0, 0.76, 0.29)),
+    "scarf1": ("chest", "scarf2"),
+    "scarf2": ("scarf1", "scarf3"),
+    "scarf3": ("scarf2", v(0, 0.78, 0.235)),
     "cape": ("chest", v(0, 0.55, 0.2)),
     "lap": ("hips", v(0, 0.56, -0.1)),
 }
@@ -78,7 +75,7 @@ for s, d in (("L", -1), ("R", 1)):
     BONES[f"fore{s}"] = (f"upper{s}", f"wrist{s}")
     BONES[f"wrist{s}"] = (f"fore{s}", JOINTS[f"wrist{s}"] + v(d * 0.012, -0.07, 0))
 BONES["staff"] = (None, v(0.215, 1.35, 0))
-BONES["lantern"] = ("staff", v(0.215, 1.43, 0))
+BONES["lamp"] = (None, v(-0.215, 0.45, 0))
 BONES["spark"] = (None, v(0, 0.1, 0))
 
 PARTS = []
@@ -86,7 +83,7 @@ PARTS = []
 
 def part(name, P, F, mat, weight, ink=True, smooth=None, under=None, hull=None):
     """
-    A piece of her: points, triangles, a material and a weight: a bone's name, or
+    A piece of him: points, triangles, a material and a weight: a bone's name, or
     (bone, bone, share of the first), or a function of the point giving that.
     `smooth` overrides the shading normals, `hull` the outline's. `under`(p) is
     how far p lies into the shadow of what overlaps it, shaded past a half.
@@ -189,7 +186,7 @@ def lathe(name, rings, weight, seg=24, arc=(0, 2 * math.pi), depth=0.82, ripple=
     """
     A surface of revolution about the y axis; its inside shows as lining. `rings`
     are (y, radius, material) from top to bottom; a repeated y starts a new
-    colour. Angles run from the back (+z) toward her right. `calm` shades it as
+    colour. Angles run from the back (+z) toward his right. `calm` shades it as
     the plain surface, without its ripples.
     """
     closed = abs(arc[1] - arc[0] - 2 * math.pi) < 1e-6
@@ -239,14 +236,14 @@ def chain(*stops):
 
 
 def body():
-    """Legs, arms and what fills the cloak."""
+    """Legs, arms and the shirt."""
     torso = chain((0.93, "chest"), (0.80, "hips"))
-    lathe("torso", [(1.09, 0.045, "lining"), (1.05, 0.102, "lining"), (0.90, 0.09, "lining"), (0.78, 0.092, "lining"), (0.62, 0.06, "lining")], torso, seg=12, depth=0.78)
+    lathe("torso", [(1.13, 0.05, "shirt"), (1.09, 0.052, "shirt"), (1.05, 0.108, "shirt"), (0.90, 0.1, "shirt"), (0.82, 0.096, "shirt"), (0.82, 0.102, "silver"), (0.785, 0.102, "silver"), (0.785, 0.1, "shirt"), (0.62, 0.09, "shirt")], torso, seg=12, depth=0.78)
 
     for d, s in ((-1, "L"), (1, "R")):
         sh, el, wr = JOINTS[f"upper{s}"], JOINTS[f"fore{s}"], JOINTS[f"wrist{s}"]
         arm = chain((0.89, f"upper{s}"), (0.82, f"fore{s}"))
-        sweep(f"arm{s}", [sh + side(d, -0.02, 0.012, 0), sh.copy(), el.copy(), wr + (el - wr) * 0.1], [0.03, 0.044, 0.038, 0.046], "cloak", arm, seg=10, n=13)
+        sweep(f"arm{s}", [sh + side(d, -0.02, 0.012, 0), sh.copy(), el.copy(), wr + (el - wr) * 0.1], [0.03, 0.044, 0.038, 0.046], "shirt", arm, seg=10, n=13)
         ball(f"hand{s}", wr + side(d, 0.007, -0.032, 0), (0.028, 0.038, 0.032), "skin", f"wrist{s}", seg=10, rings=7)
 
         hip, knee, ank = JOINTS[f"thigh{s}"], JOINTS[f"shin{s}"], JOINTS[f"foot{s}"]
@@ -275,12 +272,12 @@ def cloak_weight(p):
 def cloak_shape(th, y):
     """Folds that open toward the hem, which is cut away over the arms."""
     low = smooth01(0.95, 0.5, y)
-    arms = math.exp(-(((abs(th) - 1.75) / 0.5) ** 2))
+    arms = math.exp(-(((abs(th) - 1.75) / 0.75) ** 2))
     return 1 + 0.075 * low * math.cos(th * 6 + 0.4), 0.3 * arms * smooth01(1.0, 0.45, y)
 
 
 def clothes():
-    """A hooded cloak, hood up."""
+    """A long cloak, its hem edged in silver."""
 
     def folds(p):
         """Painted wedges of shade in the folds, wider toward the hem."""
@@ -288,39 +285,103 @@ def clothes():
         wedge = max(0, -math.cos(th * 6 + 0.4)) * smooth01(0.9, 0.5, p[1])
         return wedge * 0.8 if abs(th) < 1.3 else 0
 
-    lathe("cloak", [(y, r, "cloak") for y, r in CLOAK], cloak_weight, seg=44, arc=(-math.pi + OPEN, math.pi - OPEN), depth=DEPTH, ripple=cloak_shape, under=folds, calm=True)
-
-    middle = v(0, 1.29, 0.012)
-
-    def drape(p, u):
-        # drawn out to a soft point behind, and wider where it lies on the shoulders
-        back = max(u[2], 0) * smooth01(-0.1, 0.8, u[1])
-        low = smooth01(1.2, 1.09, p[1])
-        return p + v(u[0] * 0.03 * low, 0.012 * back, 0.075 * back + 0.02 * low * u[2])
-
-    # rings about the way she looks, from the rim of the opening to the back
-    P = []
-    seg, rings = 26, 15
-    for i in range(rings + 1):
-        a = 0.72 + (math.pi - 0.72) * i / rings
-        for j in range(seg):
-            b = 2 * math.pi * j / seg
-            u = v(math.sin(a) * math.sin(b), math.sin(a) * math.cos(b), -math.cos(a))
-            P.append(drape(middle + u * v(0.182, 0.2, 0.186), u))
-    P = np.array(P)
-    part("hood", P, outward(P, grid(rings + 1, seg)), "cloak", chain((1.24, "head"), (1.12, "chest")))
-    ball("hollow", middle + v(0, -0.02, 0.0), (0.15, 0.165, 0.13), "hollow", "head", seg=16, rings=12, ink=False)
+    arc = (-math.pi + OPEN, math.pi - OPEN)
+    hem = CLOAK[-2]
+    rings = [(y, r, "cloak") for y, r in CLOAK[:-1]] + [(*hem, "silver"), (*CLOAK[-1], "silver")]
+    lathe("cloak", rings, cloak_weight, seg=44, arc=arc, depth=DEPTH, ripple=cloak_shape, under=folds, calm=True)
+    for d in (-1, 1):
+        ball(f"clasp{d}", (d * 0.07, 1.105, -0.085), 0.015, "silver", "chest", seg=8, rings=6)
+    sweep("cord", [(-0.07, 1.105, -0.088), (0, 1.09, -0.105), (0.07, 1.105, -0.088)], [0.006] * 3, "silver", "chest", seg=6, n=6)
 
 
-# ---------------------------------------------------------------- staff
+HEAD = v(0, 1.262, -0.005)
+SKULL = v(0.096, 0.116, 0.102)
+
+
+def on_head(a, b, r=1.0):
+    """A point on the head: `a` down from the crown, `b` round from the back toward his right."""
+    return HEAD + SKULL * v(math.sin(a) * math.sin(b), math.cos(a), math.sin(a) * math.cos(b)) * r
+
+
+def head():
+    def jaw(p, u):
+        low = max(0, -u[1]) ** 1.4
+        return v(p[0] * (1 - 0.42 * low), p[1], p[2] - 0.012 * low)
+
+    sweep("neck", [(0, 1.09, 0), (0, 1.19, 0.004)], [0.042, 0.04], "skin", "head", seg=10, n=4)
+    ball("face", HEAD, tuple(SKULL), "skin", "head", seg=20, rings=14, warp=jaw)
+    for d in (-1, 1):
+        ball(f"ear{d}", (d * 0.094, 1.25, 0.004), (0.012, 0.024, 0.017), "skin", "head", seg=8, rings=6)
+        eye = on_head(1.66, math.pi - d * 0.42, 1.0)
+        ball(f"eye{d}", eye, (0.013, 0.015, 0.006), "eye", "head", seg=10, rings=6, ink=False)
+        sweep(f"lid{d}", [eye + v(-0.018, 0.013 , -0.002), eye + v(0, 0.018, -0.005), eye + v(0.018, 0.013, -0.002)], [0.003, 0.0045, 0.003], "scarf", "head", seg=6, n=6, ink=False)
+
+
+def hair():
+    """Short, messy locks from the crown and a loose fringe."""
+    dice = np.random.default_rng(7)
+
+    def cap(p):
+        return p[1] > 1.33 or (p[2] > 0.0 and p[1] > 1.2)
+
+    ball("cap", HEAD, tuple(SKULL * 1.09), "hair", "head", seg=20, rings=14, keep=cap)
+
+    def lock(b, a0, a1, wide, twist, flick):
+        mid = (a0 + a1) / 2
+        pts = [on_head(a0, b, 1.02), on_head(mid, b + twist * 0.5, 1.17), on_head(a1, b + twist, 1.17), on_head(a1 + 0.3, b + twist * 1.4, 1.17 + flick)]
+        sweep(f"lock{len(PARTS)}", pts, [wide * 0.6, wide, wide * 0.75, 0.002], "hair", "head", thick=[0.012, 0.022, 0.016, 0.002], seg=6, n=10, face=tuple(on_head(mid, b) - HEAD))
+
+    def ring(count, reach, a0, a1, wide, flick):
+        for k in range(count):
+            b = -reach + 2 * reach * k / (count - 1)
+            lean = 0.22 * (1 if b > 0 else -1)
+            r = dice.uniform(-1, 1, 4)
+            lock(b + r[0] * 0.08, a0, a1 + r[1] * 0.1, wide, lean + r[2] * 0.3, flick + r[3] * 0.12)
+
+    ring(12, 1.75, 0.9, 1.6, 0.03, 0.2)
+    ring(10, 2.0, 0.45, 1.15, 0.033, 0.26)
+    ring(9, 2.7, 0.08, 0.6, 0.031, 0.32)
+    for b, a1, twist in ((-0.95, 1.62, -0.05), (-0.62, 1.38, -0.12), (-0.28, 1.28, -0.2), (0.08, 1.3, 0.2), (0.4, 1.36, 0.16), (0.72, 1.5, 0.1), (1.0, 1.68, 0.05)):
+        lock(math.pi + b, 0.35, a1 - 0.2, 0.028, twist, 0.02)
+
+
+def scarf():
+    """Wound twice round the neck, its end hanging down his back."""
+    J = [JOINTS[f"scarf{k}"] for k in (1, 2, 3)]
+    ends = v(0.03, 0.74, 0.24)
+
+    def hang(p):
+        for a, b, k in ((J[0], J[1], 1), (J[1], J[2], 2)):
+            if p[1] >= b[1]:
+                return (f"scarf{k}", f"scarf{k + 1}", 1 - smooth01(a[1] - 0.04, b[1], p[1]))
+        return ("scarf3", "scarf3", 1.0)
+
+    turn = [2 * math.pi * k / 14 for k in range(15)]
+    for y, r in ((1.125, 0.092), (1.16, 0.08)):
+        sweep(f"wound{y}", [v(math.sin(a) * r, y + 0.012 * math.cos(a), math.cos(a) * r) for a in turn], [0.026] * 15, "scarf", "chest", seg=8, n=28)
+    sweep("end", [J[0], J[1], J[2], ends], [0.03, 0.04, 0.046, 0.05], "scarf", hang, thick=[0.014] * 4, seg=8, n=14)
+
+
+# ---------------------------------------------------------------- staff and lantern
+
 
 def staff():
     x, y, z = JOINTS["staff"]
-    sweep("shaft", [(x, y - 0.66, z), (x + 0.004, y - 0.2, z), (x - 0.003, y + 0.3, z), (x, y + 0.72, z), (x + 0.012, y + 0.86, z)], [0.0145, 0.018, 0.0175, 0.022, 0.027], "ash", "staff", seg=8, n=11)
+    crook = [(x, y - 0.66, z), (x + 0.004, y - 0.2, z), (x - 0.003, y + 0.35, z), (x, y + 0.72, z), (x + 0.015, y + 0.88, z), (x + 0.075, y + 0.95, z), (x + 0.125, y + 0.89, z), (x + 0.1, y + 0.82, z)]
+    sweep("shaft", crook, [0.0145, 0.018, 0.0175, 0.021, 0.021, 0.019, 0.016, 0.01], "ash", "staff", seg=8, n=34)
+    sweep("band", [(x, y + 0.66, z), (x, y + 0.7, z)], [0.026, 0.026], "silver", "staff", seg=8, n=3)
+
+
+def lantern():
+    grip = JOINTS["lamp"]
+    sweep("handle", [grip + v(-0.034, -0.062, 0), grip + v(-0.026, -0.012, 0), grip + v(0.026, -0.012, 0), grip + v(0.034, -0.062, 0)], [0.006] * 4, "iron", "lamp", seg=6, n=12)
+    sweep("roof", [grip + v(0, -0.045, 0), grip + v(0, -0.065, 0), grip + v(0, -0.088, 0)], [0.012, 0.036, 0.054], "iron", "lamp", seg=8, n=5)
+    ball("light", grip - v(0, 0.13, 0), (0.038, 0.048, 0.038), "glow", "lamp", seg=12, rings=8)
+    sweep("foot", [grip + v(0, -0.17, 0), grip + v(0, -0.195, 0)], [0.044, 0.05], "iron", "lamp", seg=8, n=3)
 
 
 def sparks():
-    """Four-pointed glints that circle the head of the staff while she casts."""
+    """Four-pointed glints that circle the head of the staff while he casts."""
     for i in range(7):
         a = 2 * math.pi * i / 7
         r = 0.19 + 0.09 * (i % 3)
@@ -339,7 +400,7 @@ def sparks():
 
 
 def blender(p):
-    """Her axes (y up) to Blender's (z up)."""
+    """His axes (y up) to Blender's (z up)."""
     return (float(p[0]), float(-p[2]), float(p[1]))
 
 
@@ -421,7 +482,7 @@ def mesh(rig):
 
     for name, values in (("_TONE", tones), ("_INK", inks), ("_UNDER", unders)):
         me.attributes.new(name, "FLOAT", "POINT").data.foreach_set("value", values)
-    # glTF does not turn custom vectors to y up, so this one is written in her axes
+    # glTF does not turn custom vectors to y up, so this one is written in his axes
     me.attributes.new("_HULL", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", np.ravel(hulls).astype(np.float32))
 
     body = bpy.data.objects.new("traveller", me)
@@ -447,7 +508,7 @@ def export():
         raw = os.path.join(tmp, "mage.glb")
         bpy.ops.export_scene.gltf(filepath=raw, export_format="GLB", export_yup=True, export_attributes=True, export_materials="NONE", export_animations=False, export_texcoords=False)
         subprocess.run(["npx", "-y", "@gltf-transform/cli@4", "meshopt", raw, OUT, "--level", "medium"], check=True)
-    # the glints only show while she casts
+    # the glints only show while he casts
     rig.pose.bones["spark"].scale = (0.001,) * 3
     os.makedirs(os.path.dirname(BLEND), exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=BLEND, compress=True)
@@ -456,6 +517,10 @@ def export():
 
 body()
 clothes()
+head()
+hair()
+scarf()
 staff()
+lantern()
 sparks()
 export()
