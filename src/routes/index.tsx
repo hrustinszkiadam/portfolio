@@ -2,20 +2,24 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useRef } from 'react';
 import logo from '../assets/logo.svg?no-inline';
 import { Journey } from '../components/journey';
-import { Relic } from '../components/relic';
 import { Scenery } from '../components/scenery';
 import { ThemeToggle } from '../components/theme';
 import { useParallax } from '../components/use-parallax';
 import { useRest } from '../components/use-rest';
+import { GITHUB } from '../content';
+import { listProjects } from '../db/projects';
 import { SITE_URL } from '../site';
 
 export const Route = createFileRoute('/')({
-  loader: () => ({ year: new Date().getFullYear() }),
+  loader: async () => ({
+    year: new Date().getFullYear(),
+    projects: await listProjects(),
+  }),
   component: Home,
 });
 
 function Home() {
-  const { year } = Route.useLoaderData();
+  const { year, projects } = Route.useLoaderData();
   const root = useRef<HTMLDivElement>(null);
   const hero = useRef<HTMLDivElement>(null);
   useParallax(root);
@@ -73,10 +77,6 @@ function Home() {
                 Adam Hrustinszki
               </h1>
             </div>
-
-            <div className='mt-auto pt-10 pb-[clamp(3.5rem,9vh,5.5rem)]'>
-              <Relic />
-            </div>
           </div>
 
           <a
@@ -87,21 +87,13 @@ function Home() {
             <span aria-hidden>↓</span>
           </a>
         </div>
-        <Journey />
+        <Journey projects={projects} />
       </main>
       <footer className='chrome absolute inset-x-0 bottom-0 z-20 mx-auto w-full max-w-[72em] px-[1.5em] pb-[env(safe-area-inset-bottom)] md:px-[2.5em]'>
-        <div className='flex items-center justify-between gap-[1em] border-t border-white/30 py-[0.75em] font-mono text-[0.875em]'>
+        <div className='flex items-center justify-between gap-[1em] rounded-t-md bg-night/75 px-[0.75em] font-mono text-[0.875em]'>
           <span className='text-white'>© {year}</span>
-          <span className='status'>
-            Coming soon
-            <span aria-hidden>
-              <span>.</span>
-              <span>.</span>
-              <span>.</span>
-            </span>
-          </span>
           <a
-            href='https://github.com/hrustinszkiadam'
+            href={GITHUB}
             className='group -mr-[0.5em] inline-flex min-h-[3.143em] items-center gap-[0.375em] rounded-md px-[0.5em] text-white underline-offset-4 hover:underline'
             rel='me noopener'
           >

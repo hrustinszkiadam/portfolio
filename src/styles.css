@@ -118,6 +118,8 @@
   --mage-cloak-in: #16276b;
   --mage-stocking: #1c1d26;
   --mage-boot: #5b3a2c;
+  --mage-leather: #a0683f;
+  --mage-strap: #5b3626;
   --mage-wand: #9a6a45;
   --mage-wand-hi: #c99a6e;
   --mage-glow: #9fd6ff;
@@ -141,42 +143,13 @@
   --flower-c: #9dbcff;
   --flower-d: #f2b84b;
   --flower-eye: #ffd65e;
-
-  --magic-line: #ffffff;
-  --magic-glow: rgb(226 160 40);
-  --magic-core: #fff1c2;
-  --spark-glow: rgb(242 184 75 / 0.75);
-  --cover: #1e3388;
-  --cover-trim: #d6a548;
-  --brass: #c9973c;
-  --brass-hi: #f4d488;
-  --gilt: #e2b250;
   --paper: #f4e6c4;
-  --paper-shade: #d8bf8a;
-  --age: rgb(140 90 30 / 0.4);
-  --foxing: rgb(150 100 40 / 0.2);
-  --cover-hi: rgb(150 180 255 / 0.22);
-  --book-tint: #cfc3e0;
-  --book-rim: rgb(255 238 196 / 0.9);
-  --book-night: 0;
-  --tok-k: #22398f;
-  --tok-s: #a8721c;
-  --tok-p: #7f6a4f;
-  --outline: #140d06;
-  --ribbon: #2747c9;
   --haze: #fbeedd;
   --haze-near: 0.24;
   --haze-far: 0.22;
   --sun: #ffdf9a;
   --beam: 255 226 160;
   --sunlit: rgb(255 222 150 / 0.85);
-  --relic-light: var(--sunlit);
-  --book-light-0: rgb(255 210 110 / 0.7);
-  --book-light-1: rgb(255 200 100 / 0.25);
-  --book-light-stop: 60%;
-  --book-light-inset: -30% -20%;
-  --glow-wide: 0.24;
-  --glow-near: 0.5;
   --shade-near: rgb(40 45 95 / 0.3);
   --vignette: rgb(60 30 30 / 0.2);
 }
@@ -274,6 +247,8 @@
   --mage-cloak-in: #0f1a45;
   --mage-stocking: #141a33;
   --mage-boot: #2d2130;
+  --mage-leather: #5a4048;
+  --mage-strap: #33222c;
   --mage-wand: #5a4038;
   --mage-wand-hi: #8f6a52;
   --mage-glow: #8fc8ff;
@@ -297,41 +272,12 @@
   --flower-c: #8aa4e6;
   --flower-d: #f2b84b;
   --flower-eye: #ffd65e;
-
-  --magic-line: #ffe7a8;
-  --magic-glow: rgb(255 196 92);
-  --magic-core: #ffd77a;
-  --spark-glow: rgb(255 196 92 / 0.9);
-  --cover: #18266a;
-  --cover-trim: #d9a441;
-  --brass: #b9862f;
-  --brass-hi: #ffd98a;
-  --gilt: #e0a944;
   --paper: #f6e1b0;
-  --paper-shade: #d9b675;
-  --age: rgb(120 70 20 / 0.45);
-  --foxing: rgb(130 80 30 / 0.22);
-  --cover-hi: rgb(255 210 130 / 0.2);
-  --book-tint: #8f95c8;
-  --book-rim: rgb(255 205 120 / 0.85);
-  --book-night: 1;
-  --tok-k: #2a3f9e;
-  --tok-s: #a5681a;
-  --tok-p: #7a6347;
-  --outline: #0d0803;
-  --ribbon: #2a45b8;
   --haze: #2b3f74;
   --haze-near: 0.32;
   --haze-far: 0.55;
   --vignette: rgb(2 6 20 / 0.55);
   --shade-near: transparent;
-  --relic-light: rgb(255 200 110 / 0.45);
-  --book-light-0: rgb(255 200 110 / 0.4);
-  --book-light-1: rgb(255 200 110 / 0.12);
-  --book-light-stop: 70%;
-  --book-light-inset: -22% -14%;
-  --glow-wide: 0.12;
-  --glow-near: 0.3;
 }
 
 :root[data-theme='night'] .day-only,
@@ -341,6 +287,7 @@
 
 html {
   background: var(--page-bg);
+  overscroll-behavior-y: none;
   color: var(--fg);
   -webkit-tap-highlight-color: transparent;
 }
@@ -357,169 +304,6 @@ button {
 ::view-transition-new(root) {
   animation-duration: 0.8s;
 }
-
-/* the book stays live instead of joining the page's crossfade: a frozen picture
-   of a floating, page-turning book fading over the live one showed two books */
-.relic {
-  view-transition-name: relic;
-}
-::view-transition-old(relic) {
-  display: none;
-}
-::view-transition-new(relic) {
-  animation: none;
-}
-@property --cover {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
-@property --cover-trim {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
-@property --brass {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
-@property --brass-hi {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
-@property --gilt {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
-@property --paper {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
-@property --paper-shade {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
-@property --age {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
-@property --foxing {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
-@property --cover-hi {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
-@property --tok-k {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
-@property --tok-s {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
-@property --tok-p {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
-@property --outline {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
-@property --ribbon {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
-@property --book-tint {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
-@property --book-rim {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
-@property --book-night {
-  syntax: '<number>';
-  inherits: true;
-  initial-value: 0;
-}
-@property --magic-line {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
-@property --magic-glow {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
-@property --magic-core {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
-@property --spark-glow {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
-@property --relic-light {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
-@property --book-light-0 {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
-@property --book-light-1 {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: transparent;
-}
-@property --book-light-stop {
-  syntax: '<percentage>';
-  inherits: true;
-  initial-value: 60%;
-}
-@property --glow-wide {
-  syntax: '<number>';
-  inherits: true;
-  initial-value: 0;
-}
-@property --glow-near {
-  syntax: '<number>';
-  inherits: true;
-  initial-value: 0;
-}
-.relic {
-  transition-property:
-    --cover, --cover-trim, --brass, --brass-hi, --gilt, --paper, --paper-shade,
-    --age, --foxing, --cover-hi, --tok-k, --tok-s, --tok-p, --outline, --ribbon,
-    --book-tint, --book-rim, --book-night, --magic-line, --magic-glow,
-    --magic-core, --spark-glow, --relic-light, --book-light-0, --book-light-1,
-    --book-light-stop, --glow-wide, --glow-near;
-  transition-duration: 0.8s;
-  transition-timing-function: ease;
-}
-
 /* wide, short windows crop the top, which pushes the castle up behind the
    title: sink the scene there and crop the meadow instead */
 :root {
@@ -1063,29 +847,6 @@ button {
   display: none;
 }
 
-.status {
-  color: #fff;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-}
-.status span span {
-  animation: dot 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-.status span span:nth-child(1) {
-  animation-delay: 1s;
-}
-.status span span:nth-child(2) {
-  animation-delay: 1.25s;
-}
-.status span span:nth-child(3) {
-  animation-delay: 1.5s;
-}
-@keyframes dot {
-  from {
-    opacity: 0;
-  }
-}
-
 .halo {
   text-shadow:
     0 0 2px var(--halo),
@@ -1118,189 +879,18 @@ button {
   pointer-events: none;
 }
 
-.relic {
-  --s: clamp(66px, min(8.4vw, 11.5vh), 108px);
-  position: relative;
-  width: calc(var(--s) * 2.8);
-  height: calc(var(--s) * 1.9);
-  perspective: 1000px;
-  animation: ignite 1.2s 0.6s ease-out both;
-}
-.relic::before {
-  content: '';
-  position: absolute;
-  left: 15%;
-  right: 15%;
-  top: 0;
-  bottom: 10%;
-  background: radial-gradient(closest-side, var(--relic-light), transparent);
-}
-.circle {
-  /* --w is the circle's size, --y the height of its centre */
-  position: absolute;
-  left: 50%;
-  bottom: calc(var(--y) - var(--w) / 2);
-  width: var(--w);
-  aspect-ratio: 1;
-  margin-left: calc(var(--w) / -2);
-  color: var(--magic-line);
-  transform: rotateX(74deg);
-  animation: ignite 1.6s 0.5s ease-out both;
-}
-.circle svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.circle-base {
-  --w: calc(var(--s) * 2.6);
-  --y: calc(var(--s) * 0.3);
-}
-.circle-top {
-  --w: calc(var(--s) * 1.6);
-  --y: calc(var(--s) * 0.7);
-  animation:
-    ignite 1.6s 0.8s ease-out both,
-    elevate 6s ease-in-out infinite;
-}
-@keyframes elevate {
-  50% {
-    translate: 0 calc(var(--s) * -0.08);
-  }
-}
-.lift {
-  position: absolute;
-  left: 50%;
-  bottom: calc(var(--s) * 0.3);
-  width: calc(var(--s) * 1.6);
-  height: calc(var(--s) * 0.4);
-  margin-left: calc(var(--s) * -0.8);
-  background: linear-gradient(
-    to top,
-    transparent,
-    var(--magic-core) 55%,
-    transparent
-  );
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 30%,
-    #000 70%,
-    transparent
-  );
-  opacity: 0.35;
-  animation: lift 4.5s ease-in-out infinite alternate;
-}
 @keyframes lift {
   from {
     opacity: 0.18;
   }
 }
-/* --n orders the pulse of light running outward. Only transform and opacity
-   change, so the glow is drawn once */
-.rot {
-  --dir: normal;
-  will-change: transform, opacity;
-  animation:
-    spin var(--spin) linear infinite var(--dir),
-    charge 4.5s calc(var(--n) * 0.22s) ease-out infinite;
-}
-.rot-base {
-  --spin: 140s;
-  --n: 4;
-}
-.rot-runes {
-  --spin: 80s;
-  --dir: reverse;
-  --n: 3;
-}
-.rot-top {
-  --spin: 48s;
-  --n: 0;
-}
-.rot-inner {
-  --spin: 30s;
-  --dir: reverse;
-  --n: 1;
-}
-.rot-core {
-  --spin: 16s;
-  --n: 0;
-}
-.glow-wide *,
-.glow-near * {
-  fill: none;
-  stroke: var(--magic-glow);
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-.glow-wide * {
-  stroke-opacity: var(--glow-wide);
-  stroke-width: 9px;
-}
-.glow-near * {
-  stroke-opacity: var(--glow-near);
-  stroke-width: 4px;
-}
-@keyframes charge {
-  0%,
-  100% {
-    opacity: 0.6;
-  }
-  12% {
-    opacity: 1;
-  }
-}
-.spell-text {
-  font-family: var(--font-mono);
-  letter-spacing: 0.02em;
-}
+
 @keyframes spin {
   to {
     transform: rotate(360deg);
   }
 }
-@keyframes ignite {
-  from {
-    opacity: 0;
-  }
-}
-.spark {
-  position: absolute;
-  bottom: calc(var(--s) * 0.25);
-  left: 50%;
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: #ffffff;
-  box-shadow: 0 0 6px 2px var(--spark-glow);
-  animation: spark 5s ease-out infinite;
-}
-.spark:nth-of-type(1) {
-  left: 30%;
-  animation-delay: -1s;
-}
-.spark:nth-of-type(2) {
-  left: 64%;
-  animation-delay: -2.4s;
-  animation-duration: 6s;
-}
-.spark:nth-of-type(3) {
-  left: 44%;
-  animation-delay: -3.6s;
-}
-.spark:nth-of-type(4) {
-  left: 74%;
-  animation-delay: -0.4s;
-  animation-duration: 7s;
-}
-.spark:nth-of-type(5) {
-  left: 22%;
-  animation-delay: -4.6s;
-  animation-duration: 6.5s;
-}
+
 @keyframes spark {
   0% {
     opacity: 0;
@@ -1314,146 +904,12 @@ button {
     transform: translateY(calc(var(--s) * -1.6));
   }
 }
-
-.float {
-  position: absolute;
-  left: 50%;
-  bottom: calc(var(--s) * 0.72);
-  width: calc(var(--s) * 1.7);
-  height: calc(var(--s) * 1.05);
-  margin-left: calc(var(--s) * -0.85);
-  perspective: calc(var(--s) * 5);
-  animation: float 6s ease-in-out infinite;
-}
 @keyframes float {
   50% {
     transform: translateY(calc(var(--s) * -0.08));
   }
 }
-.float::before {
-  content: '';
-  position: absolute;
-  inset: var(--book-light-inset);
-  background: radial-gradient(
-    closest-side,
-    var(--book-light-0),
-    var(--book-light-1) var(--book-light-stop),
-    transparent
-  );
-  transition: inset 0.8s ease;
-}
-/* reaches past .float to fit the turning page; must match CANVAS_W, CANVAS_H and
-   CENTRE_Y in grimoire-gl.ts */
-.book-gl {
-  position: absolute;
-  left: -45%;
-  top: -110%;
-  width: 190%;
-  height: 255%;
-  opacity: 0;
-  transition: opacity 0.6s ease;
-}
-.gl-ready .book-gl {
-  opacity: 1;
-}
-/* the picture is fetched only when WebGL or the model fails */
-.gl-failed .book-gl {
-  opacity: 1;
-  background: url('./assets/book-day.webp') center / 100% 100% no-repeat;
-}
-:root[data-theme='night'] .gl-failed .book-gl {
-  background-image: url('./assets/book-night.webp');
-}
 
-.sun-glint {
-  position: absolute;
-  width: calc(var(--s) * 0.22);
-  aspect-ratio: 1;
-  margin: calc(var(--s) * -0.11);
-  background: radial-gradient(
-    closest-side,
-    #fff,
-    rgb(255 236 180 / 0.6) 30%,
-    transparent
-  );
-  clip-path: polygon(
-    50% 0,
-    54% 46%,
-    100% 50%,
-    54% 54%,
-    50% 100%,
-    46% 54%,
-    0 50%,
-    46% 46%
-  );
-  opacity: 0;
-  animation: sun-glint 6s ease-in-out infinite;
-}
-.sun-glint:nth-of-type(1) {
-  left: 4%;
-  top: 92%;
-}
-.sun-glint:nth-of-type(2) {
-  left: 97%;
-  top: 4%;
-  animation-delay: -3s;
-}
-.sun-glint:nth-of-type(3) {
-  left: 30%;
-  top: 99%;
-  animation-delay: -1.4s;
-  scale: 0.6;
-}
-@keyframes sun-glint {
-  0%,
-  70%,
-  100% {
-    opacity: 0;
-    transform: scale(0.2) rotate(0deg);
-  }
-  80% {
-    opacity: 1;
-    transform: scale(1) rotate(20deg);
-  }
-}
-
-/* 7s matches LOOP in grimoire-gl.ts, so they pop where and when the page lands */
-.twinkle-a,
-.twinkle-b,
-.twinkle-c {
-  position: absolute;
-  width: calc(var(--s) * 0.13);
-  aspect-ratio: 1;
-  background: var(--magic-core);
-  clip-path: polygon(
-    50% 0,
-    58% 42%,
-    100% 50%,
-    58% 58%,
-    50% 100%,
-    42% 58%,
-    0 50%,
-    42% 42%
-  );
-  opacity: 0;
-  animation: pop 7s infinite;
-}
-.twinkle-a {
-  left: 6%;
-  top: 2%;
-}
-.twinkle-b {
-  left: -4%;
-  top: 40%;
-  animation-delay: 0.1s;
-  scale: 0.7;
-}
-.twinkle-c {
-  left: 24%;
-  top: -12%;
-  animation-delay: 0.2s;
-  scale: 0.55;
-}
 @keyframes pop {
   0%,
   73% {
@@ -1495,12 +951,8 @@ button {
   .bird,
   .dragon-y,
   .wing,
-  .moon,
-  .float {
+  .moon {
     animation: none;
-  }
-  .rot {
-    animation-name: none, charge;
   }
   /* held in open sky between the title and the clouds, not wherever its
      flight happened to stop */
@@ -1525,9 +977,6 @@ button {
     animation-name: glimmer;
     animation-timing-function: ease-in-out;
   }
-  .sun-glint {
-    animation-name: glimmer;
-  }
   .sail-drift,
   .sail-rock {
     animation: none;
@@ -1537,34 +986,6 @@ button {
   }
   .smoke {
     animation-name: puff;
-  }
-  .spark {
-    animation-name: glimmer;
-  }
-  .spark:nth-of-type(1) {
-    translate: 0 calc(var(--s) * -0.9);
-  }
-  .spark:nth-of-type(2) {
-    translate: 0 calc(var(--s) * -0.4);
-  }
-  .spark:nth-of-type(3) {
-    translate: 0 calc(var(--s) * -1.3);
-  }
-  .spark:nth-of-type(4) {
-    translate: 0 calc(var(--s) * -0.7);
-  }
-  .spark:nth-of-type(5) {
-    translate: 0 calc(var(--s) * -1.1);
-  }
-  .circle {
-    animation:
-      ignite 1.6s 0.5s ease-out both,
-      breathe 5s 2s ease-in-out infinite alternate;
-  }
-  .twinkle-a,
-  .twinkle-b,
-  .twinkle-c {
-    animation-name: flash;
   }
   .theme-toggle:hover,
   .theme-toggle:active {
@@ -1910,355 +1331,733 @@ button {
 
 /* the road below the landscape (journey.tsx) */
 .journey {
-  /* one unit of a hill, matching the landscape's viewBox scale */
-  --u: max(100vw / 1600, 100svh / 1000);
+  --page: #fbf3dd;
+  --page-ink: #2a1f17;
+  --page-soft: #5c4b3a;
+  --page-rule: #d9c7a0;
+  --page-link: #1c3fbd;
+  --page-shadow: rgb(34 24 16 / 0.28);
+  --panel: clamp(20rem, 34vw, 30rem);
+  --gutter: max(1rem, min(5vw, 7rem));
   position: relative;
-  z-index: 11;
-  /* the first crest hides where the landscape is cut */
-  margin-top: calc(var(--sink) - 60 * var(--u));
-  color: #2c2118;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  color: var(--page-ink);
+  /* the box overlaps the hero; only what stands in it takes the pointer */
+  pointer-events: none;
 }
-.hill {
-  position: relative;
-  height: calc(1000 * var(--u));
+:root[data-theme='night'] .journey {
+  --page: #ece1c4;
+  --page-shadow: rgb(2 5 18 / 0.55);
 }
-.hill-about {
-  --ground-lit: #86a552;
-  --ground: #6b8f4a;
-  --ground-low: #557c45;
-  --ground-crest: #b8bb62;
-  --ground-fold: #668a48;
-  --ground-blade: #4c7340;
+.stage,
+.near,
+.stops {
+  grid-area: 1 / 1;
 }
-.hill-projects {
-  --ground-lit: #a5b25a;
-  --ground: #86a04f;
-  --ground-low: #668a49;
-  --ground-crest: #d3c96f;
-  --ground-fold: #829c4d;
-  --ground-blade: #5c8043;
-}
-.hill-tools {
-  --ground-lit: #5a8a55;
-  --ground: #457549;
-  --ground-low: #2f5c40;
-  --ground-crest: #83a556;
-  --ground-fold: #417147;
-  --ground-blade: #2f5a3b;
-}
-.hill-contact {
-  --ground-lit: #7d9d50;
-  --ground: #587f47;
-  --ground-low: #2c5138;
-  --ground-crest: #b1b35d;
-  --ground-fold: #537a45;
-  --ground-blade: #3d673c;
-}
-:root[data-theme='night'] .hill {
-  --ground-lit: #1a3a36;
-  --ground: #15302d;
-  --ground-low: #0e2422;
-  --ground-crest: #28544a;
-  --ground-fold: #122a28;
-  --ground-blade: #0f2623;
-}
-:root[data-theme='night'] .hill-tools {
-  --ground-lit: #11302f;
-  --ground: #0d2627;
-  --ground-low: #091b1d;
-  --ground-crest: #1d463f;
-  --ground-fold: #0b2122;
-  --ground-blade: #0a1d1e;
-}
-.ground {
-  position: absolute;
+.stage,
+.near {
+  position: sticky;
   top: 0;
-  left: calc(50% - 800 * var(--u));
-  z-index: calc(var(--z) + 1);
-  width: calc(1600 * var(--u));
-  height: calc(1000 * var(--u));
-  overflow: visible;
+  align-self: start;
+  height: 100lvh;
+  overflow: hidden;
   pointer-events: none;
 }
-
-.sprite {
-  --x: var(--wx);
-  --y: var(--wy);
-  --k: var(--wk);
-  /* one unit of the sprite */
-  --s: calc(var(--k) * var(--u));
-  position: absolute;
-  left: calc(50% + (var(--x) - 800) * var(--u) + var(--ox) * var(--s));
-  top: calc(var(--y) * var(--u) + var(--oy) * var(--s));
-  z-index: calc(var(--z) + 2);
-  width: calc(var(--w) * var(--s));
-  height: calc(var(--h) * var(--s));
-}
-.sprite.front {
-  z-index: calc(var(--z) + 4);
-}
-.sprite > img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  user-select: none;
-}
-.tall-only {
-  display: none;
-}
-
-.walker {
-  position: absolute;
-  top: calc(-142 * var(--u));
-  left: calc(50% - 48 * var(--u));
-  width: calc(96 * var(--u));
-  height: calc(156 * var(--u));
-  transform-origin: 50% calc(142 / 156 * 100%);
+.near {
   visibility: hidden;
-  pointer-events: none;
+}
+.near-tree {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 60lvh;
+  height: 100%;
+  overflow: visible;
   will-change: transform;
 }
-.walker > i {
+@media (prefers-reduced-motion: reduce) {
+  .stage {
+    transition: opacity 0.3s linear;
+  }
+  /* the first screen goes only once the road has faded in over it */
+  .hero {
+    transition: visibility 0s 0.3s;
+  }
+}
+.stop:first-child {
+  margin-top: 60svh;
+}
+/* without scripts the hero scrolls away above the road; with them it stays put
+   while the camera turns from it to the road */
+@media (scripting: enabled) {
+  .hero {
+    position: sticky;
+    top: var(--hero-top, 0px);
+    z-index: 0;
+  }
+  .journey {
+    margin-top: -100svh;
+  }
+  .stage {
+    opacity: 0;
+  }
+  /* the turn takes the first screen and a third, then she walks */
+  .stop:first-child {
+    margin-top: 240svh;
+  }
+}
+
+/* two hills and a road in flat paint, for when there is no WebGL2 */
+.backdrop,
+.view,
+.backdrop i,
+.backdrop svg,
+.view canvas {
   position: absolute;
   inset: 0;
-  background-size: 800% 400%;
-  background-position: calc(var(--step, 0) / 7 * 100%)
-    calc(var(--row, 0) / 3 * 100%);
 }
-/* she has left the tree to walk the road */
-.mage {
-  transition: opacity 0.5s ease;
+.view canvas {
+  width: 100%;
+  height: 100%;
 }
-[data-walking] .mage {
+.view {
   opacity: 0;
+  transition: opacity 0.18s linear;
+}
+[data-painted] .view:not([data-dip]) {
+  opacity: 1;
+}
+.backdrop {
+  overflow: hidden;
+  background: linear-gradient(
+    var(--sky-0) 0 24%,
+    var(--sky-1) 24% 40%,
+    var(--sky-2) 40% 50%,
+    var(--sky-3) 50% 58%,
+    var(--sky-4) 58%
+  );
+}
+.backdrop b {
+  position: absolute;
+  bottom: 43%;
+  left: -8%;
+  width: max(52%, 22rem);
+  aspect-ratio: 1570 / 657;
+  background: url('./assets/props/cloud-left-day.webp') bottom / 100% no-repeat;
+}
+.backdrop b:nth-of-type(2) {
+  right: -10%;
+  left: auto;
+  aspect-ratio: 1697 / 583;
+  background-image: url('./assets/props/cloud-right-day.webp');
+}
+:root[data-theme='night'] .backdrop b:nth-of-type(1) {
+  background-image: url('./assets/props/cloud-left-night.webp');
+}
+:root[data-theme='night'] .backdrop b:nth-of-type(2) {
+  background-image: url('./assets/props/cloud-right-night.webp');
+}
+.backdrop i:nth-of-type(1) {
+  inset: 52% 30% -10% -30%;
+  border-radius: 50% 50% 0 0 / 60% 60% 0 0;
+  background: var(--mid-0);
+}
+.backdrop i:nth-of-type(2) {
+  inset: 58% -35% -10% 35%;
+  border-radius: 50% 50% 0 0 / 55% 55% 0 0;
+  background: var(--forest);
+}
+.backdrop i:nth-of-type(3) {
+  inset: 68% -10% 0;
+  border-radius: 50% 50% 0 0 / 14% 14% 0 0;
+  background: var(--near);
+}
+/* the road starts at the near hill's crest; its edge is the wider path under it */
+.backdrop svg {
+  top: 68%;
+  width: 100%;
+  height: 32%;
+  fill: var(--road-edge);
+}
+.backdrop path + path {
+  fill: var(--road);
 }
 
-.glow {
-  --r: calc(70 * var(--s));
+/* links and buttons standing in the world, moved there each frame */
+.pin {
   position: absolute;
-  width: calc(2 * var(--r));
-  height: calc(2 * var(--r));
-  margin: calc(-1 * var(--r));
-  border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    #fff3c4 0 6%,
-    rgb(255 206 107 / 0.6) 12%,
-    rgb(255 190 90 / 0.24) 38%,
-    transparent
-  );
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  visibility: hidden;
+}
+[data-arrived][data-painted] .pin[data-on] {
+  visibility: visible;
+}
+.pin > * {
+  position: absolute;
+  translate: -50% -50%;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+.pin button {
+  /* below the chest, where neither its open lid nor its tongue reaches */
+  top: calc(1.15 * var(--m) + 1.625rem);
+  min-height: 2.75rem;
+  padding-inline: 1rem;
+  border: 2px solid var(--page-ink);
+  border-radius: 4px;
+  background: var(--page);
+  box-shadow: 3px 3px 0 var(--page-shadow);
+  font-weight: 600;
+  cursor: pointer;
+}
+/* a mouse shortcut only: by touch it doubles the button in the text */
+@media (pointer: coarse), (max-aspect-ratio: 1/1) {
+  .pin.chest {
+    display: none;
+  }
+}
+/* lettering on the drawn boards: a metre of the picture is --m */
+.signs a {
+  top: calc(var(--y) * var(--m));
+  left: calc(var(--x) * var(--m));
+  display: grid;
+  place-items: center;
+  width: calc(1.22 * var(--m));
+  height: calc(0.47 * var(--m));
+  color: #fbf3dd;
+  font-family: var(--font-serif);
+  font-size: calc(0.2 * var(--m));
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 1px 1px #2a1f17;
+  text-underline-offset: 0.15em;
+}
+.signs a:is(:hover, :focus-visible) {
+  text-decoration: underline 2px;
+  outline: 2px solid #fbf3dd;
+  outline-offset: -4px;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .signs {
+    display: none;
+  }
+}
+
+.stops {
+  position: relative;
+  padding-inline: var(--gutter);
   pointer-events: none;
 }
-[data-lamp] .glow {
-  opacity: 0;
-  scale: 0.4;
-  transition:
-    opacity 0.35s ease-out,
-    scale 0.5s cubic-bezier(0.2, 1.6, 0.4, 1);
+.stop {
+  scroll-margin-top: 6rem;
 }
-[data-lamp].lit .glow {
-  opacity: 1;
-  scale: 1;
+.stop-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  width: var(--panel);
+  max-width: 100%;
+  pointer-events: auto;
+}
+.stop + .stop {
+  margin-top: 80svh;
+}
+/* room to bring the last page to the middle, and for the footer under it */
+.stop:last-child {
+  /* at the very end the page still sits below the bar */
+  min-height: calc(100svh - 4.5rem);
+  padding-bottom: 5rem;
+}
+.journey :is(a, button, input) {
+  scroll-margin-block: 5.5rem;
 }
 
-.paper {
-  position: absolute;
-  top: calc(300 * var(--u));
-  left: max(1.5rem, 50% - 670 * var(--u));
-  z-index: calc(var(--z) + 5);
-  width: 25em;
-  max-width: calc(440 * var(--u));
-  min-width: 18rem;
-  padding: 1.4em 1.65em 1.5em;
-  background: var(--paper);
-  border: 2px solid var(--trunk-shade);
-  border-radius: 3px 5px 4px 6px;
-  box-shadow: 6px 7px 0 rgb(20 30 20 / 0.22);
-  font-size: clamp(1.0625rem, 18 * var(--u), 1.375rem);
+.page {
+  position: relative;
+  padding: 1.5rem 1.625rem 1.625rem;
+  border: 2px solid var(--page-ink);
+  border-radius: 3px 6px 4px 7px;
+  background: var(--page);
+  box-shadow: 7px 8px 0 var(--page-shadow);
+  font-size: clamp(1.0625rem, 0.95rem + 0.25vw, 1.1875rem);
+  line-height: 1.6;
   text-wrap: pretty;
-  line-height: 1.55;
-  rotate: -1deg;
+  overflow-wrap: break-word;
+  outline-color: var(--page-ink);
 }
-.paper h2,
-.notices h2 {
-  font-size: 2em;
+/* the ruled line inside the edge of a journal page */
+.page::before {
+  content: '';
+  position: absolute;
+  inset: 0.3125rem;
+  border: 1px solid var(--page-rule);
+  border-radius: 2px;
+  pointer-events: none;
+}
+.page > * {
+  position: relative;
+}
+.page :focus-visible {
+  outline-color: var(--page-link);
+}
+.page p + p {
+  margin-top: 0.75em;
+}
+.page .place {
+  color: var(--page-soft);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+}
+.page h2,
+.project h3 {
+  margin-bottom: 0.4em;
+  font-family: var(--font-serif);
+  font-size: 2.125em;
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.08;
+  text-wrap: balance;
 }
-.paper h2 {
-  margin-bottom: 0.3em;
+.page header + h3 {
+  margin-top: 0.25rem;
 }
-.paper a {
+/* the first project carries the section's heading, small above its own */
+.project header {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 0.875rem;
+}
+/* a label, not a link, so neither blue nor heading-sized */
+.project header h2 {
+  margin: 0;
+  color: var(--page-soft);
+  font-family: var(--font-mono);
+  font-size: 1.125em;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+.project h3 {
+  font-size: 1.875em;
+}
+.project .actions {
+  margin-top: 0.875em;
+}
+.project .build {
+  margin-top: 1rem;
+  color: var(--page-soft);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.project + .project {
+  margin-top: 12svh;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+.chips li {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 0 0.375rem;
+  border: 1px solid var(--page-rule);
+  border-radius: 3px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25em;
+}
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-height: 2.75rem;
+  padding-inline: 1.125rem;
+  border: 2px solid var(--page-ink);
+  border-radius: 4px;
+  background: var(--page);
+  color: var(--page-ink);
+  box-shadow: 3px 3px 0 var(--page-shadow);
+  font-size: 1rem;
   font-weight: 600;
-  color: #1f3fae;
+  cursor: pointer;
+  transition:
+    translate 0.15s,
+    box-shadow 0.15s;
+}
+.action.primary {
+  background: var(--page-link);
+  color: #fff;
+}
+@media (hover: hover) {
+  .action:hover {
+    translate: -1px -1px;
+    box-shadow: 5px 5px 0 var(--page-shadow);
+  }
+}
+.action:active {
+  translate: 2px 2px;
+  box-shadow: 1px 1px 0 var(--page-shadow);
+}
+
+.record {
+  display: grid;
+  gap: 0.625rem;
+  margin-top: 1rem;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.record li {
+  display: grid;
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--page-link);
+}
+.record time {
+  color: var(--page-soft);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+.record b {
+  font-weight: 700;
+  text-wrap: balance;
+}
+.facts {
+  display: grid;
+  gap: 0.375rem;
+  margin-top: 0.875rem;
+  padding-top: 0.625rem;
+  border-top: 1px solid var(--page-rule);
+  color: var(--page-soft);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.facts dt {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.875rem;
+  margin-bottom: 0.625rem;
+  color: var(--page-soft);
+  font-size: 0.9375rem;
+}
+.mark {
+  display: inline-block;
+  min-width: 1.125rem;
+  margin-left: 0.1875rem;
+  border: 1px solid var(--page-link);
+  border-radius: 1rem;
+  color: var(--page-link);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 1rem;
+  text-align: center;
+  vertical-align: 0.125em;
+}
+.at-work {
+  display: inline-block;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  margin-left: 0.3125rem;
+  background: var(--page-link);
+  rotate: 45deg;
+  vertical-align: 0.125em;
+}
+.key .at-work {
+  margin: 0 0.125rem 0 0;
+}
+.tool-group + .tool-group {
+  margin-top: 0.625rem;
+}
+.tool-group h3 {
+  margin-bottom: 0.25rem;
+  border-bottom: 2px solid var(--page-ink);
+  font-family: var(--font-serif);
+  font-size: 1.25em;
+  font-weight: 700;
+}
+.tool-group ul {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.875rem;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.tool-group li {
+  white-space: nowrap;
+}
+/* holds its room until the world is painted, so nothing below it moves */
+.sheet[data-idle] {
+  visibility: hidden;
+}
+@media (scripting: none) {
+  .sheet[data-idle] {
+    display: none;
+  }
+}
+.page output {
+  align-self: center;
+  font-weight: 700;
+}
+.action.email {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.contact {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.25em;
+}
+.contact a {
+  display: grid;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.875rem;
+  border: 2px solid var(--page-ink);
+  border-radius: 4px;
+  box-shadow: 3px 3px 0 var(--page-shadow);
+  line-height: 1.4;
+}
+.contact a span {
+  color: var(--page-link);
+  font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.tools {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.25em 1.25em;
-}
-.tools li {
-  padding-block: 0.25em;
-  border-bottom: 1.5px solid var(--paper-shade);
+.contact small {
+  color: var(--page-soft);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
 }
 
-.sign {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  width: calc(118 * var(--s));
-  height: calc(33 * var(--s));
-  translate: -50% -50%;
-  font-size: calc(19 * var(--s));
-  font-weight: 700;
-  line-height: 1;
-  color: #fff2d8;
-  text-shadow: 0 1px 0 rgb(50 25 10 / 0.8);
-  transition: scale 0.2s ease-out;
+/* over the picture, clear of the column the pages are in */
+.compass {
+  pointer-events: auto;
+  position: fixed;
+  top: max(0.5rem, env(safe-area-inset-top));
+  right: var(--gutter);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: min(44rem, 100% - var(--panel) - 2 * var(--gutter) - 1.5rem);
+  padding: 0.25rem 0.5rem 0.75rem;
+  border: 2px solid var(--page-ink);
+  border-radius: 6px 8px 7px 9px;
+  background: var(--page);
+  box-shadow: 4px 5px 0 var(--page-shadow);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.2s,
+    visibility 0.2s;
+  --fg: var(--page-ink);
+  --chip-bg: transparent;
+  --chip-border: var(--page-rule);
 }
-@media (hover: hover) {
-  .sign:hover {
-    scale: 1.07;
+/* where there is no such room, one edge across the top for pages to pass under */
+@media (max-width: 63rem), (max-aspect-ratio: 1/1) {
+  .compass {
+    top: 0;
+    right: 0;
+    left: 0;
+    width: 100%;
+    padding-top: calc(0.25rem + env(safe-area-inset-top));
+    border-width: 0 0 2px;
+    border-radius: 0;
+    box-shadow: 0 4px 0 var(--page-shadow);
   }
 }
-
-.notices {
-  position: absolute;
-  left: calc(50% + (var(--x) - 800) * var(--u));
-  top: calc(var(--y) * var(--u));
-  z-index: calc(var(--z) + 5);
-  display: flex;
-  flex-direction: column;
-  gap: 0.5em;
-  width: calc(var(--nw) * var(--u));
-  height: calc(var(--nh) * var(--u));
-  padding: 0.875em;
-  font-size: clamp(0.9375rem, 16 * var(--u), 1.25rem);
-  --x: var(--wx);
-  --y: var(--wy);
-  --nw: var(--ww);
-  --nh: var(--wh);
+[data-bar] .compass {
+  opacity: 1;
+  visibility: visible;
 }
-.notices h2 {
-  color: #fff2d8;
-  text-align: center;
-  text-shadow: 0 1px 0 rgb(50 25 10 / 0.8);
+.compass :focus-visible {
+  outline-color: var(--page-link);
+  outline-offset: 0;
 }
-.notices ul {
-  display: grid;
-  flex: 1;
-  grid-template: 1fr 1fr / 1.35fr 1fr;
-  gap: 0.875em;
+.compass-home,
+.compass nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border-radius: 4px;
 }
-.notice {
-  position: relative;
-  padding: 1.3em 1em 0.75em;
-  background: var(--paper);
-  border: 1.5px solid var(--trunk-shade);
-  box-shadow: 3px 4px 0 rgb(40 20 10 / 0.3);
-  line-height: 1.45;
-}
-.notice::before {
-  content: '';
-  position: absolute;
-  top: 0.375rem;
-  left: 50%;
-  width: 0.625rem;
-  height: 0.625rem;
-  margin-left: -0.3125rem;
-  border: 1.5px solid var(--trunk-shade);
-  border-radius: 50%;
-  background: var(--mage-gem);
-}
-.notice h3 {
-  font-size: 1.45em;
+.compass-home {
+  font-size: 1.25rem;
   font-weight: 700;
-  line-height: 1.15;
+  white-space: nowrap;
 }
-.notice:nth-child(1) {
-  grid-row: span 2;
-  rotate: -1.2deg;
+.compass-home span:first-child {
+  display: none;
 }
-.notice:nth-child(2) {
-  rotate: 1.4deg;
+.compass nav {
+  display: flex;
+  gap: 0.125rem;
 }
-.notice:nth-child(3) {
-  rotate: -0.8deg;
+.compass nav a {
+  padding-inline: 0.625rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
 }
-.notice p {
-  margin-top: 0.375em;
+.compass nav a[aria-current] {
+  color: var(--page-link);
+  font-weight: 700;
+  text-decoration: underline 2px;
+  text-underline-offset: 6px;
 }
-
-.chest {
+.walked {
+  position: absolute;
+  right: 1rem;
+  bottom: 0.125rem;
+  left: 1rem;
+  height: 0.75rem;
+  --share: 0;
+}
+.walked svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: #9a825c;
+  stroke-width: 2;
+  stroke-dasharray: 5 3;
+}
+.walked path {
+  vector-effect: non-scaling-stroke;
+}
+.walked i {
   position: absolute;
   inset: 0;
-  cursor: pointer;
+  translate: calc(var(--share) * 100%) 0;
 }
-.bite {
-  animation: bite 0.38s cubic-bezier(0.3, 1.8, 0.5, 1);
-  transform-origin: 50% 100%;
-}
-@keyframes bite {
-  from {
-    transform: scale(1.12, 0.72);
-  }
-}
-.caption {
+.walked i::after {
+  content: '';
   position: absolute;
-  top: 100%;
-  left: 50%;
-  translate: -50% 0.375rem;
-  font-weight: 600;
-  white-space: nowrap;
-  color: #fff;
-  text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
+  top: 50%;
+  left: 0;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin: -0.3125rem;
+  border: 2px solid var(--page-ink);
+  border-radius: 50%;
+  background: #2f5bff;
 }
 
-.campfire > svg {
+[data-peek] .stops,
+.journey[data-peek] .pin {
+  visibility: hidden;
+}
+.peek {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+}
+.peek-line {
   position: absolute;
-  bottom: 38%;
-  left: 50%;
-  width: calc(80 * var(--s));
-  height: calc(100 * var(--s));
-  margin-left: calc(-40 * var(--s));
-  overflow: visible;
+  inset: 0 22px;
+  translate: calc(var(--share) * 100%) 0;
 }
-.campfire path {
-  transform-origin: 0 10px;
-  animation: flame 0.9s steps(4) infinite alternate;
-}
-@keyframes flame {
-  from {
-    transform: scale(1.04, 0.9) skewX(-4deg);
-  }
-  to {
-    transform: scale(0.94, 1.1) skewX(5deg);
-  }
-}
-.campfire .glow {
-  --r: calc(130 * var(--s));
-}
-.ember {
+.peek-line i {
   position: absolute;
-  bottom: 60%;
+  inset-block: 0;
+  left: -2px;
   width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: #ffc552;
-  animation: ember 3.7s linear infinite;
+  background: var(--page);
+  box-shadow: 0 0 0 1.5px var(--page-ink);
 }
-@keyframes ember {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-    transform: translate(var(--dx), calc(-150 * var(--s)));
-  }
+.peek input {
+  position: absolute;
+  right: 0;
+  bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  left: 0;
+  width: 100%;
+  height: 2.75rem;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: ew-resize;
+  pointer-events: auto;
+  touch-action: none;
+}
+.peek input::-webkit-slider-thumb {
+  width: 44px;
+  height: 44px;
+  appearance: none;
+  border: 2px solid var(--page-ink);
+  border-radius: 50%;
+  background: radial-gradient(circle, #2f5bff 0 7px, var(--page) 8px);
+}
+.peek input::-moz-range-thumb {
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--page-ink);
+  border-radius: 50%;
+  background: radial-gradient(circle, #2f5bff 0 7px, var(--page) 8px);
+}
+.peek input:focus-visible {
+  outline: none;
+}
+.peek input:focus-visible::-webkit-slider-thumb {
+  outline: 3px solid #2f5bff;
+  outline-offset: 2px;
+}
+.peek input:focus-visible::-moz-range-thumb {
+  outline: 3px solid #2f5bff;
+  outline-offset: 2px;
+}
+.peek-card {
+  position: absolute;
+  top: calc(5.25rem + env(safe-area-inset-top));
+  left: max(1rem, min(5vw, 7rem));
+  width: min(20rem, 100% - 2rem);
+  padding: 1rem 1.25rem;
+  border: 2px solid var(--page-ink);
+  border-radius: 6px;
+  background: var(--page);
+  box-shadow: 5px 6px 0 var(--page-shadow);
+  line-height: 1.5;
+  pointer-events: auto;
+}
+.peek-card dl {
+  margin-block: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.peek-card dl div {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--page-rule);
+}
+.peek-card a {
+  color: var(--page-link);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.peek-card .action {
+  margin-top: 0.75rem;
 }
 
 .resting *,
@@ -2275,64 +2074,183 @@ button {
 .cue span {
   animation: cue 1.6s ease-in-out infinite alternate;
 }
+.onward {
+  position: fixed;
+  z-index: 20;
+  bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 2.75rem;
+  padding-inline: 1.25em;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s,
+    visibility 0.3s;
+}
+.journey[data-onward] .onward {
+  opacity: 1;
+  visibility: visible;
+}
 @keyframes cue {
   to {
     transform: translateY(4px);
   }
 }
 
-/* the middle of the road has to fit on narrow phones */
-@media (max-width: 480px) {
+/* small and short landscape windows: the long pages must still fit */
+@media (min-aspect-ratio: 1/1) and (max-width: 75rem) {
   .journey {
-    --u: max(100svh / 1000, 100vw / 470);
+    --panel: 27rem;
   }
-}
-@media (max-aspect-ratio: 1/1) {
-  .sprite {
-    --x: var(--tx);
-    --y: var(--ty);
-    --k: var(--tk);
+  /* the bar beside the wider pages has room for initials only */
+  .compass-home span:first-child {
+    display: inline;
   }
-  .wide-only {
+  .compass-name {
     display: none;
   }
-  .tall-only {
-    display: block;
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 820px) {
+  .page {
+    padding: 1.125rem 1.375rem 1.25rem;
+    font-size: 1rem;
+    line-height: 1.45;
   }
-  .paper {
-    top: calc(150 * var(--u));
-    left: 50%;
-    width: min(100vw - 3rem, 27em);
-    max-width: none;
-    translate: -50% 0;
+  .page p + p {
+    margin-top: 0.5em;
   }
-  .notices {
-    --x: var(--tx);
-    --y: var(--ty);
-    --nw: var(--tw);
-    --nh: var(--th);
+  .record {
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    font-size: 0.9375rem;
   }
-  .notices ul {
-    grid-template: 1.35fr 1fr / 1fr 1fr;
+  .facts {
+    margin-top: 0.625rem;
+    padding-top: 0.5rem;
+    font-size: 0.875rem;
   }
-  .notice:nth-child(1) {
-    grid-row: auto;
-    grid-column: span 2;
+  .actions {
+    margin-top: 0.875em;
+  }
+  .key {
+    margin-bottom: 0.375rem;
   }
 }
-@media (max-width: 359px) {
-  .notices {
-    font-size: 0.8125rem;
+
+/* on upright screens the pages hang from the top, and she walks below them */
+@media (max-aspect-ratio: 1/1) {
+  .stops {
+    padding-inline: 0.75rem;
+  }
+  .stop-body {
+    width: min(30rem, 100%);
+    margin-inline: auto;
+  }
+  .page {
+    padding: 1.125rem 1.25rem 1.25rem;
+  }
+  /* one project to a screenful, with the village between them */
+  .project + .project {
+    margin-top: 30svh;
+  }
+}
+/* on phones the long pages come apart into sheets, with open picture between
+   them for her to stand in */
+@media (max-width: 37.5rem) and (max-aspect-ratio: 1/1) {
+  .page.split {
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .page.split::before {
+    content: none;
+  }
+  .split .sheet {
+    padding: 1rem 1.25rem 1.125rem;
+    border: 2px solid var(--page-ink);
+    border-radius: 3px 6px 4px 7px;
+    background: var(--page);
+    box-shadow: 7px 8px 0 var(--page-shadow);
+  }
+  .split .more {
+    margin-top: 46svh;
+    scroll-margin-top: 5rem;
+  }
+  .split .build {
+    margin-top: 0;
+  }
+  .page header {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+  .page h2 {
+    font-size: 1.625rem;
+  }
+  .page .key {
+    column-gap: 0.625rem;
+    font-size: 0.875rem;
+  }
+  .contact {
+    grid-template-columns: 1fr 1fr;
+    margin-top: 0.75rem;
+  }
+  .contact li:last-child {
+    grid-column: 1 / -1;
+  }
+  .contact a {
+    align-content: center;
+  }
+  /* the labels already say where each link goes */
+  .contact small {
+    display: none;
+  }
+}
+/* short phones: give the picture back some room */
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) {
+  .page .place {
+    display: none;
+  }
+}
+@media (max-width: 37.5rem) {
+  .compass-home span:first-child {
+    display: inline;
+  }
+  .compass-name {
+    display: none;
+  }
+  .compass nav a {
+    min-width: 0;
+    padding-inline: 0.375rem;
+    font-size: 0.875rem;
+  }
+  .compass {
+    gap: 0.125rem;
+    padding-inline: 0.25rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bite,
-  .campfire path,
-  .ember,
   .cue span {
     animation: none;
   }
-  .ember {
+  .action {
+    transition: none;
+  }
+  .cast {
     display: none;
   }
 }

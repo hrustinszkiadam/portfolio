@@ -171,9 +171,6 @@ export type PropName = keyof typeof PROPS;
 export const picture = (name: PropName, view: string) =>
   PICTURES[`../assets/props/${name}-${view}.webp`];
 
-export const walkerSheet = (theme: (typeof THEMES)[number]) =>
-  PICTURES[`../assets/props/walker-${theme}.webp`];
-
 export function Grad({
   id,
   stops,
