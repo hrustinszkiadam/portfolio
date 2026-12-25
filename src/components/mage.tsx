@@ -567,11 +567,11 @@ function CloakBack() {
     <>
       <Shape
         d='M-7 -74L7 -74C9 -58 11 -40 14 -23C6 -19 -4 -20 -12 -17C-20 -13 -28 -14 -35 -9C-30 -20 -20 -34 -14 -50Z'
-        tone='coat-in'
+        tone='coat-shade'
       />
       <Line
         d='M13.7 -23.6C6 -20 -4 -21 -12 -18C-20 -14 -27 -14.8 -33.6 -10.6'
-        tone='silver'
+        tone='coat-in'
         w={1.3}
       />
     </>
@@ -591,14 +591,9 @@ function CloakFront() {
         w={0.6}
       />
       <Line
-        d='M-26.4 -24.6C-22 -25 -17.4 -27 -13.6 -29.6'
-        tone='coat-in'
-        w={3.6}
-      />
-      <Line
         d='M-30.4 -21.4C-24 -21.8 -18.4 -24 -13 -27'
-        tone='silver'
-        w={1.3}
+        tone='coat-in'
+        w={2}
       />
       <Shape
         d='M3.6 -76.4C7.6 -76.4 9.8 -74.2 10.2 -70C10.6 -66 11 -62 11.8 -58L6.8 -59C5 -64 3.4 -69 2.4 -73Z'
@@ -606,12 +601,12 @@ function CloakFront() {
       />
       <Line
         d='M11.6 -58.8L7 -59.7'
-        tone='silver'
-        w={1.1}
+        tone='coat-in'
+        w={1.8}
       />
       <Shape
         d='M-4.8 -77.6L-1.4 -73.6L0 -74.8L1.4 -73.6L4.8 -77.6L5.4 -74.4L1.6 -71.4L0 -73L-1.6 -71.4L-5.4 -74.4Z'
-        tone='coat-in'
+        tone='coat'
         w={0.4}
       />
       <circle
@@ -750,6 +745,11 @@ function Cloak() {
         d='M1.2 -31C3 -27 6 -23.4 9.4 -21'
         tone='cloak-in'
         w={1.3}
+      />
+      <Line
+        d='M-11.4 -1.3L23.6 -1.3'
+        tone='coat-in'
+        w={2}
       />
     </>
   );
