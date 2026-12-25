@@ -85,17 +85,17 @@ function Staff({
       <Limb
         d={`M${fromHead(0)}L${fromHead(2.2)}`}
         w={2.6}
-        tone='silver'
+        tone='gold'
       />
       <Limb
         d={`M${fromHead(4.4)}L${fromHead(5.6)}`}
         w={2.3}
-        tone='silver'
+        tone='gold'
       />
       <Limb
         d={`M${fromFoot(0)}L${fromFoot(1.6)}`}
         w={2.2}
-        tone='silver'
+        tone='gold'
       />
     </>
   );
@@ -168,23 +168,6 @@ function StaffHead({
         tone='wand'
       />
     </g>
-  );
-}
-
-/** The end of his scarf, blown back. */
-function Scarf() {
-  return (
-    <>
-      <Shape
-        d='M-1 -80C-7 -80 -11 -77 -14.4 -72C-17.4 -67.6 -21 -66 -26.4 -66.6L-23.6 -61.6L-27 -58.4C-20 -58 -14.6 -61 -10.8 -66.6C-7.8 -71 -4 -73.6 1 -74.6Z'
-        tone='scarf'
-      />
-      <Line
-        d='M-3 -77.4Q-9.4 -75.6 -13.4 -69.6Q-17 -64.6 -22.4 -63.6'
-        tone='silver'
-        w={0.6}
-      />
-    </>
   );
 }
 
@@ -564,7 +547,7 @@ function CloakBack() {
       />
       <Line
         d='M13.7 -23.6C6 -20 -4 -21 -12 -18C-20 -14 -27 -14.8 -33.6 -10.6'
-        tone='silver'
+        tone='gold'
         w={1.3}
       />
     </>
@@ -580,12 +563,17 @@ function CloakFront() {
       />
       <Line
         d='M-9.4 -68C-11 -54 -15.6 -40 -22.6 -25M-6.4 -66C-7.6 -54 -10.6 -41 -14.4 -29'
-        tone='coat-in'
+        tone='coat-shade'
         w={0.6}
       />
       <Line
+        d='M-26.4 -24.6C-22 -25 -17.4 -27 -13.6 -29.6'
+        tone='coat-in'
+        w={3.6}
+      />
+      <Line
         d='M-30.4 -21.4C-24 -21.8 -18.4 -24 -13 -27'
-        tone='silver'
+        tone='gold'
         w={1.3}
       />
       <Shape
@@ -594,20 +582,20 @@ function CloakFront() {
       />
       <Line
         d='M11.6 -58.8L7 -59.7'
-        tone='silver'
+        tone='gold'
         w={1.1}
       />
       <Shape
         d='M-4.8 -77.6L-1.4 -73.6L0 -74.8L1.4 -73.6L4.8 -77.6L5.4 -74.4L1.6 -71.4L0 -73L-1.6 -71.4L-5.4 -74.4Z'
-        tone='scarf'
+        tone='coat-in'
         w={0.4}
       />
       <circle
         cx='0'
         cy='-72.6'
         r='1.1'
-        style={fill('silver')}
-        stroke={c('silver')}
+        style={fill('gold')}
+        stroke={c('gold')}
         strokeWidth='0.5'
       />
     </>
@@ -648,9 +636,6 @@ function Casting({ slope }: { slope: number }) {
       />
       <Spell slope={slope} />
       <g className='mage-breathe'>
-        <g transform='translate(0.8 -14.4) scale(0.8)'>
-          <Scarf />
-        </g>
         <CloakBack />
         <LungingLegs />
         <Shape
@@ -659,7 +644,7 @@ function Casting({ slope }: { slope: number }) {
         />
         <Shape
           d='M-5.4 -52.4L5.4 -52.4L5.5 -49.6L-5.5 -49.6Z'
-          tone='silver'
+          tone='gold'
           w={0.4}
         />
         <Limb
@@ -849,7 +834,7 @@ function Sleeping() {
         />
         <Line
           d='M-7 -31Q-2 -27.9 4.3 -31.3'
-          tone='silver'
+          tone='gold'
           w={0.6}
         />
         <Staff
