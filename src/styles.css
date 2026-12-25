@@ -1650,11 +1650,11 @@ button {
 /* room to bring the last page to the middle, and for the footer under it */
 .stop:last-child {
   /* at the very end the page still sits below the bar */
-  min-height: calc(100svh - 4.5rem);
+  min-height: calc(100svh - 5.25rem);
   padding-bottom: 5rem;
 }
 .journey :is(a, button, input) {
-  scroll-margin-block: 5.5rem;
+  scroll-margin-block: 6rem;
 }
 
 .page {
@@ -2015,7 +2015,7 @@ button {
   justify-content: space-between;
   gap: 0.5rem;
   width: min(44rem, 100% - var(--panel) - 2 * var(--gutter) - 1.5rem);
-  padding: 0.25rem 0.5rem 1.125rem;
+  padding: 0.25rem 0.5rem 1.875rem;
   border: 2px solid var(--page-ink);
   border-radius: 6px 8px 7px 9px;
   background: var(--page);
