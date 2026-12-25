@@ -37,9 +37,6 @@ const JOINTS = [
   'hips',
   'chest',
   'head',
-  'scarf1',
-  'scarf2',
-  'scarf3',
   'cape',
   'lap',
   'thighL',
@@ -298,7 +295,6 @@ type Gait = {
   swing: number;
   /** 1 as a foot lands, -1 between, 0 at rest. */
   bounce: number;
-  spin: number;
   gust: number;
   /** The wind from her left, and into her face. */
   windSide: number;
@@ -318,8 +314,6 @@ function createGait() {
   let back = false;
   let turned = 0;
   let rested = 0;
-  let lastYaw = 0;
-  let spin = 0;
   let castAt = -10;
   let glide = 0;
 
@@ -360,8 +354,6 @@ function createGait() {
       Math.sin(go * Math.PI) *
       (f.at > 4 ? 0 : 0.8);
     yaw = lerp(yaw, SEAT_YAW, sit);
-    spin = ease(spin, clamp((yaw - lastYaw) / Math.max(dt, 1e-3), -6, 6), 8);
-    lastYaw = yaw;
 
     const sin = Math.sin(yaw);
     const cos = Math.cos(yaw);
@@ -415,7 +407,6 @@ function createGait() {
       stride,
       swing: Math.sin(step) * striding,
       bounce: Math.cos(step * 2) * striding,
-      spin,
       gust,
       windSide,
       windBack,
@@ -594,7 +585,7 @@ function createTrail({ pose }: Rig) {
     g: Gait,
     { hips, chest }: { hips: Quaternion; chest: Quaternion },
   ) => {
-    const { walking, run, glide, sit, cast, bounce, swing, gust, spin } = g;
+    const { walking, run, glide, sit, cast, bounce, gust } = g;
     const spring = (key: string, goal: number, k: number, damp: number) => {
       let s = springs.get(key);
       if (!s || g.still) springs.set(key, (s = [goal, 0]));
@@ -607,31 +598,6 @@ function createTrail({ pose }: Rig) {
     };
     const flutter = (i: number) =>
       g.still ? 0 : Math.sin(g.time * 3.1 - i * 1.3) * (0.015 + gust * 0.06);
-
-    let tail = ry(-g.chestYaw);
-    for (const k of [1, 2, 3] as const) {
-      const trail =
-        (k === 1 ? 0.03 + sit * 0.12 : 0.03) +
-        walking * (0.05 + 0.07 * run) +
-        glide * 0.3 +
-        gust * g.windBack * 0.1 +
-        flutter(k) * 0.5 +
-        cast * 0.14;
-      const out =
-        bounce * 0.03 * k +
-        gust * g.windSide * 0.12 +
-        flutter(k + 2.7) +
-        swing * 0.04 * k +
-        spin * 0.03;
-      const behind = spring(`scarf${k}-back`, trail, 60 - k * 12, 6);
-      const sideways = spring(`scarf${k}-side`, out, 55 - k * 11, 5.5);
-      tail = turns(
-        tail,
-        rz(clamp(sideways, -0.5, 0.5)),
-        rx(-clamp(behind, -0.04, 0.6)),
-      );
-      pose(`scarf${k}`, tail);
-    }
 
     const billow = spring(
       'cape',
@@ -686,16 +652,15 @@ function animate(rig: Rig) {
 
 /* in the order of MATERIALS in blender/mage.py */
 const TONES = {
-  cloak: '4a72d6 2f4fa6 3d5cae 25397a',
-  lining: '2c4188 1f2f68 25366e 182450',
+  cloak: 'faf7f1 bcc0d8 aab7dc 606d9d',
+  lining: '3d66cc 2a489a 30509f 20326e',
   hair: 'ffffff c0cae4 c3cfee 7483b2',
   skin: 'ffe8d4 f3c2ac d8c2cc a88ca8',
   eye: '1f49c4 183a9c 2248b0 183278',
-  shirt: 'eef2fa b9c3dc a5b2d8 62709f',
+  shirt: '3f69d2 2b4a9e 33529f 213470',
   trousers: '3a3f56 272b3e 252b46 181c34',
   boot: '45414f 2f2c38 2f3048 1f2036',
-  silver: 'dde4f2 9ba8c4 97a5cb 5f6c96',
-  scarf: '2c3454 1d2340 1f2748 141a34',
+  gold: 'e6bb50 b48632 a8915c 74643f',
   iron: '474e68 2f3449 2e3654 1d233c',
   glow: 'd6eeff d6eeff cfeaff cfeaff',
   ash: 'a5805f 7a5b42 6d5c62 483c48',

@@ -21,8 +21,8 @@ BLEND = os.path.join(ROOT, "models/mage.blend")
 
 # name and viewport colour; mage.ts lists the same materials in the same order
 MATERIALS = dict(
-    cloak="3f66c8", lining="26397a", hair="ffffff", skin="ffe8d4", eye="1f49c4", shirt="e9eef8", trousers="2b2f42", boot="33303c",
-    silver="c3cde0", scarf="232a44", iron="3a4058", glow="bfe4ff", ash="8a6a50", spark="ffffff",
+    cloak="f6f4ef", lining="2f55c0", hair="ffffff", skin="ffe8d4", eye="1f49c4", shirt="3158c4", trousers="2b2f42", boot="33303c",
+    gold="d9ae4a", iron="3a4058", glow="bfe4ff", ash="8a6a50", spark="ffffff",
 )
 MATS = list(MATERIALS)
 
@@ -39,9 +39,6 @@ JOINTS = {
     "hips": v(0, 0.70, 0),
     "chest": v(0, 0.86, 0),
     "head": v(0, 1.11, 0),
-    "scarf1": v(0, 1.165, 0.085),
-    "scarf2": v(0, 1.05, 0.165),
-    "scarf3": v(0, 0.92, 0.215),
     "cape": v(0, 1.08, 0.02),
     "lap": v(0, 0.72, 0),
     "staff": v(0.215, 0.62, 0),
@@ -61,9 +58,6 @@ BONES = {
     "hips": (None, "chest"),
     "chest": ("hips", "head"),
     "head": ("chest", v(0, 1.45, 0)),
-    "scarf1": ("chest", "scarf2"),
-    "scarf2": ("scarf1", "scarf3"),
-    "scarf3": ("scarf2", v(0, 0.78, 0.235)),
     "cape": ("chest", v(0, 0.55, 0.2)),
     "lap": ("hips", v(0, 0.56, -0.1)),
 }
@@ -238,7 +232,7 @@ def chain(*stops):
 def body():
     """Legs, arms and the shirt."""
     torso = chain((0.93, "chest"), (0.80, "hips"))
-    lathe("torso", [(1.13, 0.05, "shirt"), (1.09, 0.052, "shirt"), (1.05, 0.108, "shirt"), (0.90, 0.1, "shirt"), (0.82, 0.096, "shirt"), (0.82, 0.102, "silver"), (0.785, 0.102, "silver"), (0.785, 0.1, "shirt"), (0.62, 0.09, "shirt")], torso, seg=12, depth=0.78)
+    lathe("torso", [(1.13, 0.05, "shirt"), (1.09, 0.052, "shirt"), (1.05, 0.108, "shirt"), (0.90, 0.1, "shirt"), (0.82, 0.096, "shirt"), (0.82, 0.102, "gold"), (0.785, 0.102, "gold"), (0.785, 0.1, "shirt"), (0.62, 0.09, "shirt")], torso, seg=12, depth=0.78)
 
     for d, s in ((-1, "L"), (1, "R")):
         sh, el, wr = JOINTS[f"upper{s}"], JOINTS[f"fore{s}"], JOINTS[f"wrist{s}"]
@@ -277,7 +271,7 @@ def cloak_shape(th, y):
 
 
 def clothes():
-    """A long cloak, its hem edged in silver."""
+    """A long cloak, with a blue collar and a blue band above its gold hem."""
 
     def folds(p):
         """Painted wedges of shade in the folds, wider toward the hem."""
@@ -287,11 +281,13 @@ def clothes():
 
     arc = (-math.pi + OPEN, math.pi - OPEN)
     hem = CLOAK[-2]
-    rings = [(y, r, "cloak") for y, r in CLOAK[:-1]] + [(*hem, "silver"), (*CLOAK[-1], "silver")]
+    band = CLOAK[-3]
+    rings = [(y, r, "cloak") for y, r in CLOAK[:-2]] + [(*band, "lining"), (*hem, "lining"), (*hem, "gold"), (*CLOAK[-1], "gold")]
     lathe("cloak", rings, cloak_weight, seg=44, arc=arc, depth=DEPTH, ripple=cloak_shape, under=folds, calm=True)
+    lathe("collar", [(1.165, 0.084, "gold"), (1.155, 0.088, "gold"), (1.155, 0.088, "lining"), (1.095, 0.135, "lining")], "chest", seg=24, arc=arc, depth=0.92)
     for d in (-1, 1):
-        ball(f"clasp{d}", (d * 0.07, 1.105, -0.085), 0.015, "silver", "chest", seg=8, rings=6)
-    sweep("cord", [(-0.07, 1.105, -0.088), (0, 1.09, -0.105), (0.07, 1.105, -0.088)], [0.006] * 3, "silver", "chest", seg=6, n=6)
+        ball(f"clasp{d}", (d * 0.07, 1.105, -0.085), 0.015, "gold", "chest", seg=8, rings=6)
+    sweep("cord", [(-0.07, 1.105, -0.088), (0, 1.09, -0.105), (0.07, 1.105, -0.088)], [0.006] * 3, "gold", "chest", seg=6, n=6)
 
 
 HEAD = v(0, 1.262, -0.005)
@@ -314,7 +310,7 @@ def head():
         ball(f"ear{d}", (d * 0.094, 1.25, 0.004), (0.012, 0.024, 0.017), "skin", "head", seg=8, rings=6)
         eye = on_head(1.66, math.pi - d * 0.42, 1.0)
         ball(f"eye{d}", eye, (0.013, 0.015, 0.006), "eye", "head", seg=10, rings=6, ink=False)
-        sweep(f"lid{d}", [eye + v(-0.018, 0.013 , -0.002), eye + v(0, 0.018, -0.005), eye + v(0.018, 0.013, -0.002)], [0.003, 0.0045, 0.003], "scarf", "head", seg=6, n=6, ink=False)
+        sweep(f"lid{d}", [eye + v(-0.018, 0.013 , -0.002), eye + v(0, 0.018, -0.005), eye + v(0.018, 0.013, -0.002)], [0.003, 0.0045, 0.003], "trousers", "head", seg=6, n=6, ink=False)
 
 
 def hair():
@@ -345,23 +341,6 @@ def hair():
         lock(math.pi + b, 0.35, a1 - 0.2, 0.028, twist, 0.02)
 
 
-def scarf():
-    """Wound twice round the neck, its end hanging down his back."""
-    J = [JOINTS[f"scarf{k}"] for k in (1, 2, 3)]
-    ends = v(0.03, 0.74, 0.24)
-
-    def hang(p):
-        for a, b, k in ((J[0], J[1], 1), (J[1], J[2], 2)):
-            if p[1] >= b[1]:
-                return (f"scarf{k}", f"scarf{k + 1}", 1 - smooth01(a[1] - 0.04, b[1], p[1]))
-        return ("scarf3", "scarf3", 1.0)
-
-    turn = [2 * math.pi * k / 14 for k in range(15)]
-    for y, r in ((1.125, 0.092), (1.16, 0.08)):
-        sweep(f"wound{y}", [v(math.sin(a) * r, y + 0.012 * math.cos(a), math.cos(a) * r) for a in turn], [0.026] * 15, "scarf", "chest", seg=8, n=28)
-    sweep("end", [J[0], J[1], J[2], ends], [0.03, 0.04, 0.046, 0.05], "scarf", hang, thick=[0.014] * 4, seg=8, n=14)
-
-
 # ---------------------------------------------------------------- staff and lantern
 
 
@@ -369,7 +348,7 @@ def staff():
     x, y, z = JOINTS["staff"]
     crook = [(x, y - 0.66, z), (x + 0.004, y - 0.2, z), (x - 0.003, y + 0.35, z), (x, y + 0.72, z), (x + 0.015, y + 0.88, z), (x + 0.075, y + 0.95, z), (x + 0.125, y + 0.89, z), (x + 0.1, y + 0.82, z)]
     sweep("shaft", crook, [0.0145, 0.018, 0.0175, 0.021, 0.021, 0.019, 0.016, 0.01], "ash", "staff", seg=8, n=34)
-    sweep("band", [(x, y + 0.66, z), (x, y + 0.7, z)], [0.026, 0.026], "silver", "staff", seg=8, n=3)
+    sweep("band", [(x, y + 0.66, z), (x, y + 0.7, z)], [0.026, 0.026], "gold", "staff", seg=8, n=3)
 
 
 def lantern():
@@ -519,7 +498,6 @@ body()
 clothes()
 head()
 hair()
-scarf()
 staff()
 lantern()
 sparks()
