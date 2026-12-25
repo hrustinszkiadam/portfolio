@@ -44,10 +44,6 @@ const LANE = `float laneAt(float d, float side) {
 const float = (n: number) => n.toFixed(2);
 
 export const LAND = `
-#ifndef FRAGMENT
-float cut(float edge, float x) { return step(edge, x); }
-#endif
-
 ${LANE}
 
 /* 0 outside [a, b] metres along the road, easing to 1 over e metres inside it */

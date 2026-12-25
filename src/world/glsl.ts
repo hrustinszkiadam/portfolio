@@ -13,6 +13,24 @@ const slots = SLOTS.map((name, i) => `#define ${name} uCol[${i}].rgb`).join(
 
 export const LAMPS = 8;
 
+/** Cells of noise() along a side of the picture that holds them; a power of two. */
+export const NOISE = 256;
+
+const HASH = `float hash(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}`;
+
+/** Paints that picture: noise() is called some forty times a pixel, and working
+    out its four corners each time was most of what the land cost. */
+export const NOISE_FRAG = `out vec4 corners;
+${HASH}
+void main() {
+  vec2 i = floor(gl_FragCoord.xy) - ${NOISE / 2}.0;
+  corners = vec4(hash(i), hash(i + vec2(1, 0)), hash(i + vec2(0, 1)), hash(i + vec2(1, 1)));
+}`;
+
 export const HEAD = `
 uniform float uTime;      // seconds
 uniform float uAt;        // stops walked, 0..4
@@ -30,6 +48,7 @@ uniform float uQuality;   // 1: every detail
 uniform vec4 uCol[${SLOTS.length}];
 uniform vec4 uLamp[${LAMPS}];    // xyz, w: reach in metres, 0 when out
 uniform sampler2D uField;
+uniform sampler2D uNoise;
 uniform mat4 uShadowMatrix;
 uniform sampler2DShadow uShadowMap;
 
@@ -42,22 +61,21 @@ float cut(float edge, float x) {
   return smoothstep(edge - w, edge + w, x);
 }
 #else
+float cut(float edge, float x) { return step(edge, x); }
 /* from the world to whatever is being drawn: the picture or the shadow map */
 vec4 project(vec3 p) {
   return projectionMatrix * (viewMatrix * vec4(p, 1.0));
 }
 #endif
 
-float hash(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
-}
+${HASH}
 float noise(vec2 p) {
-  vec2 i = floor(p), f = fract(p);
+  vec2 i = floor(p), f = p - i;
   f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x),
-             mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+  /* a cell's four corners in one read; it repeats after ${NOISE} cells */
+  vec4 q = texelFetch(uNoise, (ivec2(i) + ${NOISE / 2}) & ${NOISE - 1}, 0);
+  vec2 v = mix(q.xz, q.yw, f.x);
+  return mix(v.x, v.y, f.y);
 }
 float fbm(vec2 p) {
   return noise(p) * 0.55 + noise(p * 2.03 + 7.1) * 0.29 + noise(p * 4.1 + 3.7) * 0.16;
@@ -75,7 +93,6 @@ float gust(vec2 xz) {
   return smoothstep(0.45, 0.8, noise(vec2(along * 0.09, across * 0.03))) * uWind.z;
 }
 
-#ifdef FRAGMENT
 /* 1 in sunlight, 0 in a cast shadow */
 float sunlit(vec3 p) {
   vec3 s = (uShadowMatrix * vec4(p, 1.0)).xyz;
@@ -94,6 +111,7 @@ float sunlit(vec3 p) {
   }
   return cut(0.5, lit);
 }
+#ifdef FRAGMENT
 /* flat cloud shadows drifting over the land */
 float cloudless(vec2 xz) {
   return 1.0 - cut(0.62, fbm(xz * 0.018 - uWind.xy * uTime * 0.012)) * (1.0 - uNight);

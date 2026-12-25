@@ -1,13 +1,16 @@
 import {
   DataTexture,
   FloatType,
+  GLSL3,
   Group,
   LinearFilter,
   Material,
   MathUtils,
   Mesh,
+  NearestFilter,
   type Object3D,
   PerspectiveCamera,
+  RawShaderMaterial,
   RGFormat,
   Scene,
   ShaderMaterial,
@@ -15,10 +18,12 @@ import {
   Texture,
   Vector3,
   WebGLRenderer,
+  WebGLRenderTarget,
 } from 'three';
+import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { air } from './air';
 import { shared } from './cel';
-import { LAMPS } from './glsl';
+import { LAMPS, NOISE, NOISE_FRAG } from './glsl';
 import { grass } from './grass';
 import { ground } from './ground';
 import type { Frame, MakeLayer } from './layer';
@@ -158,6 +163,29 @@ async function terrain() {
   return texture;
 }
 
+/** The picture noise() reads: see glsl.ts. */
+function noiseCells(renderer: WebGLRenderer) {
+  const target = new WebGLRenderTarget(NOISE, NOISE, {
+    minFilter: NearestFilter,
+    magFilter: NearestFilter,
+    depthBuffer: false,
+  });
+  const quad = new FullScreenQuad(
+    new RawShaderMaterial({
+      glslVersion: GLSL3,
+      vertexShader: `in vec3 position;
+void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+      fragmentShader: `precision highp float;\n${NOISE_FRAG}`,
+    }),
+  );
+  renderer.setRenderTarget(target);
+  quad.render(renderer);
+  renderer.setRenderTarget(null);
+  quad.material.dispose();
+  quad.dispose();
+  return target;
+}
+
 /** Hands the shaders the lamps nearest to her. */
 function lightLamps(d: number, night: number) {
   const nearest = LAMPLIGHTS.map(({ at: [x, y, z], reach, lit }) => ({
@@ -213,6 +241,7 @@ export async function createWorld(
   const sun = createSun(quality.tier().shadow);
   scene.add(sun.light, sun.light.target);
   const land = await terrain();
+  const cells = noiseCells(renderer);
   const layers = await Promise.all(LAYERS.map((make) => make(renderer)));
   const groups = layers.map(({ object }, i) => {
     /* three sorts by the nearest group first */
@@ -301,6 +330,7 @@ export async function createWorld(
 
     /* set for every frame, as another world may have drawn since the last */
     shared.uField.value = land;
+    shared.uNoise.value = cells.texture;
     shared.uShadowMap.value = sun.depthTexture;
     shared.uShadowMatrix.value = sun.shadow.matrix;
     shared.uTime.value = time;
@@ -447,6 +477,7 @@ export async function createWorld(
       for (const layer of layers) layer.dispose?.();
       free(scene);
       land.dispose();
+      cells.dispose();
       sun.light.dispose();
       sun.depthTexture.dispose();
       renderer.dispose();

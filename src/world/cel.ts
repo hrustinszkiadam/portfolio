@@ -34,6 +34,7 @@ export const shared = {
   uCol: { value: lightAt(0, 0).colours },
   uLamp: { value: Array.from({ length: LAMPS }, () => new Vector4()) },
   uField: { value: null as Texture | null },
+  uNoise: { value: null as Texture | null },
   uShadowMatrix: { value: new Matrix4() },
   uShadowMap: { value: null as Texture | null },
 };
