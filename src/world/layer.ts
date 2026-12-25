@@ -1,0 +1,46 @@
+import type {
+  Object3D,
+  PerspectiveCamera,
+  Vector3,
+  WebGLRenderer,
+} from 'three';
+import type { Light } from './palette';
+
+/** What is true of the frame about to be drawn. */
+export type Frame = {
+  time: number;
+  /** Seconds since the last frame, at most 0.05. */
+  dt: number;
+  /** How many stops have been walked, 0..4. */
+  at: number;
+  /** Metres walked along the road. */
+  d: number;
+  /** 1 walking on, -1 walking back, easing through 0 at rest. */
+  pace: number;
+  /** 0 by day, 1 by night, eased while the theme changes. */
+  dark: number;
+  light: Light;
+  /** Already in place, its matrices up to date. */
+  camera: PerspectiveCamera;
+  /** The mage's feet. */
+  mage: Vector3;
+  portrait: boolean;
+  /** Reduced motion: draw a still picture, nothing moves by itself. */
+  still: boolean;
+  /** 1 full detail, less on slow devices. */
+  quality: number;
+  /** The slowest devices: the picture comes to rest when she does. */
+  rests: boolean;
+};
+
+/** One layer of the picture. The world draws them in the order of LAYERS. */
+export type Layer = {
+  object: Object3D;
+  /** Called before each frame, ahead of the shadow map. */
+  update?: (f: Frame) => void;
+  /** Only for what the world cannot find in `object`: it frees geometries,
+      materials, skeletons and the textures in uniforms by itself. */
+  dispose?: () => void;
+};
+
+export type MakeLayer = (renderer: WebGLRenderer) => Layer | Promise<Layer>;
