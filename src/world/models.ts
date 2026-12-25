@@ -68,7 +68,7 @@ void main() {
   float len = length(way);
   float px = 1.5 * uRatio * _ink * (1.0 - smoothstep(14.0, 34.0, distance(wp, uEye)));
   /* nor wider than about a centimeter, or small far things clot */
-  px = min(px, 0.012 * uScreen.y / gl_Position.w);
+  px = min(px, 0.012 * uPicture.y / gl_Position.w);
   if (len > 1e-6) gl_Position.xy += way / len * px * 2.0 / uScreen * gl_Position.w;
 #endif
 }`;

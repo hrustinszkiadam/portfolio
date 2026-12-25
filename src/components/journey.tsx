@@ -21,7 +21,7 @@ import { useWalk } from './use-walk';
 
 /*
  * The road below the landscape: a stage that stays on screen with the world on
- * it (or a flat painted backdrop without WebGL2), and four sections of plain
+ * it (or still pictures of it without WebGL2), and four sections of plain
  * text that scroll over it.
  */
 
@@ -263,6 +263,38 @@ const BOARDS = meshes.models.signpost.anchors.boards.map(
     }) as CSSProperties,
 );
 
+/* pictures of the world, for while it loads and where it cannot run;
+   use-walk.ts keeps data-still on the stop reached */
+function Backdrop() {
+  const [near, setNear] = useState(false);
+  /* none on the first screen, and a world already loaded gets a moment to
+     paint first, so that nothing is fetched for it */
+  useEffect(() => {
+    let wait = 0;
+    const onScroll = () => {
+      if (scrollY > 0) wait ||= window.setTimeout(() => setNear(true), 200);
+    };
+    onScroll();
+    addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      clearTimeout(wait);
+      removeEventListener('scroll', onScroll);
+    };
+  }, []);
+  return (
+    <div
+      className='backdrop'
+      data-still='0'
+      data-near={near || undefined}
+      aria-hidden
+    >
+      {Array.from({ length: 6 }, (_, stop) => (
+        <i key={stop} />
+      ))}
+    </div>
+  );
+}
+
 const HAS_CHEST = 'chest' in meshes.models;
 
 export function Journey({ content }: { content: Content }) {
@@ -324,60 +356,46 @@ export function Journey({ content }: { content: Content }) {
         sections={sections}
       />
       <div className='stage'>
-        <div
-          className='backdrop'
-          aria-hidden
-        >
-          <b />
-          <b />
-          <i />
-          <i />
-          <i />
-          <svg
-            viewBox='0 0 100 100'
-            preserveAspectRatio='none'
-          >
-            <path d='M49 0C48 14 56 24 54 40C52 58 32 70 30 100H70C66 74 66 56 63 40C60 24 51 12 52 0Z' />
-            <path d='M49.4 0C48.6 14 57.2 24 55.4 40C53.6 58 35 70 33.5 100H66.5C63 74 63.5 56 61.2 40C58.6 24 50.6 12 51.6 0Z' />
-          </svg>
-        </div>
-        <div
-          className='view'
-          aria-hidden
-        />
-        <nav
-          className='pin signs'
-          data-pin='signs'
-          data-stop='1'
-          aria-label={m.signpost()}
-        >
-          {sections.slice(1).map(({ id, label }, i) => (
-            <a
-              key={id}
-              href={`#${id}`}
-              style={BOARDS[i]}
-            >
-              {label}
-            </a>
-          ))}
-        </nav>
-        {HAS_CHEST && (
-          /* a shortcut for the mouse; the button in the text is the real one */
+        <div className='stage-inner'>
+          <Backdrop />
           <div
-            className='pin chest'
-            data-pin='chest'
-            data-stop='3'
+            className='view'
             aria-hidden
+          />
+          <nav
+            className='pin signs'
+            data-pin='signs'
+            data-stop='1'
+            aria-label={m.signpost()}
           >
-            <button
-              type='button'
-              tabIndex={-1}
-              onClick={toggleChest}
+            {sections.slice(1).map(({ id, label }, i) => (
+              <a
+                key={id}
+                href={`#${id}`}
+                style={BOARDS[i]}
+              >
+                {label}
+              </a>
+            ))}
+          </nav>
+          {HAS_CHEST && (
+            /* a shortcut for the mouse; the button in the text is the real one */
+            <div
+              className='pin chest'
+              data-pin='chest'
+              data-stop='3'
+              aria-hidden
             >
-              {lid}
-            </button>
-          </div>
-        )}
+              <button
+                type='button'
+                tabIndex={-1}
+                onClick={toggleChest}
+              >
+                {lid}
+              </button>
+            </div>
+          )}
+        </div>
       </div>
       <NearTree />
 

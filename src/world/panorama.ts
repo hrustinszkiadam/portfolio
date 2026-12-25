@@ -25,6 +25,8 @@ import { FIELD, heightAt } from './route';
  * a few houses on the far shore, a sail and a flight of birds.
  */
 
+/** The camera layer of what keeps flying over a held picture. */
+export const FLYING = 1;
 const LEVEL = -4.5;
 const BED = -8;
 
@@ -379,13 +381,13 @@ const BIRD_VERT = `in vec4 seed;
 out vec3 wp;
 void main() {
   /* a loose skein that wheels slowly over the water */
-  float turn = uTime * 0.045 + 1.2;
+  float turn = uFlight * 0.045 + 1.2;
   vec3 middle = vec3(58.0 + 9.0 * sin(turn), 14.5, 26.0 + 16.0 * cos(turn));
   vec3 at = middle + (seed.xyz - 0.5) * vec3(12.0, 7.0, 22.0);
-  at.y += sin(uTime * 0.8 + seed.w * 6.3) * 0.4;
+  at.y += sin(uFlight * 0.8 + seed.w * 6.3) * 0.4;
   vec2 to = normalize(uEye.xz - at.xz);
   vec3 right = vec3(to.y, 0.0, -to.x);
-  float beat = sin(uTime * 5.0 + seed.w * 6.3) * (0.35 + 0.65 * step(0.0, sin(uTime * 0.6 + seed.w * 9.0)));
+  float beat = sin(uFlight * 5.0 + seed.w * 6.3) * (0.35 + 0.65 * step(0.0, sin(uFlight * 0.6 + seed.w * 9.0)));
   float size = (0.65 + 0.45 * seed.w) * (1.0 - step(0.5, uNight));
   wp = at + (right * position.x + vec3(0.0, position.y + abs(position.x) * (0.25 + 0.45 * beat), 0.0)) * size;
   gl_Position = project(wp);
@@ -443,6 +445,7 @@ export const panorama: MakeLayer = async () => {
     water,
     birds(),
   ];
+  meshes[3].layers.set(FLYING);
   meshes.forEach((mesh, i) => {
     mesh.renderOrder = i;
     mesh.frustumCulled = false;

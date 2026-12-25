@@ -85,8 +85,7 @@ flat out float vLone; // no ground is seen behind its tip
 ${LAND}
 void main() {
   float size = uBox.x;
-  /* the way the camera looks, on the ground */
-  vec2 fwd = normalize(vec2(uViewProj[0][3], uViewProj[2][3]));
+  vec2 fwd = uAhead;
   vec2 mid = uEye.xz + fwd * (uBox.y + size * 0.5);
   vec2 lo = mid - size * 0.5;
   vec2 xz = lo + mod(seed.xy * size - lo, size);
@@ -111,7 +110,7 @@ void main() {
   tall *= 1.0 + smoothstep(0.25, 1.1, crest) * 0.8;
   float g_ = gust(xz);
   float press = brushed(xz, g_);
-  float rim = smoothstep(0.55, 1.0, abs(clip.x / max(clip.w, 1.0)));
+  float rim = smoothstep(0.55, 1.0, abs(clip.x / max(clip.w, 1.0))) * uRim;
   float grown = 1.0 + rim * (1.0 - smoothstep(9.0, 18.0, ahead)) * (0.15 + 0.6 * clump);
   /* tall dark tufts at the frame's edge read as shards */
   vec2 pale_ = patches(xz, press);

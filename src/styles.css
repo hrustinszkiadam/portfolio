@@ -327,6 +327,7 @@ button {
   mix-blend-mode: overlay;
   opacity: 0.22;
   pointer-events: none;
+  transition: opacity 0.25s;
 }
 /* not inherited, so the pointer restyles the layers and nothing inside them */
 @property --px {
@@ -1446,6 +1447,10 @@ button {
   overflow: hidden;
   pointer-events: none;
 }
+.stage-inner {
+  position: absolute;
+  inset: 0;
+}
 .near {
   visibility: hidden;
 }
@@ -1489,11 +1494,10 @@ button {
   }
 }
 
-/* two hills and a road in flat paint, for when there is no WebGL2 */
+/* still pictures of the world, one per stop (scripts/road-stills.mjs) */
 .backdrop,
-.view,
 .backdrop i,
-.backdrop svg,
+.view,
 .view canvas {
   position: absolute;
   inset: 0;
@@ -1509,60 +1513,117 @@ button {
 [data-painted] .view:not([data-dip]) {
   opacity: 1;
 }
+/* a URL in a variable is fetched only where the variable is used */
 .backdrop {
-  overflow: hidden;
-  background: linear-gradient(
-    var(--sky-0) 0 24%,
-    var(--sky-1) 24% 40%,
-    var(--sky-2) 40% 50%,
-    var(--sky-3) 50% 58%,
-    var(--sky-4) 58%
-  );
+  --still-0: url('./assets/road/still-wide-day-0.webp');
+  --still-1: url('./assets/road/still-wide-day-1.webp');
+  --still-2: url('./assets/road/still-wide-day-2.webp');
+  --still-3: url('./assets/road/still-wide-day-3.webp');
+  --still-4: url('./assets/road/still-wide-day-4.webp');
+  --still-5: url('./assets/road/still-wide-day-5.webp');
 }
-.backdrop b {
-  position: absolute;
-  bottom: 43%;
-  left: -8%;
-  width: max(52%, 22rem);
-  aspect-ratio: 1570 / 657;
-  background: url('./assets/props/cloud-left-day.webp') bottom / 100% no-repeat;
+:root[data-theme='night'] .backdrop {
+  --still-0: url('./assets/road/still-wide-night-0.webp');
+  --still-1: url('./assets/road/still-wide-night-1.webp');
+  --still-2: url('./assets/road/still-wide-night-2.webp');
+  --still-3: url('./assets/road/still-wide-night-3.webp');
+  --still-4: url('./assets/road/still-wide-night-4.webp');
+  --still-5: url('./assets/road/still-wide-night-5.webp');
 }
-.backdrop b:nth-of-type(2) {
-  right: -10%;
-  left: auto;
-  aspect-ratio: 1697 / 583;
-  background-image: url('./assets/props/cloud-right-day.webp');
+@media (orientation: portrait) {
+  .backdrop {
+    --still-0: url('./assets/road/still-tall-day-0.webp');
+    --still-1: url('./assets/road/still-tall-day-1.webp');
+    --still-2: url('./assets/road/still-tall-day-2.webp');
+    --still-3: url('./assets/road/still-tall-day-3.webp');
+    --still-4: url('./assets/road/still-tall-day-4.webp');
+    --still-5: url('./assets/road/still-tall-day-5.webp');
+  }
+  :root[data-theme='night'] .backdrop {
+    --still-0: url('./assets/road/still-tall-night-0.webp');
+    --still-1: url('./assets/road/still-tall-night-1.webp');
+    --still-2: url('./assets/road/still-tall-night-2.webp');
+    --still-3: url('./assets/road/still-tall-night-3.webp');
+    --still-4: url('./assets/road/still-tall-night-4.webp');
+    --still-5: url('./assets/road/still-tall-night-5.webp');
+  }
 }
-:root[data-theme='night'] .backdrop b:nth-of-type(1) {
-  background-image: url('./assets/props/cloud-left-night.webp');
+.backdrop {
+  --fade: 0.3s;
+  background: var(--sky-1);
 }
-:root[data-theme='night'] .backdrop b:nth-of-type(2) {
-  background-image: url('./assets/props/cloud-right-night.webp');
+@media (prefers-reduced-motion: reduce) {
+  .backdrop {
+    --fade: 0s;
+  }
 }
-.backdrop i:nth-of-type(1) {
-  inset: 52% 30% -10% -30%;
-  border-radius: 50% 50% 0 0 / 60% 60% 0 0;
-  background: var(--mid-0);
+/* the next picture fades in over the last, which stays until it is covered */
+.backdrop i {
+  background: 58% 50% / cover no-repeat;
+  opacity: 0;
+  transition:
+    opacity 0s var(--fade),
+    background-image 0s var(--fade) allow-discrete;
 }
-.backdrop i:nth-of-type(2) {
-  inset: 58% -35% -10% 35%;
-  border-radius: 50% 50% 0 0 / 55% 55% 0 0;
-  background: var(--forest);
+.backdrop i:nth-child(1) {
+  --still: var(--still-0);
 }
-.backdrop i:nth-of-type(3) {
-  inset: 68% -10% 0;
-  border-radius: 50% 50% 0 0 / 14% 14% 0 0;
-  background: var(--near);
+.backdrop i:nth-child(2) {
+  --still: var(--still-1);
 }
-/* the road starts at the near hill's crest; its edge is the wider path under it */
-.backdrop svg {
-  top: 68%;
-  width: 100%;
-  height: 32%;
-  fill: var(--road-edge);
+.backdrop i:nth-child(3) {
+  --still: var(--still-2);
 }
-.backdrop path + path {
-  fill: var(--road);
+.backdrop i:nth-child(4) {
+  --still: var(--still-3);
+}
+.backdrop i:nth-child(5) {
+  --still: var(--still-4);
+}
+.backdrop i:nth-child(6) {
+  --still: var(--still-5);
+}
+.backdrop i:first-child,
+.backdrop i:last-child {
+  background-position-x: 50%;
+}
+@media (orientation: portrait) {
+  .backdrop i:nth-child(n) {
+    background-position-x: 50%;
+  }
+}
+.backdrop[data-still='0'] i:nth-child(1),
+.backdrop[data-still='1'] i:nth-child(2),
+.backdrop[data-still='2'] i:nth-child(3),
+.backdrop[data-still='3'] i:nth-child(4),
+.backdrop[data-still='4'] i:nth-child(5),
+.backdrop[data-still='5'] i:nth-child(6) {
+  z-index: 1;
+  background-image: var(--still);
+  opacity: 1;
+  transition: opacity var(--fade);
+}
+/* with scripts, the one after it is fetched ahead, but none before the road is
+   near */
+@media (scripting: enabled) {
+  .backdrop[data-still='0'] i:nth-child(2),
+  .backdrop[data-still='1'] i:nth-child(3),
+  .backdrop[data-still='2'] i:nth-child(4),
+  .backdrop[data-still='3'] i:nth-child(5),
+  .backdrop[data-still='4'] i:nth-child(6) {
+    background-image: var(--still);
+  }
+  .backdrop:not([data-near]) i:nth-child(n) {
+    background-image: none;
+  }
+}
+/* under the painted world they cost nothing */
+[data-painted] .backdrop i:nth-child(n) {
+  visibility: hidden;
+  background-image: none;
+  transition:
+    visibility 0s 0.2s,
+    background-image 0s 0.2s allow-discrete;
 }
 
 /* links and buttons standing in the world, moved there each frame */
@@ -1962,14 +2023,13 @@ button {
 .tool-group li {
   white-space: nowrap;
 }
-/* holds its room until the world is painted, so nothing below it moves */
+/* holds its room while the world loads, so nothing below it moves */
 .sheet[data-idle] {
   visibility: hidden;
 }
-@media (scripting: none) {
-  .sheet[data-idle] {
-    display: none;
-  }
+/* and gives it up where there is no canvas for a world to come to */
+.journey:not(:has(.view canvas)) .sheet[data-idle] {
+  display: none;
 }
 .page output {
   align-self: center;
@@ -2266,8 +2326,20 @@ button {
 
 .resting *,
 .resting *::before,
-.resting *::after {
+.resting *::after,
+[data-turning] *,
+[data-turning] *::before,
+[data-turning] *::after {
   animation-play-state: paused !important;
+}
+/* blending the grain over a moving painting is the page's largest cost, so it
+   fades out for the turn */
+[data-turning] .scenery::after {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.25s,
+    visibility 0s 0.25s;
 }
 
 /* a wooden signboard */

@@ -75,7 +75,7 @@ void main() {
   float far = length(ray.xz);
   /* how far below the horizon the far edge of the water lies */
   float edge = degrees(atan((uEye.y - ${float(WATER)}) / ${float(SIGHT)}));
-  bool portrait = uScreen.y > uScreen.x;
+  bool portrait = uPicture.y > uPicture.x;
 
   /* long slow swells bend what is mirrored, more near the shore of the eye */
   float swell = noise(vec2(wp.x * 0.11 + uClock * 0.05, wp.z * 0.42 + uClock * 0.11));
@@ -281,7 +281,7 @@ void main() {
   float show = shown() * smoothstep(3.5, 8.0, e);
   if (show <= 0.0 || abs(e - bandAt(b)) > 8.0) discard;
   /* clear of the sun by day and the moon by night */
-  bool portrait = uScreen.y > uScreen.x;
+  bool portrait = uPicture.y > uPicture.x;
   float dark = smoothstep(0.55, 1.0, uNight);
   vec2 disc = dark < 0.5
     ? vec2(portrait ? 11.5 : 24.0, portrait ? 14.5 : 9.0)

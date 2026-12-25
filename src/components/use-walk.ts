@@ -22,6 +22,12 @@ const STEP = 1.3;
 const MEET = 0.03;
 const PART = 0.66;
 const HOLD = 0.12;
+/* ms. A slow Windows machine needs 25 s to compile the shaders */
+const LOADING = 60_000;
+const RESTORING = 4000;
+/* the pauses before trying again; a world that lasted this long earns them anew */
+const RETRIES = [1000, 4000, 12_000];
+const LASTED = 30_000;
 
 const clamp = (n: number, low: number, high: number) =>
   Math.min(Math.max(n, low), high);
@@ -65,6 +71,8 @@ export function useWalk(journey: RefObject<HTMLDivElement | null>) {
     const find = (selector: string, within: HTMLElement = root) =>
       within.querySelector<HTMLElement>(selector)!;
     const stage = find('.stage');
+    const inner = find('.stage-inner');
+    const backdrop = find('.backdrop');
     const view = find('.view');
     const near = find('.near');
     const tree = find('.near-tree');
@@ -107,9 +115,11 @@ export function useWalk(journey: RefObject<HTMLDivElement | null>) {
     let frame = 0;
     let gone = false;
     let asked = false;
-    /* the world on the page, also while its context is lost */
-    let live: World | null = null;
-    let events = new AbortController();
+    /* the current try at a world, or the world that came of it */
+    let life: AbortController | undefined;
+    let failures = 0;
+    let retry = 0;
+    let hadContext = false;
 
     const measure = () => {
       const screen =
@@ -179,7 +189,7 @@ export function useWalk(journey: RefObject<HTMLDivElement | null>) {
       if (!made) return;
       made.run(shown && !document.hidden);
       if (!still) return made.goTo(at);
-      /* reduced motion: dip to the backdrop and stand at the next stop */
+      /* reduced motion: dip to the still picture and stand at the next stop */
       const next = Math.round(at);
       if (next === stood) return;
       stood = next;
@@ -191,17 +201,29 @@ export function useWalk(journey: RefObject<HTMLDivElement | null>) {
       }, 180);
     };
 
+    /* where the line between the two pictures stands, p of the way round */
+    const lineAt = (p: number) => {
+      const share = clamp((p - MEET) / (PART - MEET), 0, 1);
+      return lerp(-treeWide / 2, wide + treeWide / 2, share);
+    };
+    /* the share of the width, from the left, that the road has by then */
+    const openAt = (p: number) => {
+      if (p <= MEET) return 0;
+      return p < PART ? clamp(lineAt(p) / wide, 0, 1) : 1;
+    };
+
     /* the road's picture follows the painting across the screen as if both were
        one; every sheet moves less than the line, so its own edge stays covered */
     const pan = (p: number) => {
       const passing = p > MEET && p < PART;
       near.style.visibility = passing ? 'visible' : '';
-      const share = clamp((p - MEET) / (PART - MEET), 0, 1);
-      const line = lerp(-treeWide / 2, wide + treeWide / 2, share);
-      stage.style.clipPath = passing
-        ? `inset(0 ${wide - clamp(line, 0, wide)}px 0 0)`
-        : '';
-      uncovered = passing ? clamp(line / wide, 0, 1) : Number(p > MEET);
+      const line = lineAt(p);
+      /* the stage slides off to the left and what is in it back again, which
+         clips it without repainting anything */
+      const cut = passing ? wide - clamp(line, 0, wide) : 0;
+      stage.style.transform = cut ? `translate3d(${-cut}px, 0, 0)` : '';
+      inner.style.transform = cut ? `translate3d(${cut}px, 0, 0)` : '';
+      uncovered = openAt(p);
       if (passing)
         tree.style.transform = `translate3d(${line - treeWide / 2}px, 0, 0)`;
       for (const { element, speed } of sheets)
@@ -227,6 +249,8 @@ export function useWalk(journey: RefObject<HTMLDivElement | null>) {
       top.style.visibility = seen ? 'hidden' : '';
       root.toggleAttribute('data-bar', seen);
       root.toggleAttribute('data-arrived', p === 1);
+      /* the painting holds still while it is turned away from */
+      top.toggleAttribute('data-turning', !still && p > 0 && !seen);
       turned = still ? 1 : p;
       world.current?.turn(turned, uncovered);
       /* running before it is uncovered, so a frame is ready */
@@ -237,6 +261,9 @@ export function useWalk(journey: RefObject<HTMLDivElement | null>) {
       frame = 0;
       step(clamp((scrollY - start) / stepOver, 0, 1));
       at = along(knots, scrollY);
+      /* which still picture stands in for the world */
+      const nearest = String(Math.round(clamp(at, 0, 5)));
+      if (backdrop.dataset.still !== nearest) backdrop.dataset.still = nearest;
       walked.style.setProperty('--share', String(at / 5));
       /* the shore is still the last section's */
       root.toggleAttribute('data-onward', Math.abs(at - 4) < 0.15);
@@ -262,46 +289,93 @@ export function useWalk(journey: RefObject<HTMLDivElement | null>) {
       }
     };
 
-    const paint = async () => {
+    const unpaint = () => {
+      delete root.dataset.painted;
+      setPainted(false);
+    };
+
+    /* one try at a world, on a canvas of its own. Aborting it takes down whatever
+       it has made and, unless the page is leaving, tries again */
+    const attempt = async () => {
+      const tried = new AbortController();
+      const { signal } = tried;
+      life = tried;
       const canvas = document.createElement('canvas');
       view.replaceChildren(canvas);
+      let made: World | undefined;
+      let shownSince: number | undefined;
+      let final = false;
+      let restoring = 0;
+      const limit = window.setTimeout(
+        () => tried.abort(new Error('The world took too long to load')),
+        LOADING,
+      );
+      signal.addEventListener('abort', () => {
+        clearTimeout(limit);
+        clearTimeout(restoring);
+        clearTimeout(dip);
+        delete view.dataset.dip;
+        world.current = null;
+        made?.dispose();
+        canvas.remove();
+        unpaint();
+        if (gone) return;
+        console.error(signal.reason);
+        if (shownSince && performance.now() - shownSince > LASTED) failures = 0;
+        if (!final && failures < RETRIES.length)
+          retry = window.setTimeout(again, RETRIES[failures++]);
+      });
+      canvas.addEventListener(
+        'webglcontextlost',
+        (event) => {
+          event.preventDefault();
+          /* blank from now on, and the view only fades out */
+          canvas.style.visibility = 'hidden';
+          made?.run(false);
+          world.current = null;
+          unpaint();
+          restoring = window.setTimeout(
+            () => tried.abort(new Error('The WebGL context did not come back')),
+            RESTORING,
+          );
+        },
+        { signal },
+      );
+      /* all it had on the graphics card is gone, so it is built again */
+      canvas.addEventListener(
+        'webglcontextrestored',
+        () => tried.abort(new Error('The WebGL context was lost and restored')),
+        { signal },
+      );
+
       try {
-        const { createWorld } = await import('../world/world');
-        const made = await createWorld(canvas, { still });
-        if (gone) return made.dispose();
-        live = made;
-        events = new AbortController();
-        const { signal } = events;
-        canvas.addEventListener(
-          'webglcontextlost',
-          (event) => {
-            event.preventDefault();
-            made.run(false);
-            world.current = null;
-            delete root.dataset.painted;
-            setPainted(false);
-          },
-          { signal },
-        );
-        canvas.addEventListener(
-          'webglcontextrestored',
-          () => {
-            /* disposing loses the context again, so stop listening first */
-            events.abort();
-            made.dispose();
-            live = null;
-            void paint();
-          },
-          { signal },
-        );
+        const { contextOf, createWorld } = await import('../world/world');
+        if (signal.aborted) return;
+        const context = contextOf(canvas);
+        if (!context) {
+          /* never to be had here; after a loss it may only be for now */
+          final = !hadContext;
+          throw new Error('WebGL2 is not available');
+        }
+        hadContext = true;
+        const ready = await createWorld(canvas, context, tried, still);
+        made = ready;
+        clearTimeout(limit);
         stood = Math.round(at);
-        made.setDark(dark(), true);
-        made.turn(turned, uncovered);
-        made.goTo(still ? stood : at, true);
-        made.onFrame((f) => {
-          root.dataset.painted = '';
+        ready.setDark(dark(), true);
+        ready.turn(turned, uncovered);
+        ready.sweep(openAt);
+        ready.goTo(still ? stood : at, true);
+        ready.onFrame((f) => {
+          if (context.isContextLost()) return;
+          if (!f) return unpaint();
+          if (!root.hasAttribute('data-painted')) {
+            shownSince ??= performance.now();
+            root.dataset.painted = '';
+            setPainted(true);
+          }
           for (const pin of pins) {
-            const { x, y, scale, seen } = made.place(
+            const { x, y, scale, seen } = ready.place(
               pin.dataset.pin as AnchorName,
             );
             const on = seen && Math.abs(f.at - Number(pin.dataset.stop)) < 0.3;
@@ -317,27 +391,37 @@ export function useWalk(journey: RefObject<HTMLDivElement | null>) {
             pin.style.setProperty('--m', `${Math.round(scale)}px`);
           }
         });
-        world.current = made;
-        setPainted(true);
+        /* the view may have changed size while it loaded */
+        ready.resize();
+        world.current = ready;
         walk();
       } catch (error) {
-        /* the painted backdrop stands in for the world */
-        console.error(error);
-        canvas.remove();
+        tried.abort(error);
       }
+    };
+    /* a hidden page may be refused a context, which would waste a try */
+    const again = () => {
+      if (document.hidden)
+        document.addEventListener('visibilitychange', again, { once: true });
+      else void attempt();
     };
     const load = () => {
       if (asked) return;
       asked = true;
-      void paint();
+      void attempt();
     };
     /* ahead of the first scroll, but not where the processor would do the drawing:
-       there it would freeze the first screen */
+       there it would freeze the first screen, and the turn too */
+    let software: boolean | undefined;
+    const inSoftware = () => (software ??= drawsInSoftware());
     const later = window.setTimeout(() => {
-      if (!drawsInSoftware()) load();
+      if (!inSoftware()) load();
     }, 1500);
+    const loadOnScroll = () => {
+      if (scrollY > 0 && (scrollY >= start + stepOver || !inSoftware())) load();
+    };
     const scrolled = () => {
-      if (scrollY > 0) load();
+      loadOnScroll();
       soon();
     };
 
@@ -383,7 +467,7 @@ export function useWalk(journey: RefObject<HTMLDivElement | null>) {
       settle();
     });
     update();
-    if (scrollY > 0) load();
+    loadOnScroll();
 
     return () => {
       gone = true;
@@ -401,15 +485,16 @@ export function useWalk(journey: RefObject<HTMLDivElement | null>) {
       document.removeEventListener('visibilitychange', walk);
       top.style.transform = '';
       top.style.visibility = '';
+      top.removeAttribute('data-turning');
       for (const element of chrome) {
         element.style.opacity = '';
         element.style.visibility = '';
       }
       for (const { element } of sheets) element.style.translate = '';
-      events.abort();
-      live?.dispose();
-      world.current = null;
-      view.replaceChildren();
+      clearTimeout(retry);
+      document.removeEventListener('visibilitychange', again);
+      life?.abort();
+      delete backdrop.dataset.still;
     };
   }, [journey]);
 

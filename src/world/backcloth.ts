@@ -106,7 +106,13 @@ export function backcloth(
   };
 
   return {
-    compiled: renderer.compileAsync(scene, new Camera()),
+    compile: () => {
+      /* a program is made for what it draws into, so for a cloth here too */
+      renderer.setRenderTarget(cloths[2].target);
+      const compiled = renderer.compileAsync(scene, new Camera());
+      renderer.setRenderTarget(null);
+      return compiled;
+    },
     /**
      * Paints the next of `strips` strips. The two cloths to show and how far the
      * second has faded in, or null while the sky must be painted in full.

@@ -7,6 +7,7 @@ import {
   MathUtils,
   Matrix4,
   Mesh,
+  type PerspectiveCamera,
   type ShaderMaterial,
   type Texture,
   Vector3,
@@ -97,7 +98,7 @@ function dragonTexture() {
    noise() and uAt */
 export const CITADEL = `
 const float CASTLE_ASPECT = 1140.0 / 1078.0;
-float castleAt() { return uScreen.y > uScreen.x ? 0.5 : 5.0; }
+float castleAt() { return uPicture.y > uPicture.x ? 0.5 : 5.0; }
 float castleTall() { return mix(6.5, 17.2, smoothstep(1.0, 4.0, uAt)); }
 float castleFoot(float tall) { return 2.35 - tall * 0.07; }
 /* the ridge under it, low on the left where the causeway crosses the valley */
@@ -599,7 +600,7 @@ void main() {
   float f = length(vec3(uViewProj[0][1], uViewProj[1][1], uViewProj[2][1]));
   flatPx = degrees(2.0 / (f * uScreen.y));
   /* a narrow screen pulls the sun and moon into view, and the sun clear of the clouds */
-  bool portrait = uScreen.y > uScreen.x;
+  bool portrait = uPicture.y > uPicture.x;
   sunAt = portrait ? 11.5 : 24.0;
   moonAt = portrait ? -8.0 : -13.0;
   dayAt = mix(-100.0, sunAt, smoothstep(3.1, 3.5, uAt));
@@ -662,7 +663,7 @@ const HELD = [
   'uHowMany',
 ];
 
-export const sky: MakeLayer = async (renderer) => {
+export const sky: MakeLayer = async (renderer, scene) => {
   const [atlas, day, night] = await Promise.all(
     [clouds, castleDay, castleNight].map(picture),
   );
@@ -717,7 +718,19 @@ export const sky: MakeLayer = async (renderer) => {
     whole.uniforms,
     HELD,
   );
-  await cloth.compiled;
+  const object = new Group().add(full);
+  /* only tiers that paint ahead pay for compiling the cloth and its laying;
+     until both are ready the sky is painted in full */
+  let laidReady = false;
+  let preparing: Promise<void> | undefined;
+  const prepare = (camera: PerspectiveCamera) =>
+    (preparing ??= Promise.all([
+      cloth.compile(),
+      renderer.compileAsync(quick, camera, scene),
+    ]).then(() => {
+      object.add(quick);
+      laidReady = true;
+    }));
 
   const ahead = new Vector3();
   /* only the clouds that can be in view, or every pixel would try them all */
@@ -737,18 +750,25 @@ export const sky: MakeLayer = async (renderer) => {
   };
 
   return {
-    object: new Group().add(full, quick),
+    object,
+    prepare,
     update: (f) => {
+      /* a leap, as from the warm-up's day to a visitor's night */
+      if (Math.abs(f.dark - dark.value) > 0.5) cloth.drop();
       dark.value = f.dark;
       stars.value = f.light.stars;
       drift(f);
+      const paintsAhead = f.skyStrips > 0 && !f.still;
+      if (paintsAhead) void prepare(f.camera);
       const cloths =
-        f.skyStrips && !f.still && !f.turning
+        paintsAhead && laidReady && !f.turning
           ? cloth.step(f, f.skyStrips)
           : null;
-      if (!f.skyStrips || f.still || f.turning) cloth.drop();
+      if (!paintsAhead || f.turning) cloth.drop();
       quick.visible = cloths !== null;
-      full.visible = !cloths;
+      /* painted tiles stand in, until the cloths are there to take over */
+      full.visible = !cloths && !f.tiles;
+      if (f.tiles) f.tiles.visible = !cloths;
       if (!cloths) return;
       laid.uFrom.value = cloths.from.target.texture;
       laid.uTo.value = cloths.to.target.texture;
@@ -756,6 +776,10 @@ export const sky: MakeLayer = async (renderer) => {
       laid.uToView.value = cloths.to.view;
       laid.uShare.value = cloths.share;
     },
-    dispose: cloth.dispose,
+    dispose: () => {
+      cloth.dispose();
+      /* not in the object unless it was needed */
+      fromCloth.dispose();
+    },
   };
 };

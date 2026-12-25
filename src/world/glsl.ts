@@ -43,6 +43,10 @@ uniform vec3 uMage;       // his feet
 uniform float uPace;      // how fast he walks, 0..1
 uniform vec2 uScreen;     // width and height in pixels
 uniform float uRatio;     // pixels to a CSS pixel
+uniform vec2 uPicture;    // the whole picture's size: not one painted piece's
+uniform vec2 uAhead;      // the way the camera looks, on the ground
+uniform float uRim;       // how much the grass frames the picture's edges
+uniform float uFlight;    // seconds for what flies over a held picture
 uniform float uPeek;      // right of this pixel the paint is peeled off, 0: nowhere
 uniform float uQuality;   // 1: every detail
 uniform vec4 uCol[${SLOTS.length}];
@@ -93,7 +97,8 @@ float gust(vec2 xz) {
   return smoothstep(0.45, 0.8, noise(vec2(along * 0.09, across * 0.03))) * uWind.z;
 }
 
-/* 1 in sunlight, 0 in a cast shadow */
+/* 1 in sunlight, 0 in a cast shadow; textureLod() on a shadow sampler does not
+   compile to Direct3D, and the map has no mipmaps anyway */
 float sunlit(vec3 p) {
   vec3 s = (uShadowMatrix * vec4(p, 1.0)).xyz;
   if (any(greaterThan(abs(s - 0.5), vec3(0.5)))) return 1.0;
@@ -101,13 +106,13 @@ float sunlit(vec3 p) {
   vec2 px = 1.0 / vec2(textureSize(uShadowMap, 0));
   float corners = 0.0;
   for (int i = 0; i < 4; i++)
-    corners += textureLod(uShadowMap, vec3(s.xy + (vec2(i & 1, i >> 1) * 3.9 - 1.95) * px, s.z), 0.0);
+    corners += texture(uShadowMap, vec3(s.xy + (vec2(i & 1, i >> 1) * 3.9 - 1.95) * px, s.z));
   float lit = corners / 4.0;
   /* only along an edge do the corners disagree and is it worth a closer look */
   if (lit > 0.0 && lit < 1.0) {
     lit = 0.0;
     for (int i = 0; i < 16; i++)
-      lit += textureLod(uShadowMap, vec3(s.xy + (vec2(i & 3, i >> 2) * 1.3 - 1.95) * px, s.z), 0.0) / 16.0;
+      lit += texture(uShadowMap, vec3(s.xy + (vec2(i & 3, i >> 2) * 1.3 - 1.95) * px, s.z)) / 16.0;
   }
   return cut(0.5, lit);
 }

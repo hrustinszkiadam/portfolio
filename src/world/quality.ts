@@ -83,6 +83,11 @@ export function rendererName(gl: WebGL2RenderingContext) {
 export const isSoftware = (name: string) =>
   /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
 
+/* AMD names its built-in graphics "... Graphics", as in "Radeon(TM) Vega 8
+   Graphics"; a card is "Radeon RX Vega 64" or "Radeon Pro Vega 20" */
+const isIntegrated = (name: string) =>
+  /intel|radeon(\(tm\))? ((rx )?vega \d+ |\d{3}m )?graphics/i.test(name);
+
 function firstTier(gl: WebGL2RenderingContext) {
   const name = rendererName(gl);
   if (isSoftware(name)) return STILLS;
@@ -94,7 +99,7 @@ function firstTier(gl: WebGL2RenderingContext) {
   const coarse = matchMedia('(pointer: coarse)').matches;
   /* a tablet's larger screen would show how few pixels a phone gets */
   if (coarse && Math.min(screen.width, screen.height) < 600) return PHONE;
-  return coarse || /intel/i.test(name) ? 1 : 0;
+  return coarse || isIntegrated(name) ? 1 : 0;
 }
 
 /* ms of late frames before a step down, and of good ones in a row before one up.

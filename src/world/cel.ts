@@ -28,6 +28,10 @@ export const shared = {
   uPace: { value: 0 },
   uScreen: { value: new Vector2(1, 1) },
   uRatio: { value: 1 },
+  uPicture: { value: new Vector2(1, 1) },
+  uAhead: { value: new Vector2(0, -1) },
+  uRim: { value: 1 },
+  uFlight: { value: 0 },
   uPeek: { value: 0 },
   uQuality: { value: 1 },
   /* the palette's colors at this moment, four numbers each */

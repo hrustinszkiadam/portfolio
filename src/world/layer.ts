@@ -1,6 +1,7 @@
 import type {
   Object3D,
   PerspectiveCamera,
+  Scene,
   Vector3,
   WebGLRenderer,
 } from 'three';
@@ -35,6 +36,8 @@ export type Frame = {
   turning: boolean;
   /** Over how many frames the sky is painted ahead; 0: anew for each. */
   skyStrips: number;
+  /** The sky painted ahead, standing in for the sky layer's own. */
+  tiles: Object3D | null;
 };
 
 /** One layer of the picture. The world draws them in the order of LAYERS. */
@@ -42,9 +45,14 @@ export type Layer = {
   object: Object3D;
   /** Called before each frame, ahead of the shadow map. */
   update?: (f: Frame) => void;
+  /** Starts compiling what a tier that paints the sky ahead needs on top. */
+  prepare?: (camera: PerspectiveCamera) => Promise<void>;
   /** Only for what the world cannot find in `object`: it frees geometries,
       materials, skeletons and the textures in uniforms by itself. */
   dispose?: () => void;
 };
 
-export type MakeLayer = (renderer: WebGLRenderer) => Layer | Promise<Layer>;
+export type MakeLayer = (
+  renderer: WebGLRenderer,
+  scene: Scene,
+) => Layer | Promise<Layer>;
