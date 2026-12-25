@@ -85,17 +85,17 @@ function Staff({
       <Limb
         d={`M${fromHead(0)}L${fromHead(2.2)}`}
         w={2.6}
-        tone='gold'
+        tone='silver'
       />
       <Limb
         d={`M${fromHead(4.4)}L${fromHead(5.6)}`}
         w={2.3}
-        tone='gold'
+        tone='silver'
       />
       <Limb
         d={`M${fromFoot(0)}L${fromFoot(1.6)}`}
         w={2.2}
-        tone='gold'
+        tone='silver'
       />
     </>
   );
@@ -209,20 +209,44 @@ const EYES: Pt[] = [
   [3.5, -87.2],
 ];
 
+/** Short, swept-back ears with a silver hoop in each. */
 function Ears() {
   return (
     <>
-      {[-7.8, 8].map((x) => (
-        <ellipse
-          key={x}
-          cx={x}
-          cy='-87'
-          rx='1.3'
-          ry='2'
-          style={fill('skin')}
-          stroke={c('line')}
-          strokeWidth='0.6'
-        />
+      <Shape
+        d='M-6.8 -88.6C-9 -89.4 -11.4 -89.6 -13.6 -89C-12 -86.8 -9.6 -84.8 -7 -84.6Z'
+        tone='skin'
+        w={0.6}
+      />
+      <Shape
+        d='M7 -88.6C9.2 -89.4 11.6 -89.6 13.8 -89C12.2 -86.8 9.8 -84.8 7.2 -84.6Z'
+        tone='skin'
+        w={0.6}
+      />
+      <Line
+        d='M-8 -87.2Q-10 -87.8 -11.6 -88.2M8.2 -87.2Q10.2 -87.8 11.8 -88.2'
+        tone='skin-shade'
+        w={0.5}
+      />
+      {[-9, 9.2].map((x) => (
+        <g key={x}>
+          <circle
+            cx={x}
+            cy='-83.4'
+            r='1.3'
+            fill='none'
+            stroke={c('line')}
+            strokeWidth='1.3'
+          />
+          <circle
+            cx={x}
+            cy='-83.4'
+            r='1.3'
+            fill='none'
+            stroke={c('silver')}
+            strokeWidth='0.7'
+          />
+        </g>
       ))}
     </>
   );
@@ -334,7 +358,7 @@ function Head({
   return (
     <g>
       <Shape
-        d='M-9.2 -88C-10 -96 -4.6 -101 0.4 -101C5.6 -101 10 -96 9.4 -88L11.6 -85.4L8.6 -86L8.6 -82.6L6 -84L-6 -84L-8.4 -82L-8.4 -86L-11.6 -84.6Z'
+        d='M-9.2 -88C-10 -96 -4.6 -101 0.4 -101C5.6 -101 10 -96 9.4 -88L9.6 -85.4L7.6 -82.4L6 -84L-6 -84L-7.6 -82L-9.4 -85.2Z'
         tone='hair'
       />
       <Ears />
@@ -547,7 +571,7 @@ function CloakBack() {
       />
       <Line
         d='M13.7 -23.6C6 -20 -4 -21 -12 -18C-20 -14 -27 -14.8 -33.6 -10.6'
-        tone='gold'
+        tone='silver'
         w={1.3}
       />
     </>
@@ -573,7 +597,7 @@ function CloakFront() {
       />
       <Line
         d='M-30.4 -21.4C-24 -21.8 -18.4 -24 -13 -27'
-        tone='gold'
+        tone='silver'
         w={1.3}
       />
       <Shape
@@ -582,7 +606,7 @@ function CloakFront() {
       />
       <Line
         d='M11.6 -58.8L7 -59.7'
-        tone='gold'
+        tone='silver'
         w={1.1}
       />
       <Shape
@@ -594,8 +618,8 @@ function CloakFront() {
         cx='0'
         cy='-72.6'
         r='1.1'
-        style={fill('gold')}
-        stroke={c('gold')}
+        style={fill('silver')}
+        stroke={c('silver')}
         strokeWidth='0.5'
       />
     </>
@@ -644,7 +668,7 @@ function Casting({ slope }: { slope: number }) {
         />
         <Shape
           d='M-5.4 -52.4L5.4 -52.4L5.5 -49.6L-5.5 -49.6Z'
-          tone='gold'
+          tone='silver'
           w={0.4}
         />
         <Limb
@@ -834,7 +858,7 @@ function Sleeping() {
         />
         <Line
           d='M-7 -31Q-2 -27.9 4.3 -31.3'
-          tone='gold'
+          tone='silver'
           w={0.6}
         />
         <Staff
