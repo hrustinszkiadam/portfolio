@@ -21,7 +21,7 @@ BLEND = os.path.join(ROOT, "models/mage.blend")
 
 # name and viewport colour; mage.ts lists the same materials in the same order
 MATERIALS = dict(
-    cloak="f6f4ef", lining="2f55c0", hair="ffffff", skin="ffe8d4", eye="1f49c4", shirt="3158c4", trousers="2b2f42", boot="33303c",
+    cloak="f6f4ef", lining="b9c1d8", accent="2f55c0", hair="ffffff", skin="ffe8d4", eye="1f49c4", shirt="3158c4", trousers="2b2f42", boot="33303c",
     silver="c3cde0", iron="3a4058", glow="bfe4ff", ash="8a6a50", spark="ffffff",
 )
 MATS = list(MATERIALS)
@@ -271,7 +271,7 @@ def cloak_shape(th, y):
 
 
 def clothes():
-    """A long cloak, with a blue collar and a blue band above its silver hem."""
+    """A long cloak, all white but for a blue band along the hem."""
 
     def folds(p):
         """Painted wedges of shade in the folds, wider toward the hem."""
@@ -281,10 +281,10 @@ def clothes():
 
     arc = (-math.pi + OPEN, math.pi - OPEN)
     hem = CLOAK[-2]
-    band = CLOAK[-3]
-    rings = [(y, r, "cloak") for y, r in CLOAK[:-2]] + [(*band, "lining"), (*hem, "lining"), (*hem, "silver"), (*CLOAK[-1], "silver")]
+    band = (0.535, 0.2685)
+    rings = [(y, r, "cloak") for y, r in CLOAK[:-2]] + [(*band, "cloak"), (*band, "accent"), (*hem, "accent"), (*CLOAK[-1], "accent")]
     lathe("cloak", rings, cloak_weight, seg=44, arc=arc, depth=DEPTH, ripple=cloak_shape, under=folds, calm=True)
-    lathe("collar", [(1.165, 0.084, "silver"), (1.155, 0.088, "silver"), (1.155, 0.088, "lining"), (1.095, 0.135, "lining")], "chest", seg=24, arc=arc, depth=0.92)
+    lathe("collar", [(1.165, 0.084, "cloak"), (1.155, 0.088, "cloak"), (1.095, 0.135, "cloak")], "chest", seg=24, arc=arc, depth=0.92)
     for d in (-1, 1):
         ball(f"clasp{d}", (d * 0.07, 1.105, -0.085), 0.015, "silver", "chest", seg=8, rings=6)
     sweep("cord", [(-0.07, 1.105, -0.088), (0, 1.09, -0.105), (0.07, 1.105, -0.088)], [0.006] * 3, "silver", "chest", seg=6, n=6)

@@ -653,7 +653,8 @@ function animate(rig: Rig) {
 /* in the order of MATERIALS in blender/mage.py */
 const TONES = {
   cloak: 'faf7f1 bcc0d8 aab7dc 606d9d',
-  lining: '3d66cc 2a489a 30509f 20326e',
+  lining: 'c3cade 98a3c2 8493bd 4f5d8c',
+  accent: '3d66cc 2a489a 30509f 20326e',
   hair: 'ffffff c0cae4 c3cfee 7483b2',
   skin: 'ffe8d4 f3c2ac d8c2cc a88ca8',
   eye: '1f49c4 183a9c 2248b0 183278',
