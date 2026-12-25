@@ -2,7 +2,7 @@ import { Scenery } from './scenery';
 
 export function NotFound() {
   return (
-    <div className='relative flex min-h-dvh flex-col overflow-x-clip'>
+    <div className='relative flex min-h-dvh flex-col overflow-clip'>
       <Scenery />
       <main className='relative z-10 mx-auto flex flex-col items-center px-6 pt-[14vh] text-center'>
         <p className='chrome enter halo mb-[0.75em] font-mono font-medium'>

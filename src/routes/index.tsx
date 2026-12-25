@@ -1,26 +1,34 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useRef } from 'react';
 import logo from '../assets/logo.svg?no-inline';
-import { Relic } from '../components/relic';
+import { Journey } from '../components/journey';
 import { Scenery } from '../components/scenery';
 import { ThemeToggle } from '../components/theme';
 import { useParallax } from '../components/use-parallax';
+import { useRest } from '../components/use-rest';
+import { GITHUB } from '../content';
+import { listProjects } from '../db/projects';
 import { SITE_URL } from '../site';
 
 export const Route = createFileRoute('/')({
-  loader: () => ({ year: new Date().getFullYear() }),
-  component: ComingSoon,
+  loader: async () => ({
+    year: new Date().getFullYear(),
+    projects: await listProjects(),
+  }),
+  component: Home,
 });
 
-function ComingSoon() {
-  const { year } = Route.useLoaderData();
+function Home() {
+  const { year, projects } = Route.useLoaderData();
   const root = useRef<HTMLDivElement>(null);
+  const hero = useRef<HTMLDivElement>(null);
   useParallax(root);
+  useRest(hero);
 
   return (
     <div
       ref={root}
-      className='relative flex min-h-dvh flex-col overflow-x-clip pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]'
+      className='relative overflow-x-clip'
     >
       <a
         href='#main'
@@ -28,66 +36,66 @@ function ComingSoon() {
       >
         Skip to content
       </a>
-      <Scenery />
-
-      <header className='chrome enter relative z-10 mx-auto flex w-full max-w-[72em] items-center justify-between px-[1.5em] py-[1.25em] md:px-[2.5em]'>
-        <a
-          href='/'
-          className='-ml-[0.5em] flex min-h-[2.75em] items-center gap-[0.75em] rounded-md px-[0.5em]'
-          aria-label='Adam Hrustinszki, home'
+      <main id='main'>
+        <div
+          ref={hero}
+          className='hero relative flex min-h-svh flex-col pt-[env(safe-area-inset-top)]'
         >
-          <img
-            src={logo}
-            alt=''
-            width={40}
-            height={40}
-            className='size-[2.5em]'
-          />
-          <span
-            className='halo font-mono text-[0.9375em] font-medium tracking-tight'
-            translate='no'
-          >
-            {new URL(SITE_URL).host}
-          </span>
-        </a>
-        <ThemeToggle />
-      </header>
+          <Scenery />
+          <header className='chrome enter relative z-10 mx-auto flex w-full max-w-[72em] items-center justify-between px-[1.5em] py-[1.25em] md:px-[2.5em]'>
+            <a
+              href='/'
+              className='-ml-[0.5em] flex min-h-[2.75em] items-center gap-[0.75em] rounded-md px-[0.5em]'
+              aria-label={`${new URL(SITE_URL).host}, home`}
+            >
+              <img
+                src={logo}
+                alt=''
+                width={40}
+                height={40}
+                className='size-[2.5em]'
+              />
+              <span
+                className='halo font-mono text-[0.9375em] font-medium tracking-tight'
+                translate='no'
+              >
+                {new URL(SITE_URL).host}
+              </span>
+            </a>
+            <ThemeToggle />
+          </header>
 
-      <main
-        id='main'
-        className='relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col items-center px-6 text-center md:px-10'
-      >
-        <div className='pt-[clamp(1rem,7vh,4.5rem)] [@media(min-aspect-ratio:16/10)]:pt-[clamp(0.5rem,3vh,4.5rem)]'>
-          <p className='chrome enter halo mb-[0.75em] font-mono font-medium'>
-            Fullstack web developer
-          </p>
-          <h1
-            className='title halo font-serif text-[clamp(2.75rem,min(11vw,10vh),6.75rem)] leading-[0.95] font-semibold tracking-[-0.01em]'
-            translate='no'
-          >
-            Adam Hrustinszki
-          </h1>
-        </div>
+          <div className='relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col items-center px-6 text-center md:px-10'>
+            <div className='pt-[clamp(1rem,7vh,4.5rem)] [@media(min-aspect-ratio:16/10)]:pt-[clamp(0.5rem,3vh,4.5rem)]'>
+              <p className='chrome enter halo mb-[0.75em] font-mono font-medium'>
+                Fullstack web developer
+              </p>
+              <h1
+                className='title halo font-serif text-[clamp(2.75rem,min(11vw,10vh),6.75rem)] leading-[0.95] font-semibold tracking-[-0.01em]'
+                translate='no'
+              >
+                Adam Hrustinszki
+              </h1>
+            </div>
+          </div>
 
-        <div className='mt-auto pt-10 pb-[clamp(3.5rem,9vh,5.5rem)]'>
-          <Relic />
-        </div>
-      </main>
-
-      <footer className='chrome relative z-10 mx-auto w-full max-w-[72em] px-[1.5em] md:px-[2.5em]'>
-        <div className='flex items-center justify-between gap-[1em] border-t border-white/30 py-[0.75em] font-mono text-[0.875em]'>
-          <span className='text-white'>© {year}</span>
-          <span className='status'>
-            Coming soon
-            <span aria-hidden>
-              <span>.</span>
-              <span>.</span>
-              <span>.</span>
-            </span>
-          </span>
           <a
-            href='https://github.com/hrustinszkiadam'
+            href='#about'
+            className='cue chrome relative z-10 mx-auto mb-[7svh] flex min-h-[3.143em] items-center gap-[0.5em] px-[1.75em] font-mono text-[0.875em] font-medium'
+          >
+            Follow the road
+            <span aria-hidden>↓</span>
+          </a>
+        </div>
+        <Journey projects={projects} />
+      </main>
+      <footer className='chrome absolute inset-x-0 bottom-0 z-20 mx-auto w-full max-w-[72em] px-[1.5em] pb-[env(safe-area-inset-bottom)] md:px-[2.5em]'>
+        <div className='flex items-center justify-between gap-[1em] rounded-t-md bg-night/75 px-[0.75em] font-mono text-[0.875em]'>
+          <span className='text-white'>© {year}</span>
+          <a
+            href={GITHUB}
             className='group -mr-[0.5em] inline-flex min-h-[3.143em] items-center gap-[0.375em] rounded-md px-[0.5em] text-white underline-offset-4 hover:underline'
+            target='_blank'
             rel='me noopener'
           >
             <svg

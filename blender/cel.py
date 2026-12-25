@@ -157,12 +157,13 @@ def scatter(name, pts, rot, scl, idx, models, coll, extra=None):
     return ob
 
 
-def dabs(name, balls, density, size, mat, coll, lump, seed=0, ragged=0.0, squash=1.0):
+def dabs(name, balls, density, size, mat, coll, lump, seed=0, ragged=0.0, squash=1.0, shaded=True):
     """
     Covers balls (x, y, z, radius) with flat dabs facing the viewer. Each dab
     takes one tone from its ball's normal, bent toward `lump(points)`, the
     direction the whole mass faces there. So light falls on the mass, and the
-    edges between tones come out scalloped, as if painted.
+    edges between tones come out scalloped, as if painted. Dabs shade one
+    another unless `shaded` is off, for masses packed too deep to stay light.
     """
     r = np.random.default_rng(seed)
     P, N, Z = [], [], []
@@ -189,4 +190,6 @@ def dabs(name, balls, density, size, mat, coll, lump, seed=0, ragged=0.0, squash
     turn = np.stack([np.zeros(n), r.uniform(-0.6, 0.6, n), np.zeros(n)], -1)
     ob = scatter(name, P, turn, Z, r.integers(0, 4, n), models, coll, {"nrm": N})
     ob.visible_shadow = False
+    for dab in models.objects:
+        dab.visible_shadow = shaded
     return P, Z

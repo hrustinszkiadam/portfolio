@@ -1,0 +1,118 @@
+{
+  "materials": {
+    "plaster": ["#fbe8c8", "#d9c3c4", "#8f97aa", "#636b80"],
+    "plaster-dim": ["#c8ae9d", "#b0998a", "#636b80", "#575e71"],
+    "timber": ["#5b3d2c", "#5a4038", "#2a2230", "#1e1823"],
+    "roof": ["#a9573d", "#76392a", "#4d3542", "#33232d"],
+    "roof-dark": ["#76392a", "#612f22", "#33232d", "#2a1d25"],
+    "slate": ["#5a7fd8", "#3653a8", "#263d78", "#1a2b58"],
+    "slate-dark": ["#3653a8", "#2c448a", "#1a2b58", "#152348"],
+    "stone": ["#e6d6c2", "#c4b8bc", "#8f9bb6", "#5f6a86"],
+    "stone-dim": ["#b6a8ba", "#9d90a0", "#5f6a86", "#525b73"],
+    "crag": ["#a9a5b4", "#77789a", "#46557a", "#2e3b5e"],
+    "wood": ["#a8714a", "#7a4e33", "#5a4444", "#3c2e34"],
+    "trunk": ["#7a5a43", "#55402f", "#3a2c2a", "#261d1f"],
+    "dark": ["#55402f", "#35281d", "#261d1f", "#181213"],
+    "glass": ["#3a4060", "#30344f", "#ffcf6b", "#d1aa58"],
+    "leaf": ["#8fae4c", "#5f8a46", "#21483f", "#16332f"],
+    "leaf-dark": ["#5f8a46", "#3d6944", "#16332f", "#0f2627"],
+    "bloom-blue": ["#5b8def", "#456bb6", "#6f8fe0", "#546daa"],
+    "bloom-white": ["#ffffff", "#cccccc", "#c9d4f0", "#a1aac0"],
+    "bloom-gold": ["#f2b84b", "#b88c39", "#856529", "#654d1f"],
+    "bloom-red": ["#d9644a", "#9c4835", "#773729", "#56281d"],
+    "gold": ["#e2a93b", "#a77d2c", "#c48a2c", "#916621"],
+    "cloth": ["#f6efe0", "#bdb4c8", "#8f97aa", "#636b80"],
+    "moss": ["#a7bd55", "#7d9a4a", "#21483f", "#16332f"],
+    "leather": ["#8a5636", "#66402c", "#3c2e34", "#261d1f"],
+    "iron": ["#4a4f66", "#3a3c55", "#2a2f48", "#1c2036"],
+    "tongue": ["#e8707c", "#c2546a", "#8c4a68", "#6c3452"],
+    "gullet": ["#4a1f33", "#2e1226", "#2a1428", "#180a1a"],
+    "tooth": ["#fffdf2", "#fff4e4", "#d5d8ee", "#aeb4d6"],
+    "eye": ["#fff27a", "#ffe98a", "#fff27a", "#ffe060"],
+    "ember": ["#ffa63d", "#f4702c", "#ff9a3c", "#e2622a"],
+    "hollow": ["#77789a", "#77789a", "#3a4268", "#2a3052"],
+    "ruin": ["#e6d6c2", "#c4b8bc", "#8f9bb6", "#7683a6"],
+    "ruin-dim": ["#b6a8ba", "#9d90a0", "#6d7a9e", "#616d92"],
+    "brass": ["#e2a93b", "#a8612a", "#c48a2c", "#916621"],
+    "tile": ["#3d6cf0", "#3554b8", "#2c47b4", "#24367e"],
+    "tile-dim": ["#2f52c4", "#293f8e", "#233a92", "#1c2a62"],
+    "rainwater": ["#86c3e6", "#3d5c94", "#70a9d6", "#324b7e"],
+    "shore-stone": ["#e8e0d8", "#b4bdd6", "#cbc6d2", "#8b93ba"],
+    "soul": ["#eefaff", "#dff2ff", "#cfeaff", "#a9d4ff"]
+  },
+  "glow": ["ember", "eye", "glass", "soul"],
+  "models": {
+    "signpost": {
+      "anchors": {
+        "boards": [
+          {
+            "at": [0.47, 2.449, 0.17],
+            "size": [1.22, 0.29],
+            "tilt": 2.0,
+            "points": 1
+          },
+          {
+            "at": [-0.47, 1.979, 0.17],
+            "size": [1.22, 0.29],
+            "tilt": -2.5,
+            "points": -1
+          },
+          {
+            "at": [0.47, 1.509, 0.17],
+            "size": [1.22, 0.29],
+            "tilt": 1.0,
+            "points": 1
+          }
+        ]
+      }
+    },
+    "lantern": { "anchors": { "lamp": [[0.41, 1.86, -0.0]] } },
+    "house": { "anchors": { "chimney": [[1.695, 7.988, -0.7]] } },
+    "cottage": { "anchors": { "chimney": [[-1.412, 5.844, -0.45]] } },
+    "cottage-red": { "anchors": { "chimney": [[1.412, 5.844, -0.45]] } },
+    "inn": {
+      "anchors": {
+        "chimney": [
+          [-3.1, 8.346, -0.5],
+          [3.046, 7.94, -0.6]
+        ]
+      }
+    },
+    "windmill": { "anchors": { "hub": [[0.0, 8.55, 2.35]] } },
+    "sails": { "anchors": {} },
+    "well": { "anchors": {} },
+    "fence": { "anchors": {} },
+    "wall": { "anchors": {} },
+    "cart": { "anchors": {} },
+    "board": {
+      "anchors": {
+        "panel": [{ "at": [0.0, 1.32, 0.055], "size": [1.84, 1.04] }]
+      }
+    },
+    "milestone": { "anchors": {} },
+    "arch": { "anchors": {} },
+    "statue": { "anchors": {} },
+    "chest": { "anchors": {} },
+    "puff": { "anchors": {} },
+    "tent": { "anchors": { "lamp": [[0.62, 0.26, 0.95]] } },
+    "fire": { "anchors": {} },
+    "log": { "anchors": {} },
+    "pack": { "anchors": {} },
+    "journal": { "anchors": {} },
+    "kettle": { "anchors": {} },
+    "cairn": { "anchors": {} },
+    "line": { "anchors": {} },
+    "span": { "anchors": {} },
+    "tower": { "anchors": {} },
+    "stele-a": { "anchors": { "light": [[0.102, 1.376, -0.015]] } },
+    "stele-b": { "anchors": { "light": [[-0.129, 1.002, 0.046]] } },
+    "stele-c": { "anchors": { "light": [[-0.237, 1.163, 0.09]] } },
+    "stele-d": { "anchors": { "light": [[0.157, 0.938, 0.028]] } },
+    "stele-e": { "anchors": { "light": [[0.204, 1.245, -0.159]] } },
+    "step-a": { "anchors": {} },
+    "step-b": { "anchors": {} },
+    "step-c": { "anchors": {} },
+    "jetty": { "anchors": {} },
+    "rowboat": { "anchors": {} }
+  }
+}

@@ -9,14 +9,24 @@ import css from '../styles.css?url';
 import serif from '@fontsource-variable/cormorant-garamond/files/cormorant-garamond-latin-wght-normal.woff2?url';
 import mono from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url';
 import appleTouchIcon from '../assets/apple-touch-icon.png?url';
+import peaks from '../assets/props/peaks-day.webp?url';
 import favicon from '../assets/favicon.svg?no-inline';
 import { OG_IMAGE, SITE_URL } from '../site';
 import type { ReactNode } from 'react';
 import { NotFound } from '../components/not-found';
 import { THEME_COLOURS, THEME_SCRIPT } from '../components/theme';
+import {
+  AWARDS,
+  EMPLOYER,
+  GITHUB,
+  LANGUAGES,
+  LINKEDIN,
+  TOOL_GROUPS,
+} from '../content';
 
 const title = 'Adam Hrustinszki';
-const description = 'Adam Hrustinszki, fullstack web developer.';
+const description =
+  'Adam Hrustinszki, fullstack web developer in Hungary, representing Hungary in web development at EuroSkills Düsseldorf 2027.';
 
 export const Route = createRootRoute({
   head: () => ({
@@ -53,6 +63,16 @@ export const Route = createRootRoute({
           jobTitle: 'Fullstack web developer',
           url: SITE_URL,
           image: OG_IMAGE,
+          address: { '@type': 'PostalAddress', addressCountry: 'HU' },
+          sameAs: [GITHUB, LINKEDIN],
+          worksFor: {
+            '@type': 'Organization',
+            name: EMPLOYER.name,
+            alternateName: EMPLOYER.english,
+          },
+          knowsLanguage: LANGUAGES.map(({ code }) => code),
+          award: Object.values(AWARDS),
+          knowsAbout: TOOL_GROUPS.flatMap(({ tools }) => tools),
         },
       },
     ],
@@ -73,6 +93,8 @@ export const Route = createRootRoute({
         type: 'font/woff2',
         crossOrigin: 'anonymous',
       },
+      /* the largest picture on the first screen, ahead of the smaller ones */
+      { rel: 'preload', href: peaks, as: 'image', fetchPriority: 'high' },
       { rel: 'icon', href: favicon, type: 'image/svg+xml' },
       { rel: 'apple-touch-icon', href: appleTouchIcon },
       { rel: 'canonical', href: SITE_URL },
