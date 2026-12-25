@@ -6,55 +6,61 @@
 export type Tier = {
   /** The most pixels the picture may have. */
   pixels: number;
-  /** Width of the shadow map. */
+  /** Width of the shadow map, and how many frames each is used for. */
   shadow: number;
+  shadowFrames: number;
+  /** Over how many frames the sky is painted ahead; 0: anew for each. */
+  skyStrips: number;
   /** Share of the grass, and of other small things. */
   detail: number;
-  /** The most frames a second. */
+  /** The most frames a second, and while nobody walks and only the grass sways. */
   fps: number;
+  idle: number;
   /** Stands still while she does, and is only drawn again when something changes. */
   rests: boolean;
   /** Shows a still picture per stop, as under reduced motion. */
   stills: boolean;
 };
 
+const FULL: Tier = {
+  pixels: 9e6,
+  shadow: 4096,
+  shadowFrames: 1,
+  skyStrips: 0,
+  detail: 1,
+  fps: 120,
+  idle: 60,
+  rests: false,
+  stills: false,
+};
+const LIGHT: Tier = {
+  ...FULL,
+  pixels: 2.5e6,
+  shadow: 2048,
+  shadowFrames: 2,
+  skyStrips: 6,
+  fps: 60,
+  idle: 30,
+};
 const TIERS: Tier[] = [
+  FULL,
+  LIGHT,
+  { ...LIGHT, pixels: 1.1e6, shadow: 1024, detail: 0.5 },
   {
-    pixels: 9e6,
-    shadow: 4096,
-    detail: 1,
-    fps: 120,
-    rests: false,
-    stills: false,
-  },
-  {
-    pixels: 2.5e6,
-    shadow: 2048,
-    detail: 1,
-    fps: 60,
-    rests: false,
-    stills: false,
-  },
-  {
-    pixels: 1.1e6,
-    shadow: 1024,
-    detail: 0.5,
-    fps: 60,
-    rests: false,
-    stills: false,
-  },
-  {
+    ...LIGHT,
     pixels: 0.5e6,
     shadow: 1024,
     detail: 0.4,
     fps: 30,
     rests: true,
-    stills: false,
   },
   /* drawn so seldom that it can afford a sharper picture again */
   {
+    ...LIGHT,
     pixels: 1.1e6,
     shadow: 1024,
+    shadowFrames: 1,
+    skyStrips: 0,
     detail: 0.5,
     fps: 30,
     rests: true,
@@ -104,9 +110,10 @@ export function watchQuality(gl: WebGL2RenderingContext) {
   };
   return {
     tier: () => TIERS[level],
-    /** Told how long each frame took in ms; true when that changed the tier. */
-    judge: (ms: number) => {
-      const isLate = ms > 1450 / Math.min(TIERS[level].fps, 60);
+    /** Told how long each frame took in ms, and how many a second were asked for;
+        true when that changed the tier. */
+    judge: (ms: number, fps: number) => {
+      const isLate = ms > 1450 / Math.min(fps, 60);
       late = isLate ? late + Math.min(ms, HITCH) : Math.max(0, late - 2 * ms);
       good = isLate ? 0 : good + ms;
       if (late > LATE && level < STILLS) return step(1);

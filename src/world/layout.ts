@@ -103,7 +103,7 @@ export const PLACES: Place[] = [
   ...rail('fence', 160, 4, 4),
 
   place('chest', 213, 3.2, 58, 1.3),
-  place('arch', 217, -0.2, 0, 0.8),
+  place('arch', 217, -0.2, 0, 0.74),
   place('statue', 214, 5, 28),
   place('cairn', 290.4, 3),
   place('log', 294.6, -1.6, 60),

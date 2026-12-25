@@ -80,7 +80,8 @@ function tufts(box: (typeof BOXES)[number], seed: number) {
 const BLADE_VERT = `in vec4 seed;
 uniform vec3 uBox;   // width, lead, blade size
 out vec3 wp;
-flat out vec3 vLit; flat out vec3 vShade; flat out vec3 vFoot; flat out vec3 vSeen;
+flat out vec3 vLit; flat out vec3 vShade; flat out vec4 vFoot; // w: in the sun
+flat out float vLone; // no ground is seen behind its tip
 ${LAND}
 void main() {
   float size = uBox.x;
@@ -138,7 +139,8 @@ void main() {
   /* near the eye a dark tuft standing up against paler paint reads as a shard
      of glass: it is left out */
   vec3 seen = foot;
-  if (distance(xz, uEye.xz) < 9.0) {
+  bool lone = distance(xz, uEye.xz) >= 9.0;
+  if (!lone) {
     float reach = (uEye.y - foot.y) / max(uEye.y - foot.y - tall, 0.3);
     seen.xz = uEye.xz + (xz - uEye.xz) * reach;
     vec3 behind, behindShade;
@@ -146,6 +148,12 @@ void main() {
     if (dot(behind - vLit, vec3(1.0)) > 0.04) return;
   }
   if (sod) { vLit = SOD; vShade = GRASS_SHADE; }
+  /* lit from the foot: a low sun would slice every leaning blade into bars */
+  vec3 root = foot + vec3(0.0, 0.09, 0.0);
+  float sun = sunlit(root);
+  /* likewise a cast shadow: a tuft is only shaded if the ground seen behind its
+     tip is shaded too */
+  if (!lone && sun < 0.5 && sunlit(vec3(seen.x, root.y, seen.z)) > 0.5) return;
 
   vec2 face = normalize(uEye.xz - xz);
   vec2 across = vec2(face.y, -face.x);
@@ -166,31 +174,26 @@ void main() {
   v.xz += bend * k;
   v.y -= min(dot(bend, bend) * 0.22, 0.55) * k;
 
-  vFoot = foot;
-  vSeen = seen;
+  vFoot = vec4(foot, sun);
+  vLone = lone ? 1.0 : 0.0;
   wp = v;
   gl_Position = project(v);
 }`;
 
 const BLADE_FRAG = `in vec3 wp;
-flat in vec3 vLit; flat in vec3 vShade; flat in vec3 vFoot; flat in vec3 vSeen;
+flat in vec3 vLit; flat in vec3 vShade; flat in vec4 vFoot; flat in float vLone;
 ${LAND}
 void main() {
-  /* lit from the foot: a low sun would slice every leaning blade into bars */
-  vec3 root = vFoot + vec3(0.0, 0.09, 0.0);
-  float sun = sunlit(root);
-  /* likewise a cast shadow: a tuft is only shaded if the ground seen behind its
-     tip is shaded too */
-  if (sun < 0.5 && vSeen.xz != vFoot.xz && sunlit(vec3(vSeen.x, root.y, vSeen.z)) > 0.5) discard;
-  /* and the other way round: a cast shadow on the ground runs on over the tufts
-     in front of it, or it shows through their gaps as dark slivers */
-  if (vSeen.xz != vFoot.xz) {
+  float sun = vFoot.w;
+  /* a cast shadow on the ground runs on over the tufts in front of it, or it
+     shows through their gaps as dark slivers */
+  if (vLone < 0.5 && sun > 0.5) {
     float reach = (uEye.y - vFoot.y) / max(uEye.y - wp.y, 0.3);
     vec2 past = uEye.xz + (wp.xz - uEye.xz) * reach;
-    sun = min(sun, sunlit(vec3(past.x, field(past).x + 0.06, past.y)));
+    sun = sunlit(vec3(past.x, field(past).x + 0.06, past.y));
   }
   sun *= cloudless(vFoot.xz);
-  outColor = finish(glow(mix(vShade, vLit, sun), root), wp);
+  outColor = finish(glow(mix(vShade, vLit, sun), vFoot.xyz), wp);
 }`;
 
 /* kinds of flower: which colour of the palette */

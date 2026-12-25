@@ -31,6 +31,10 @@ export type Frame = {
   quality: number;
   /** The slowest devices: the picture comes to rest when she does. */
   rests: boolean;
+  /** The camera is coming round from the lake to the road. */
+  turning: boolean;
+  /** Over how many frames the sky is painted ahead; 0: anew for each. */
+  skyStrips: number;
 };
 
 /** One layer of the picture. The world draws them in the order of LAYERS. */

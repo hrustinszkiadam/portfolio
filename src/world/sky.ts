@@ -2,8 +2,13 @@ import {
   BufferAttribute,
   BufferGeometry,
   CanvasTexture,
+  Group,
+  type IUniform,
   MathUtils,
+  Matrix4,
   Mesh,
+  type ShaderMaterial,
+  type Texture,
   Vector3,
   Vector4,
 } from 'three';
@@ -12,6 +17,7 @@ import castleDay from '../assets/props/citadel-day.webp?url';
 import castleNight from '../assets/props/citadel-night.webp?url';
 import { DRAGON } from '../components/dragon';
 import { picture } from './assets';
+import { backcloth } from './backcloth';
 import { celMaterial } from './cel';
 import type { Frame, MakeLayer } from './layer';
 
@@ -107,14 +113,35 @@ float cragTop(float b) {
 
 const VERTEX = `
 out vec3 ray;
+#ifdef LAID
+uniform mat4 uFromView;
+uniform mat4 uToView;
+out vec3 onFrom;
+out vec3 onTo;
+vec3 onCloth(mat4 view) {
+  vec4 p = view * vec4(ray, 0.0);
+  return vec3((p.xy + p.w) * 0.5, p.w);
+}
+#endif
 void main() {
   gl_Position = vec4(position.xy, 1.0, 1.0);
   vec4 a = inverse(uViewProj) * vec4(position.xy, 0.0, 1.0);
   ray = a.xyz / a.w - uEye;
+#ifdef LAID
+  onFrom = onCloth(uFromView);
+  onTo = onCloth(uToView);
+#endif
 }`;
 
 const PAINT = `
 in vec3 ray;
+#ifdef LAID
+in vec3 onFrom;
+in vec3 onTo;
+uniform sampler2D uFrom;
+uniform sampler2D uTo;
+uniform float uShare;
+#endif
 uniform sampler2D uClouds;
 uniform sampler2D uCastleDay;
 uniform sampler2D uCastleNight;
@@ -521,7 +548,6 @@ vec3 castle(vec3 c, float b, float e) {
   vec3 tone = paint.rgb / paint.a;
   tone *= mix(TINT_LIT, vec3(1.0), uDark);
   tone = mix(tone, RIDGE_FAR, mix(0.32, 0.1, near));
-  /* a step of haze round the foot of the walls */
   /* its foot takes the ridge's colour, so it grows out of the rock */
   float seam = cragTop(b) + tall * 0.05 + (lin(b * 1.7) - 0.5) * 0.9;
   tone = mix(tone, mix(RIDGE_FAR, RIDGE_NEAR, 0.45), 0.55 * over(seam - e));
@@ -548,6 +574,23 @@ vec3 hearths(vec3 c, float b, float e) {
   return mix(c, LAMP, over(sd) * on);
 }
 
+#ifdef LAID
+/* the sky from its cloths, and over it what flies */
+void main() {
+  vec3 c = mix(textureProj(uFrom, onFrom), textureProj(uTo, onTo), uShare).rgb;
+  vec3 r = normalize(ray);
+  float e = degrees(asin(r.y));
+  px = max(fwidth(e), 1e-3);
+  if (e > 5.0) {
+    float b = degrees(atan(r.x, -r.z));
+    c = shootingStar(c, b, e);
+    c = birds(c, b, e);
+    c = dragon(c, b, e);
+  }
+  if (uPeek > 0.0 && gl_FragCoord.x > uPeek) c = vec3(0.05, 0.08, 0.2);
+  outColor = vec4(c, 1.0);
+}
+#else
 void main() {
   vec3 r = normalize(ray);
   float e = degrees(asin(r.y));
@@ -579,13 +622,17 @@ void main() {
     c = stars(c, b, e, clear);
     c = sun(c, toDisc);
     c = moon(c, toMoon);
+#ifndef CLOTH
     c = shootingStar(c, b, e);
+#endif
     /* opaque: mixed from the bare air, so nothing shines through */
     c = mix(c, mix(air, CLOUD_LIT, mix(0.45, 0.55, uDark)), wisps(b, e));
     c = cumulus(c, b, e);
     c = bank(c, b, e);
+#ifndef CLOTH
     c = birds(c, b, e);
     c = dragon(c, b, e);
+#endif
   }
   c = peaks(c, b, e);
   c = castle(c, b, e);
@@ -596,9 +643,26 @@ void main() {
   c = hearths(c, b, e);
   if (uPeek > 0.0 && gl_FragCoord.x > uPeek) c = vec3(0.05, 0.08, 0.2);
   outColor = vec4(c, 1.0);
-}`;
+}
+#endif`;
 
-export const sky: MakeLayer = async () => {
+/* what a cloth is painted from; it takes several frames, so these hold still */
+const HELD = [
+  'uTime',
+  'uAt',
+  'uEye',
+  'uViewProj',
+  'uScreen',
+  'uSun',
+  'uNight',
+  'uCol',
+  'uDark',
+  'uStars',
+  'uCumulus',
+  'uHowMany',
+];
+
+export const sky: MakeLayer = async (renderer) => {
   const [atlas, day, night] = await Promise.all(
     [clouds, castleDay, castleNight].map(picture),
   );
@@ -606,27 +670,54 @@ export const sky: MakeLayer = async () => {
   const stars = { value: 0 };
   const cumulus = { value: CUMULUS.map(() => new Vector4()) };
   const howMany = { value: 0 };
-  const paint = celMaterial({
-    depthWrite: false,
-    uniforms: {
-      uClouds: { value: atlas },
-      uCastleDay: { value: day },
-      uCastleNight: { value: night },
-      uDragon: { value: dragonTexture() },
-      uDark: dark,
-      uStars: stars,
-      uCumulus: cumulus,
-      uHowMany: howMany,
-    },
-    vertexShader: VERTEX,
-    fragmentShader: PAINT,
-  });
+  const uniforms = {
+    uClouds: { value: atlas },
+    uCastleDay: { value: day },
+    uCastleNight: { value: night },
+    uDragon: { value: dragonTexture() },
+    uDark: dark,
+    uStars: stars,
+    uCumulus: cumulus,
+    uHowMany: howMany,
+  };
+  const laid = {
+    uFrom: { value: null as Texture | null },
+    uTo: { value: null as Texture | null },
+    uFromView: { value: new Matrix4() },
+    uToView: { value: new Matrix4() },
+    uShare: { value: 0 },
+  };
+  const brush = (
+    define?: string,
+    more?: Record<string, IUniform>,
+  ): ShaderMaterial =>
+    celMaterial({
+      depthWrite: false,
+      uniforms: { ...uniforms, ...more },
+      defines: define ? { [define]: '' } : {},
+      vertexShader: VERTEX,
+      fragmentShader: PAINT,
+    });
+  const whole = brush();
+  const fromCloth = brush('LAID', laid);
   const triangle = new BufferGeometry().setAttribute(
     'position',
     new BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3),
   );
-  const mesh = new Mesh(triangle, paint);
-  mesh.frustumCulled = false;
+  const full = new Mesh(triangle, whole);
+  const quick = new Mesh(triangle, fromCloth);
+  full.frustumCulled = quick.frustumCulled = quick.visible = false;
+  const still = Object.fromEntries(
+    HELD.map((name) => [name, { value: null as unknown }]),
+  );
+  const cloth = backcloth(
+    renderer,
+    triangle,
+    brush('CLOTH', still),
+    whole.uniforms,
+    HELD,
+  );
+  await cloth.compiled;
 
   const ahead = new Vector3();
   /* only the clouds that can be in view, or every pixel would try them all */
@@ -646,11 +737,25 @@ export const sky: MakeLayer = async () => {
   };
 
   return {
-    object: mesh,
+    object: new Group().add(full, quick),
     update: (f) => {
       dark.value = f.dark;
       stars.value = f.light.stars;
       drift(f);
+      const cloths =
+        f.skyStrips && !f.still && !f.turning
+          ? cloth.step(f, f.skyStrips)
+          : null;
+      if (!f.skyStrips || f.still || f.turning) cloth.drop();
+      quick.visible = cloths !== null;
+      full.visible = !cloths;
+      if (!cloths) return;
+      laid.uFrom.value = cloths.from.target.texture;
+      laid.uTo.value = cloths.to.target.texture;
+      laid.uFromView.value = cloths.from.view;
+      laid.uToView.value = cloths.to.view;
+      laid.uShare.value = cloths.share;
     },
+    dispose: cloth.dispose,
   };
 };

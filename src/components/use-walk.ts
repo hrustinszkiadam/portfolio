@@ -90,6 +90,7 @@ export function useWalk(journey: RefObject<HTMLDivElement | null>) {
     let wide = 0;
     let treeWide = 0;
     let turned = 0;
+    let uncovered = 1;
     let at = 0;
     let shown = false;
     let stood = 0;
@@ -191,6 +192,7 @@ export function useWalk(journey: RefObject<HTMLDivElement | null>) {
       stage.style.clipPath = passing
         ? `inset(0 ${wide - clamp(line, 0, wide)}px 0 0)`
         : '';
+      uncovered = passing ? clamp(line / wide, 0, 1) : 1;
       if (passing)
         tree.style.transform = `translate3d(${line - treeWide / 2}px, 0, 0)`;
       for (const { element, speed } of sheets)
@@ -217,7 +219,7 @@ export function useWalk(journey: RefObject<HTMLDivElement | null>) {
       root.toggleAttribute('data-bar', seen);
       root.toggleAttribute('data-arrived', p === 1);
       turned = still ? 1 : p;
-      world.current?.turn(turned);
+      world.current?.turn(turned, uncovered);
       /* running before it is uncovered, so a frame is ready */
       shown = p > 0;
     };
@@ -270,7 +272,7 @@ export function useWalk(journey: RefObject<HTMLDivElement | null>) {
         );
         stood = Math.round(at);
         made.setDark(dark(), true);
-        made.turn(turned);
+        made.turn(turned, uncovered);
         made.goTo(still ? stood : at, true);
         made.onFrame((f) => {
           root.dataset.painted = '';

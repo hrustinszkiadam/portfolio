@@ -65,8 +65,9 @@ export type World = {
   /** Walks to `at`, where whole numbers are the stops; she catches up smoothly. */
   goTo: (at: number, at_once?: boolean) => void;
   setDark: (dark: boolean, at_once?: boolean) => void;
-  /** How much of the turn at the start is done: 0 looks back, 1 down the road. */
-  turn: (share: number) => void;
+  /** How much of the turn at the start is done: 0 looks back, 1 down the road;
+      and the share of the width, from the left, that is uncovered by then. */
+  turn: (share: number, uncovered: number) => void;
   /** Where an anchor is on the canvas in CSS pixels, and pixels per metre there. */
   place: (name: AnchorName) => Placed;
   /** Called after each drawn frame. */
@@ -108,7 +109,9 @@ function follow(
   const ahead = d + 13;
   const aim =
     lerp(her, heightAt(roadX(ahead), -ahead), 0.5) + lerp(1.9, 2.4, end);
-  const fov = portrait ? lerp(0.98, 1.1, lake) : lerp(0.72, 0.9, lake);
+  const fov = portrait
+    ? lerp(lerp(0.98, 1.08, smooth(0.1, 1, at)), 1.1, lake)
+    : lerp(0.72, 0.9, lake);
   /* metres the sight must drop by, 13 m past her, to keep her above the foot */
   const tip = () => {
     const below = Math.atan2(height - her - 0.3, back + (portrait ? 1.6 : 0));
@@ -232,6 +235,7 @@ export async function createWorld(
      mapping and colour space conversion */
   const renderer = new WebGLRenderer({ canvas, context });
   renderer.shadowMap.enabled = true;
+  renderer.shadowMap.autoUpdate = false;
   /* counted over a whole frame, the shadow map included */
   renderer.info.autoReset = false;
 
@@ -265,7 +269,10 @@ export async function createWorld(
   let awake = 0;
   let peek = 0;
   let turned = 1;
+  let lastTurned = 1;
+  let uncovered = 1;
   let ms = 0;
+  let drawn = 0;
   let listener: ((f: Frame) => void) | undefined;
   const way = new Vector3();
   const middle = new Vector3();
@@ -273,8 +280,9 @@ export async function createWorld(
   const resize = () => {
     const { clientWidth: width, clientHeight: height } = canvas;
     const { pixels, shadow } = quality.tier();
+    /* where the screen's pixels are too small to see, fewer do */
     const ratio = Math.min(
-      devicePixelRatio,
+      devicePixelRatio >= 2.5 ? 1.75 : devicePixelRatio,
       2,
       Math.sqrt(pixels / Math.max(width * height, 1)),
     );
@@ -290,11 +298,13 @@ export async function createWorld(
     const x = portrait
       ? 0
       : -0.08 * smooth(0, 0.8, stop) * (1 - smooth(4, 5, stop));
-    /* at the lake the view shifts down, to show more water than sky */
+    /* at the lake the view shifts down, to show more water than sky; on upright
+       screens it does all along, as the sheets take the lower half */
     const y =
       0.14 * smooth(4, 5, stop) +
       (portrait
-        ? -0.04 * smooth(2.5, 3, stop) * (1 - smooth(3, 3.6, stop))
+        ? 0.17 * smooth(0.1, 1, stop) * (1 - smooth(3.2, 4, stop)) +
+          0.12 * smooth(3.2, 4, stop) * (1 - smooth(4, 5, stop))
         : 0);
     camera.setViewOffset(width, height, x * width, y * height, width, height);
   };
@@ -366,18 +376,37 @@ export async function createWorld(
       still: stands,
       quality: quality.tier().detail,
       rests: quality.tier().rests,
+      turning: turned < 1,
+      skyStrips: quality.tier().skyStrips,
     };
     for (const layer of layers) layer.update?.(frame);
+    renderer.shadowMap.needsUpdate =
+      stands || drawn++ % quality.tier().shadowFrames === 0;
     renderer.info.reset();
+    renderer.setScissorTest(uncovered < 1);
+    renderer.setScissor(
+      0,
+      0,
+      canvas.clientWidth * uncovered,
+      canvas.clientHeight,
+    );
     renderer.render(scene, camera);
     ms = lerp(performance.now() - began, ms, 0.9);
     listener?.(frame);
   };
 
+  /* walking, turning, changing its light, or a spell running its course */
+  const busy = () =>
+    awake > 0 ||
+    turned !== lastTurned ||
+    Math.abs(target() - (at ?? 0)) > 2e-3 ||
+    dark !== darkGoal;
+
   const tick = (now: number) => {
     handle = 0;
     if (!running) return;
-    const { fps } = quality.tier();
+    const { fps: most, idle } = quality.tier();
+    const fps = busy() ? most : Math.min(most, idle);
     const took = last === null ? 0 : now - last;
     /* a little early is on time: frames do not come at exact intervals */
     if (last !== null && took < 1000 / fps - 4) {
@@ -387,7 +416,8 @@ export async function createWorld(
     last = now;
     const dt = Math.min(took / 1000, 0.05);
     /* before drawing, as a resized canvas is empty */
-    if (quality.judge(took)) resize();
+    if (quality.judge(took, fps)) resize();
+    lastTurned = turned;
     render(dt);
 
     const moving = at !== target() || dark !== darkGoal;
@@ -404,8 +434,8 @@ export async function createWorld(
   /* off the main thread where the browser can, so the page stays smooth */
   await renderer.compileAsync(scene, camera);
   /* the first drawing of a thing still stalls, so each gets a frame of its own
-     before the world is shown */
-  for (const group of groups) {
+     before the world is shown; twice round, as the sky takes some to be ready */
+  for (const group of [...groups, ...groups]) {
     await pause();
     for (const other of groups) other.visible = other === group;
     render(0);
@@ -425,9 +455,10 @@ export async function createWorld(
       if (atOnce) dark = darkGoal;
       draw();
     },
-    turn: (share) => {
-      if (share === turned) return;
+    turn: (share, open) => {
+      if (share === turned && open === uncovered) return;
       turned = share;
+      uncovered = open;
       draw();
     },
     place: (name) => {
