@@ -7,7 +7,7 @@ export const SITE_SOURCE = `${GITHUB}/portfolio`;
 export const RENDERER_SOURCE = `${SITE_SOURCE}/tree/main/src/world`;
 
 export const SECTIONS = [
-  { id: 'about', label: 'About', title: "Hi, I'm Adam.", place: 'The meadow' },
+  { id: 'about', label: 'About', title: 'Hi, I’m Adam.', place: 'The meadow' },
   {
     id: 'projects',
     label: 'Projects',
@@ -30,7 +30,7 @@ export const SECTIONS = [
 export type SectionId = (typeof SECTIONS)[number]['id'];
 
 export const ABOUT = [
-  "I'm a fullstack web developer based in Hungary.",
+  'I’m a fullstack web developer based in Hungary.',
   'I build websites and web apps, from the screen you click on to the server and database behind it.',
 ];
 

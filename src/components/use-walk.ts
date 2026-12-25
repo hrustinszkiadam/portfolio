@@ -10,7 +10,7 @@ import type { World } from '../world/world';
 import type { AnchorName } from '../world/layout';
 
 /*
- * Ties the page to the world behind it: native scroll decides how far she has
+ * Ties the page to the world behind it: native scroll decides how far he has
  * walked, `at` being a whole number where a section is in its reading position.
  * The world is loaded late, so it never holds up the first paint.
  */
@@ -127,7 +127,7 @@ export function useWalk(journey: RefObject<HTMLDivElement | null>) {
       const portrait = innerHeight >= innerWidth;
       /* how far above the bottom edge a sheet rests, safe area included */
       const foot = parseFloat(getComputedStyle(stops).scrollMarginBottom);
-      /* she stays where she is until the camera has come round to her */
+      /* he stays where he is until the camera has come round to him */
       knots = [
         [0, 0],
         [start + stepOver, 0],
@@ -153,12 +153,12 @@ export function useWalk(journey: RefObject<HTMLDivElement | null>) {
               ? innerHeight - card.clientHeight - foot - room
               : (innerHeight - card.clientHeight) / 2,
           );
-        /* she creeps on from card to card, but not away from the chest */
+        /* he creeps on from card to card, but not away from the chest */
         const creep = i === 2 ? 0 : Math.min(0.06, 0.2 / (cards.length - 1));
         body.parentElement!.style.scrollMarginTop = `${offsetOf(cards[0])}px`;
         cards.forEach((card, j) => {
           const read = topOf(card) - offsetOf(card);
-          /* she holds until the sheet is on its way out */
+          /* he holds until the sheet is on its way out */
           const last = portrait
             ? read + innerHeight * 0.2
             : Math.max(
@@ -170,7 +170,7 @@ export function useWalk(journey: RefObject<HTMLDivElement | null>) {
           knot(last + hold, to);
         });
       });
-      /* what is left of the page walks her down to the lake */
+      /* what is left of the page walks him down to the lake */
       knot(end, 5);
     };
 

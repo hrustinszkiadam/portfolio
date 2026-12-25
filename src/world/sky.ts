@@ -612,9 +612,9 @@ void main() {
   air += (hash(gl_FragCoord.xy) - 0.5) / 255.0;
   vec3 c = air;
   if (e > -2.0) {
-    float sunHigh = mix(30.0, portrait ? 16.0 : 9.0, smoothstep(3.0, 4.0, uAt));
+    float sunHigh = mix(30.0, portrait ? 14.5 : 9.0, smoothstep(3.0, 4.0, uAt));
     vec2 toDisc = onScreen(sunAt, sunHigh);
-    vec2 toMoon = onScreen(moonAt, mix(portrait ? 12.0 : 9.0, portrait ? 18.0 : 14.0, uAt / 4.0));
+    vec2 toMoon = onScreen(moonAt, mix(portrait ? 12.0 : 9.0, 14.0, min(uAt / 4.0, 1.0)));
     /* none round the sun while it is up, nor behind the moon */
     float clear = 1.0;
     if (length(toDisc) < 9.0) clear = smoothstep(0.5, 1.0, uDark);

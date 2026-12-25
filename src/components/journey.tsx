@@ -124,6 +124,7 @@ function ProjectPage({ project, first }: { project: Project; first: boolean }) {
             <ul
               className='chips'
               aria-label={`${title} is built with`}
+              translate='no'
             >
               {tech.map((name) => (
                 <li key={name}>{name}</li>
@@ -205,7 +206,7 @@ function Tools({ projects }: { projects: Project[] }) {
       className='tool-group'
     >
       <h3>{name}</h3>
-      <ul>
+      <ul translate='no'>
         {tools.map((tool) => (
           <li key={tool}>
             {tool}

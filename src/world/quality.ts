@@ -16,7 +16,7 @@ export type Tier = {
   /** The most frames a second, and while nobody walks and only the grass sways. */
   fps: number;
   idle: number;
-  /** Stands still while she does, and is only drawn again when something changes. */
+  /** Stands still while he does, and is only drawn again when something changes. */
   rests: boolean;
   /** Shows a still picture per stop, as under reduced motion. */
   stills: boolean;

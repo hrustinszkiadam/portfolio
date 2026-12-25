@@ -10,7 +10,7 @@ import {
   WebGLRenderTarget,
 } from 'three';
 
-/* metres either side of her, and along the light, that cast shadows */
+/* metres either side of him, and along the light, that cast shadows */
 const REACH = 34;
 const DEPTH = 180;
 

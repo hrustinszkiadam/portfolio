@@ -6,7 +6,7 @@ import { headingAt, heightAt, spot } from './route';
 import { airMaterial, colourOf, flat, Kind, type Sprites } from './sprites';
 
 /*
- * Magic circles: the one she raises, which breaks into petals, and the one that
+ * Magic circles: the one he raises, which breaks into petals, and the one that
  * wakes under the arch.
  */
 
@@ -193,7 +193,7 @@ type Spell = {
   ahead: Vector3;
 };
 
-/* her circle's place and plane: tilted back, ahead of her and round the raised staff */
+/* his circle's place and plane: tilted back, ahead of him and round the raised staff */
 function stand(feet: Vector3, angle: number) {
   const ahead = new Vector3(Math.sin(angle), 0, -Math.cos(angle));
   const x = new Vector3(Math.cos(angle), 0, Math.sin(angle));
@@ -227,9 +227,9 @@ export function createSpell(sprites: Sprites) {
   const advance = (f: Frame) => {
     if (casts !== seen) {
       seen = casts;
-      /* asked for somewhere she has since left: let it go */
+      /* asked for somewhere he has since left: let it go */
       if (lastD === null || Math.abs(f.d - lastD) <= 0.5) {
-        /* at the camp she sits, so it opens on the ground round the fire */
+        /* at the camp he sits, so it opens on the ground round the fire */
         const camp = f.at > 3.5;
         spell = {
           start: f.time,
@@ -248,7 +248,7 @@ export function createSpell(sprites: Sprites) {
     }
     lastD = f.d;
     if (!spell) return;
-    /* a still picture holds the finished circle until she moves on */
+    /* a still picture holds the finished circle until he moves on */
     age = f.still ? 1.6 : f.time - spell.start;
     if (age > GONE || (f.still && Math.abs(f.d - spell.d) > 0.5)) spell = null;
   };
@@ -368,7 +368,7 @@ export function createSpell(sprites: Sprites) {
     /* what lies on the ground goes down first, under flames and light */
     ground: arch.mesh,
     circle: own.mesh,
-    /** True while her circle lies on the ground. */
+    /** True while his circle lies on the ground. */
     update(f: Frame, t: number) {
       advance(f);
       archCircle(f, t);

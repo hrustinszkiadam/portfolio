@@ -34,7 +34,7 @@ export const roadX = keyed([
   [340, 0],
 ]);
 
-/* the crests between the stops hide what comes next until she is over them */
+/* the crests between the stops hide what comes next until he is over them */
 const roadY = keyed([
   [-170, -12],
   [-90, -5],
@@ -152,7 +152,7 @@ export function wayAt(d: number) {
 
 /**
  * How far along the road the walk is at `at`, where whole numbers are the stops.
- * She slows down near a stop, so its composition holds while its text is read.
+ * He slows down near a stop, so its composition holds while its text is read.
  */
 export function walkTo(at: number) {
   const a = clamp(at, 0, STOPS.length - 1);

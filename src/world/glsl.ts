@@ -39,8 +39,8 @@ uniform mat4 uViewProj;   // and what it sees; vertices are placed with project(
 uniform vec3 uSun;        // toward the light
 uniform float uNight;     // 0 by day .. 1 by night
 uniform vec3 uWind;       // xy: direction on xz, z: strength
-uniform vec3 uMage;       // her feet
-uniform float uPace;      // how fast she walks, 0..1
+uniform vec3 uMage;       // his feet
+uniform float uPace;      // how fast he walks, 0..1
 uniform vec2 uScreen;     // width and height in pixels
 uniform float uRatio;     // pixels to a CSS pixel
 uniform float uPeek;      // right of this pixel the paint is peeled off, 0: nowhere

@@ -19,14 +19,14 @@ import { clamp, fract, lerp, smooth, type V3 } from './math';
 import { headingAt, heightAt, spot, wayAt } from './route';
 
 /*
- * The traveller: a skinned mesh on an armature, both from blender/mage.py. Her
- * bones are posed here every frame: the walk follows the metres she actually
- * covers, so her feet stay planted, and what hangs from her trails behind on damped
+ * The traveller: a skinned mesh on an armature, both from blender/mage.py. His
+ * bones are posed here every frame: the walk follows the metres he actually
+ * covers, so his feet stay planted, and what hangs from him trails behind on damped
  * springs. In his own space y is up, -z is ahead and +x is his right.
  */
 
 let casting = false;
-/** She raises her staff for a moment. */
+/** He raises his staff for a moment. */
 export const castSpell = () => {
   casting = true;
 };
@@ -67,7 +67,7 @@ type Posed = {
 };
 
 /*
- * Poses are given in her space, as a turn away from the rest pose, so they do not
+ * Poses are given in his space, as a turn away from the rest pose, so they do not
  * depend on how the bones happen to lie in Blender. Pose parents before their
  * children.
  */
@@ -204,7 +204,7 @@ function reach(
   return { mid, end: root.clone().addScaledVector(dir, d) };
 }
 
-/* how far something carried round her swings out in front on its way */
+/* how far something carried round him swings out in front on its way */
 const clear = (k: number) => Math.sin(k * Math.PI);
 
 /* ---- the ground, the wind ---- */
@@ -241,12 +241,12 @@ const gustAt = (x: number, z: number, time: number) => {
 
 type Spring = [x: number, v: number];
 
-/* where she sits at the last stop */
+/* where he sits at the last stop */
 const LOG = PLACES.find((p) => p.model === 'log')!;
 const SEAT = spot(LOG.d, LOG.side);
 const SEAT_YAW = headingAt(LOG.d) + ((LOG.turn ?? 0) * Math.PI) / 180;
 
-/* head and chest turns while she stands about: [second, head, chest] */
+/* head and chest turns while he stands about: [second, head, chest] */
 const LOOKS: [number, number, number][] = [
   [0, 0, 0],
   [2.5, 0, 0],
@@ -268,7 +268,7 @@ function look(time: number) {
   return [lerp(h0, h1, k), lerp(c0, c1, k)];
 }
 
-/** How she moves this frame: shares run 0..1, turns are in radians. */
+/** How he moves this frame: shares run 0..1, turns are in radians. */
 type Gait = {
   /** Seconds, 0 in a still picture. */
   time: number;
@@ -276,16 +276,16 @@ type Gait = {
   still: boolean;
   here: V3;
   yaw: number;
-  /** How high the ground lies at a place in her space, against her feet. */
+  /** How high the ground lies at a place in his space, against his feet. */
   ground: (x: number, z: number) => number;
   walking: number;
   run: number;
-  /** Too fast for any stride: she leaves the ground and flies. */
+  /** Too fast for any stride: he leaves the ground and flies. */
   glide: number;
   sit: number;
   idle: number;
   cast: number;
-  /** Seconds since she raised her staff. */
+  /** Seconds since he raised his staff. */
   since: number;
   /** Strides walked, one of them taking `stride` metres. */
   phase: number;
@@ -295,7 +295,7 @@ type Gait = {
   /** 1 as a foot lands, -1 between, 0 at rest. */
   bounce: number;
   gust: number;
-  /** The wind from her left, and into her face. */
+  /** The wind from his left, and into his face. */
   windSide: number;
   windBack: number;
   lean: number;
@@ -304,7 +304,7 @@ type Gait = {
   headYaw: number;
 };
 
-/** Follows her along the road and to her seat on the log. */
+/** Follows him along the road and to his seat on the log. */
 function createGait() {
   let phase: number | null = null;
   let last: V3 = [0, 0, 0];
@@ -325,7 +325,7 @@ function createGait() {
     /* on the road, leaving it for the log, or up again toward the lake */
     const go = smooth(3.8, 3.93, f.at) * (1 - smooth(4.08, 4.13, f.at));
     const sit = smooth(3.89, 3.975, f.at) * (1 - smooth(4.01, 4.1, f.at));
-    /* she stops in front of the log, then settles back onto it */
+    /* he stops in front of the log, then settles back onto it */
     const off = 0.5 * (1 - sit);
     const x = lerp(f.mage.x, SEAT[0] + Math.sin(SEAT_YAW) * off, go);
     const z = lerp(f.mage.z, SEAT[2] - Math.cos(SEAT_YAW) * off, go);
@@ -582,7 +582,7 @@ function poseArms({ pose, point, rest, limb, joints }: Rig, g: Gait) {
   const grip = fist('R', upright.slerp(joints.foreR.turn, propped));
   let held = grip;
   if (propped > 0) {
-    /* leant on the log at her far side; she takes it up again to cast */
+    /* leant on the log at his far side; he takes it up again to cast */
     const foot = vec(-0.46, g.ground(-0.46, -0.36), -0.36);
     const slant = vec(-0.4, 1.32, 0.1).sub(foot).normalize();
     held = mix(grip, foot.addScaledVector(slant, STAFF_FOOT), propped);
@@ -593,7 +593,7 @@ function poseArms({ pose, point, rest, limb, joints }: Rig, g: Gait) {
 }
 
 /**
- * What hangs from her: it trails behind, lifts in gusts and bounces with each
+ * What hangs from him: it trails behind, lifts in gusts and bounces with each
  * step.
  */
 function createTrail({ pose }: Rig) {
@@ -642,7 +642,7 @@ function animate(rig: Rig) {
   const gait = createGait();
   const trail = createTrail(rig);
 
-  /** Poses her for this frame and says where she stands and which way. */
+  /** Poses him for this frame and says where he stands and which way. */
   return (f: Frame) => {
     const g = gait(f);
     const chest = poseBody(rig, g);
@@ -749,15 +749,15 @@ void main() {
   bool bare = m == M_SKIN || m == M_EYE;
   /* what overlaps casts its shape on what is under it, painted into the mesh */
   float open = 1.0 - cut(0.5, under);
-  /* looked up half a metre sunward: the land shades her, her own hood does not */
+  /* looked up half a metre sunward: the land shades him, his own hood does not */
   float l = cut(bare ? -0.6 : 0.08, dot(n, uSun)) * sunlit(wp + uSun * 0.5) * open;
   vec3 lit = mix(uTone[m * 4], uTone[m * 4 + 2], uNight);
   vec3 shade = mix(uTone[m * 4 + 1], uTone[m * 4 + 3], uNight);
-  /* between the themes it is dusk, where the night tones and the tint would darken her twice */
+  /* between the themes it is dusk, where the night tones and the tint would darken him twice */
   float tint = bare ? 0.15 : 0.5 - 0.9 * uNight * (1.0 - uNight);
   vec3 c = mix(shade * mix(vec3(1), TINT_SHADE, tint), lit * TINT_LIT, l);
 
-  /* a thin edge of sky light keeps her apart from the land */
+  /* a thin edge of sky light keeps him apart from the land */
   vec3 view = normalize(uEye - wp);
   float rim = cut(0.7, 1.0 - abs(dot(n, view))) * cut(0.0, dot(n, uSun) + n.y * 0.6);
   if (!bare) c = mix(c, mix(lit * TINT_LIT, SKY_EDGE, 0.35) * 1.08, rim * (1.0 - l) * open * 0.75);
@@ -772,10 +772,10 @@ void main() {
     float ring = 1.0 - 0.5 * cut(0.55, d) - 0.5 * cut(1.0, d);
     float facing = dot(n, normalize(to));
     fire = max(fire, ring * cut(-0.3, facing));
-    /* the far side of a flame still draws her edge in its colour */
+    /* the far side of a flame still draws his edge in its colour */
     glow = max(glow, ring * edge * cut(-0.35, facing));
   }
-  /* paled a little, so that she still reads by the fire */
+  /* paled a little, so that he still reads by the fire */
   c = mix(c, uTone[m * 4] * mix(LAMP, vec3(1), 0.25), fire * (0.22 + 0.36 * uNight));
   c = mix(c, LAMP, glow * (0.45 + 0.25 * uNight));
 
@@ -799,7 +799,7 @@ void main() {
   vMat = int(_tone * 255.0 + 0.5);
   if (_ink < 0.5) { gl_Position = vec4(0.0); return; }
   vec3 away = normalize(wp - uEye);
-  /* a line pushed back behind her soles would sink into the ground */
+  /* a line pushed back behind his soles would sink into the ground */
   float back = mix(-0.05, uBack, smoothstep(0.02, 0.22, wp.y - uFoot));
   vec4 clip = project(wp + away * back);
   vec2 side = (uViewProj * vec4(mat3(modelMatrix) * objectNormal, 0.0)).xy * uScreen;
@@ -838,7 +838,7 @@ export const mage: MakeLayer = async () => {
   body.material = paint;
   body.customDepthMaterial = casterMaterial(paint);
   body.castShadow = true;
-  /* the bones move her far from where her geometry rests */
+  /* the bones move him far from where his geometry rests */
   body.frustumCulled = false;
   body.renderOrder = 1;
 

@@ -450,7 +450,7 @@ export const panorama: MakeLayer = async () => {
   const object = new Group().add(...meshes);
   return {
     object,
-    /* out of sight for good once she is on the road */
+    /* out of sight for good once he is on the road */
     update: ({ at }) => {
       object.visible = at < 0.9;
     },

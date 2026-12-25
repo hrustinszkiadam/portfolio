@@ -339,7 +339,7 @@ function createWind() {
 
 export const air: MakeLayer = () => {
   const paint = spriteMaterial();
-  /* two batches, so that the wind and her circle can be drawn between them */
+  /* two batches, so that the wind and his circle can be drawn between them */
   const scene = createSprites(640, paint);
   const magic = createSprites(128, paint);
   const glows = createGlows(scene);

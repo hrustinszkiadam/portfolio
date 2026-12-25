@@ -148,7 +148,7 @@ export function createGlows(sprites: Sprites) {
     });
   };
 
-  /* when each lantern came alight, for the flare as she passes */
+  /* when each lantern came alight, for the flare as he passes */
   let lit: (number | null)[] | null = null;
   const lamps = (f: Frame, t: number) => {
     const passed = LANTERNS.map(({ z }) => f.d > -z - 1.5);

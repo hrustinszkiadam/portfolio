@@ -889,7 +889,7 @@ function NearHills() {
   );
 }
 
-/* a layer of her own, so her small animations only repaint her */
+/* a layer of his own, so his small animations only repaint him */
 function MageLayer() {
   return (
     <Layer

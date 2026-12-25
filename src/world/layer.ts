@@ -29,7 +29,7 @@ export type Frame = {
   still: boolean;
   /** 1 full detail, less on slow devices. */
   quality: number;
-  /** The slowest devices: the picture comes to rest when she does. */
+  /** The slowest devices: the picture comes to rest when he does. */
   rests: boolean;
   /** The camera is coming round from the lake to the road. */
   turning: boolean;

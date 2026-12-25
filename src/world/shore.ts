@@ -284,8 +284,8 @@ void main() {
   bool portrait = uScreen.y > uScreen.x;
   float dark = smoothstep(0.55, 1.0, uNight);
   vec2 disc = dark < 0.5
-    ? vec2(portrait ? 11.5 : 24.0, portrait ? 16.0 : 9.0)
-    : vec2(portrait ? -8.0 : -13.0, mix(portrait ? 12.0 : 9.0, portrait ? 18.0 : 14.0, uAt / 4.0));
+    ? vec2(portrait ? 11.5 : 24.0, portrait ? 14.5 : 9.0)
+    : vec2(portrait ? -8.0 : -13.0, mix(portrait ? 12.0 : 9.0, 14.0, min(uAt / 4.0, 1.0)));
   show *= smoothstep(3.8, 5.6, length(vec2(b - disc.x, e - disc.y)));
 
   vec2 milk = band(b, e);

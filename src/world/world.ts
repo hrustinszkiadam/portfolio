@@ -54,7 +54,7 @@ const LAYERS: MakeLayer[] = [
   air,
 ];
 
-/* seconds a resting picture is still drawn: after a step, for her hair and cape
+/* seconds a resting picture is still drawn: after a step, for his hair and cape
    to settle, and after wake(), for a spell to run its course */
 const SETTLE = 1.2;
 const SPELL = 7;
@@ -62,7 +62,7 @@ const SPELL = 7;
 export type Placed = { x: number; y: number; scale: number; seen: boolean };
 
 export type World = {
-  /** Walks to `at`, where whole numbers are the stops; she catches up smoothly. */
+  /** Walks to `at`, where whole numbers are the stops; he catches up smoothly. */
   goTo: (at: number, at_once?: boolean) => void;
   setDark: (dark: boolean, at_once?: boolean) => void;
   /** How much of the turn at the start is done: 0 looks back, 1 down the road;
@@ -83,7 +83,7 @@ export type World = {
   dispose: () => void;
 };
 
-/** Puts the camera a few steps behind her, `d` metres along the road. */
+/** Puts the camera a few steps behind him, `d` metres along the road. */
 function follow(
   camera: PerspectiveCamera,
   at: number,
@@ -98,23 +98,23 @@ function follow(
   const back = lerp(lerp(7.2, 9.5, Math.max(rise, end)), 12.5, lake);
   const from = d - back - (portrait ? 1.6 : 0);
   const x = lerp(roadX(from), roadX(d), 0.35);
-  const her = heightAt(roadX(d), -d);
+  const feet = heightAt(roadX(d), -d);
   const here = heightAt(x, -from);
-  const slope = Math.max(here, her - 1.4);
-  /* on the stairs she is far below the camp, which the camera must clear */
-  const land = lerp(slope, Math.max(her, here - 2.5), lake);
+  const slope = Math.max(here, feet - 1.4);
+  /* on the stairs he is far below the camp, which the camera must clear */
+  const land = lerp(slope, Math.max(feet, here - 2.5), lake);
   const up = lerp(lerp(2.5, 4.4, rise) + end * 0.4, 6.8, lake);
   const height = land + up + Math.sin(time * 0.5) * 0.02;
   camera.position.set(x, height, -from);
   const ahead = d + 13;
   const aim =
-    lerp(her, heightAt(roadX(ahead), -ahead), 0.5) + lerp(1.9, 2.4, end);
+    lerp(feet, heightAt(roadX(ahead), -ahead), 0.5) + lerp(1.9, 2.4, end);
   const fov = portrait
     ? lerp(lerp(0.98, 1.08, smooth(0.1, 1, at)), 1.1, lake)
     : lerp(0.72, 0.9, lake);
-  /* metres the sight must drop by, 13 m past her, to keep her above the foot */
+  /* metres the sight must drop by, 13 m past him, to keep him above the foot */
   const tip = () => {
-    const below = Math.atan2(height - her - 0.3, back + (portrait ? 1.6 : 0));
+    const below = Math.atan2(height - feet - 0.3, back + (portrait ? 1.6 : 0));
     const room = Math.atan((0.5 + 0.14 * lake) * 1.85 * Math.tan(fov / 2));
     const down = Math.max(0, below - room) * smooth(4, 4.3, at);
     return Math.tan(down) * (back + 13);
@@ -122,7 +122,7 @@ function follow(
   camera.lookAt(
     lerp(roadX(ahead), roadX(d), 0.45),
     /* level over the water (makeRoom() lifts the horizon instead), tipped
-       down on the stairs so that she stays in the picture */
+       down on the stairs so that he stays in the picture */
     lerp(aim, height - tip(), lake),
     -ahead,
   );
@@ -189,7 +189,7 @@ void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }`,
   return target;
 }
 
-/** Hands the shaders the lamps nearest to her. */
+/** Hands the shaders the lamps nearest to him. */
 function lightLamps(d: number, night: number) {
   const nearest = LAMPLIGHTS.map(({ at: [x, y, z], reach, lit }) => ({
     lamp: [x, y, z, reach * lit(d, night)] as const,

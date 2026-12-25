@@ -1416,7 +1416,7 @@ button {
   .stage {
     opacity: 0;
   }
-  /* the turn takes the first screen and a third, then she walks */
+  /* the turn takes the first screen and a third, then he walks */
   .stop:first-child {
     margin-top: 240svh;
   }
@@ -2062,7 +2062,7 @@ button {
 .walked path {
   vector-effect: non-scaling-stroke;
 }
-/* the places along the road, filled in once she gets there */
+/* the places along the road, filled in once he gets there */
 .waypoint {
   position: absolute;
   top: 0;
