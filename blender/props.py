@@ -49,6 +49,15 @@ def palette(selector):
 
 THEMES = {"day": palette(":root")}
 THEMES["night"] = {**THEMES["day"], **palette(":root[data-theme='night']")}
+# the citadel's own white, blue and silver; the sky tints and hazes them
+THEMES["day"].update({
+    "marble": "#f6f3f2", "marble-shade": "#a4a9d0", "royal": "#3a63c8", "royal-shade": "#253b86",
+    "silver": "#dfe6f4", "silver-shade": "#8f9ac0", "crag": "#9c97bd", "crag-shade": "#66679a",
+})
+THEMES["night"].update({
+    "marble": "#8392bb", "marble-shade": "#48567f", "royal": "#2c4a9c", "royal-shade": "#1a2a60",
+    "silver": "#aebbe0", "silver-shade": "#5f6e9c", "crag": "#47517a", "crag-shade": "#2c345a",
+})
 
 
 def linear(hexc, k=1.0):
@@ -82,6 +91,11 @@ TONES = {
     "shutter": ("slate", "slate-shade"),
     "stone-mark": ("stone-shade", 1.0),
     "ink": ("trunk-shade", 1.0),
+    "marble": ("marble", "marble-shade"),
+    "royal": ("royal", "royal-shade"),
+    "silver": ("silver", "silver-shade"),
+    "crag": ("crag", "crag-shade"),
+    "deep": ("royal-shade", 0.55),
 }
 # painted with dabs: tones from dark to light, and the light levels between them
 MASSES = {
@@ -726,8 +740,184 @@ def peaks():
     ob.data.attributes.new("snow", "FLOAT", "FACE").data.foreach_set("value", snow)
 
 
+def chunk(name, x, y, z0, z1, rx, ry, seed, key="crag", lean=0.0):
+    """A faceted rock: the hull of jittered rings, narrowing upwards."""
+    r = np.random.default_rng(seed)
+    bm = bmesh.new()
+    for t, k in ((0, 1.0), (0.45, 0.8), (0.8, 0.66), (1, 0.5)):
+        for i in range(7):
+            a = (i + r.uniform(-0.3, 0.3)) / 7 * 2 * math.pi
+            s = k * r.uniform(0.8, 1.15)
+            h = z0 + (z1 - z0) * t + (r.uniform(-7, 3) if 0 < t else 0)
+            bm.verts.new((x + lean * t + cos(a) * rx * s, y + sin(a) * ry * s, h))
+    hull = bmesh.ops.convex_hull(bm, input=bm.verts)
+    bmesh.ops.delete(bm, geom=list({v for v in hull["geom_interior"] if isinstance(v, bmesh.types.BMVert)}), context="VERTS")
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return obj(name, bm, key)
+
+
+def arch_points(x, z, w, pointed=1.0, n=8):
+    """The head of an arch from its right springing to its left one."""
+    return [
+        (x + cos(math.pi * k / (2 * n)) * w / 2, z + sin(math.pi * k / (2 * n)) * w / 2 * pointed)
+        for k in range(2 * n + 1)
+    ]
+
+
+def arcade(name, x0, x1, n, z0, spring, top, y0, y1, key, pier=0.24):
+    """A wall standing on n open arches."""
+    w = (x1 - x0) / n
+    for i in range(n):
+        a, b = x0 + i * w, x0 + (i + 1) * w
+        half = w * (1 - pier) / 2
+        mid = (a + b) / 2
+        head = arch_points(mid, spring, half * 2, 1.15)
+        prism(f"{name}-{i}", [(a, z0), (mid - half, z0), *head[::-1], (mid + half, z0), (b, z0), (b, top), (a, top)], "y", y0, y1, key)
+
+
+def crenels(name, x0, x1, y, z, key, step=9.0):
+    n = max(2, int((x1 - x0) / step))
+    for i in range(n):
+        a = x0 + (x1 - x0) * i / n
+        box(f"{name}-m{i}", a, a + (x1 - x0) / n * 0.55, y, y + 3, z - 0.5, z + 5.5, key)
+
+
+def curtain(name, x0, x1, y, z0, z1, key="marble"):
+    """A wall with a lip, merlons and stepped buttresses."""
+    box(name, x0, x1, y, y + 12, z0, z1, key)
+    box(f"{name}-lip", x0 - 1.5, x1 + 1.5, y - 2.5, y + 12, z1 - 4, z1, key)
+    crenels(name, x0, x1, y - 2.5, z1, key)
+    n = max(1, int((x1 - x0) / 27))
+    for i in range(n):
+        a = x0 + (x1 - x0) * (i + 0.5) / n
+        prism(f"{name}-b{i}", [(y - 9, z0), (y + 1, z0), (y + 1, z1 - 8), (y - 3, z1 - 16), (y - 3, z0 + (z1 - z0) * 0.45), (y - 9, z0 + (z1 - z0) * 0.3)], "x", a - 3, a + 3, key)
+
+
+def spired(name, x, y, r, z0, z1, roof, lamps=()):
+    """A round tower, its corbelled head, a tall pointed roof and a finial."""
+    cylinder(name, x, y, r, z0, z1, "marble", seg=20)
+    cylinder(f"{name}-ring", x, y, r * 1.08, z1 - r * 1.7, z1 - r * 1.45, "marble", seg=20)
+    cylinder(f"{name}-corbel", x, y, r, z1 - r * 0.7, z1 - r * 0.25, "marble", taper=1.24, seg=20)
+    cylinder(f"{name}-head", x, y, r * 1.24, z1 - r * 0.25, z1 + r * 0.35, "marble", seg=20)
+    cylinder(f"{name}-skirt", x, y, r * 1.42, z1 + r * 0.35, z1 + r * 0.35 + roof * 0.14, "royal", taper=0.62, seg=20)
+    cone(f"{name}-roof", x, y, r * 0.9, z1 + r * 0.35 + roof * 0.13, roof * 0.87, "royal", seg=20)
+    tip = z1 + r * 0.35 + roof
+    cylinder(f"{name}-pin", x, y, 0.9, tip - 5, tip + 8, "silver", seg=6)
+    for i, (z, h) in enumerate(lamps):
+        on_tower(window(f"{name}-w{i}", 0, z, max(3.6, r * 0.34), h, r, turn=0), x, y, 0.22 if i % 2 else -0.12)
+    return tip
+
+
+def rose(x, z, r, y):
+    def disc(name, rad, depth, key):
+        pts = [(x + cos(2 * math.pi * k / 32) * rad, z + sin(2 * math.pi * k / 32) * rad) for k in range(32)]
+        return prism(name, pts, "y", y - depth, y + 1, key)
+
+    disc("rose-frame", r * 1.28, 1.2, "silver")
+    CURRENT["lights"].append(disc("rose", r, 2.0, "glass"))
+    for k in range(4):
+        a = math.pi * k / 4
+        u, v = Vector((cos(a), sin(a))), Vector((-sin(a), cos(a))) * 0.9
+        o = Vector((x, z))
+        prism(f"rose-spoke{k}", [tuple(o + u * r + v), tuple(o - u * r + v), tuple(o - u * r - v), tuple(o + u * r - v)], "y", y - 2.8, y, "silver")
+    disc("rose-hub", r * 0.24, 3.4, "silver")
+
+
+def citadel():
+    """The end of the road, seen across the lake: a causeway to a gatehouse, two
+    tiers of walls up a spur, a great hall and a keep with its spire."""
+    p = prop("citadel")
+    p["anchor"] = (0, 0)
+    p["view"] = (0, 7)
+
+    # the spur: large planes first, then the needle that carries the outwork
+    for i, (x, y, z1, rx, ry, lean) in enumerate((
+        (-70, 34, 90, 62, 34, 8), (-8, 44, 124, 82, 42, 6), (70, 50, 158, 86, 44, -6), (132, 34, 112, 58, 34, -8),
+        (-48, 10, 68, 40, 24, 4), (30, 8, 82, 52, 26, -3), (104, 4, 62, 44, 24, 4), (192, 24, 104, 24, 20, -2),
+        (162, 12, 58, 36, 22, -6), (-112, 16, 56, 30, 22, 0),
+    )):
+        chunk(f"rock-{i}", x, y, -8, z1, rx, ry, 30 + i, lean=lean)
+
+    # crags in front, which the walls grow out of
+    for i, (x, y, z1, rx, ry, lean) in enumerate((
+        (-102, -6, 62, 30, 14, 5), (-60, -8, 58, 26, 12, -4), (-22, -8, 74, 24, 12, 6), (24, -16, 56, 34, 13, -3),
+        (66, -18, 66, 28, 12, 5), (112, -12, 54, 30, 14, -5), (140, -2, 72, 22, 12, 3),
+    )):
+        chunk(f"crag-{i}", x, y, -8, z1, rx, ry, 60 + i, lean=lean)
+
+    # the causeway, striding in over the valley
+    arcade("causeway", -232, -118, 4, -8, 48, 80, -2, 10, "marble")
+    box("causeway-deck", -236, -114, -4, 12, 79, 84, "marble")
+    for i in range(5):
+        x = -232 + i * 28.5
+        box(f"causeway-pier{i}", x - 3.6, x + 3.6, -6, 0, -8, 88, "marble")
+        cone(f"causeway-cap{i}", x, -3, 4.6, 88, 9, "royal", seg=4, turn=math.pi / 4)
+
+    # the gatehouse
+    box("gate", -122, -82, -4, 18, 40, 114, "marble")
+    crenels("gate", -122, -82, -5, 114, "marble", 8)
+    prism("gate-gable", [(-113, 113), (-91, 113), (-102, 134)], "y", -5, 8, "royal")
+    window("gate-door", -102, 84, 15, 23, -4, lit=False, key="deep")
+    window("gate-lamp", -102, 103, 5, 7, -5)
+    spired("gate-l", -124, -4, 9.5, 36, 122, 40, ((100, 9),))
+    spired("gate-r", -80, -6, 11.5, 30, 140, 52, ((116, 10), (90, 9)))
+
+    # the lower ward
+    curtain("ward", -74, 6, 2, 46, 112)
+    curtain("ward-r", 6, 104, -6, 40, 100)
+    curtain("ward-e", 104, 148, 6, 50, 120)
+    spired("mid", 4, -6, 10, 40, 138, 46, ((112, 11), (84, 9)))
+    spired("bastion", 106, -6, 16, 30, 134, 48, ((108, 12), (78, 10)))
+    spired("east", 148, 6, 8, 50, 154, 44, ((130, 9),))
+    for i, x in enumerate((-58, -42, -26, 26, 44, 62, 80)):
+        window(f"ward-w{i}", x, 78 if x < 0 else 68, 5, 11, 2 if x < 0 else -6)
+
+    # the outwork on its needle, and the bridge to it
+    arcade("skyway", 150, 190, 2, 76, 100, 118, 14, 20, "marble", 0.2)
+    spired("outwork", 193, 18, 10.5, 80, 152, 56, ((128, 11),))
+    spired("outwork-s", 206, 16, 4.5, 90, 134, 26)
+
+    # the upper ward
+    curtain("upper", -52, 2, 24, 100, 160)
+    curtain("upper-r", 90, 130, 28, 110, 172)
+    spired("west", -54, 24, 12, 96, 190, 66, ((164, 12), (136, 11)))
+    spired("west-s", -34, 30, 6, 120, 196, 38, ((174, 8),))
+    for i, x in enumerate((-30, -16, -2)):
+        window(f"upper-w{i}", x, 128, 6, 14, 24)
+
+    # the great hall, its gable and rose towards the road
+    x0, x1, m, eave, ridge = 6, 78, 42, 184, 236
+    prism("hall", [(x0, 90), (x1, 90), (x1, eave), (m, ridge), (x0, eave)], "y", 10, 40, "marble")
+    for side, e in ((-1, x0 - 5), (1, x1 + 5)):
+        ez = ridge + 3 - abs(m - e) * (ridge - eave) / (m - x0)
+        slab(f"hall-roof{side}", [(e, 8, ez), (m, 8, ridge + 3), (m, 46, ridge + 3), (e, 46, ez)], 5, "royal")
+    rose(m, 179, 17, 10)
+    for i, x in enumerate((22, 34, 50, 62)):
+        window(f"hall-w{i}", x, 120, 6.5, 30, 10)
+    for i, x in enumerate((x0, x1)):
+        box(f"hall-pier{i}", x - 4, x + 4, 4, 14, 90, 196, "marble")
+        cone(f"hall-pinnacle{i}", x, 9, 5.6, 196, 28, "royal", seg=8)
+
+    # the keep, its crown of turrets and the great spire
+    cylinder("keep-foot", 74, 44, 25, 110, 222, "marble", taper=0.86, seg=28)
+    for i, a in enumerate((-2.5, -1.75, -0.95, -0.3)):
+        x, y = 74 + cos(a) * 24, 44 + sin(a) * 24
+        cylinder(f"keep-rib{i}", x, y, 3.6, 110, 222, "marble", taper=0.7, seg=8)
+        cone(f"keep-rib-cap{i}", x + (74 - x) * 0.08, y, 4, 222, 18, "royal", seg=8)
+    spired("keep", 74, 44, 17, 200, 290, 108, ((232, 17), (262, 14)))
+    for i, (dx, dy, top) in enumerate(((-21, -6, 296), (19, -10, 280), (13, 18, 306))):
+        cylinder(f"crown{i}-stem", 74 + dx, 44 + dy, 2.2, 254, 268, "marble", taper=2.6, seg=10)
+        spired(f"crown{i}", 74 + dx, 44 + dy, 5.6, 266, top, 34, ((top - 15, 8),))
+    spired("companion", 115, 40, 9.5, 130, 268, 60, ((240, 11), (208, 11), (184, 10)))
+    tube("flyer", [(112, 40, 214), (102, 42, 232), (89, 44, 238)], [3, 2.4, 2.4], "marble", seg=6, n=8)
+
+    for i, (x, z) in enumerate(((74, 420), (-54, 283))):
+        prism(f"banner{i}", [(x + 0.8, z), (x + 22, z - 3), (x + 14, z - 6), (x + 22, z - 10), (x + 0.8, z - 9)], "y", 43 if i == 0 else 23, 44 if i == 0 else 24, "royal")
+
+
 BUILD = {
     "castle": castle,
+    "citadel": citadel,
     "inn": inn,
     "village": village,
     "boat": boat,
@@ -758,6 +948,10 @@ LIGHT = {
     "day": Vector((0.85, 0.5, -0.45)),
     "night": Vector((-0.6, 0.45, -0.75)),
 }
+# the sunset it is seen against stands to its right, the moon to its left
+OWN_LIGHT = {
+    "citadel": {"day": Vector((-0.8, 0.45, -0.4)), "night": Vector((0.75, 0.45, -0.5))},
+}
 
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
 cam.data.type = "ORTHO"
@@ -766,7 +960,7 @@ scene.camera = cam
 
 # pixels per viewBox unit: sharp on a 3x phone, less for the far and the large
 PPU = 3
-COARSE = {"cloud-left": 2, "cloud-right": 2, "peaks": 2}
+COARSE = {"cloud-left": 2, "cloud-right": 2, "peaks": 2, "citadel": 2.5}
 
 for build in BUILD.values():
     build()
@@ -838,9 +1032,13 @@ for name in BUILD:
     }
     for theme in THEMES:
         paint(theme)
-        sun.rotation_euler = LIGHT[theme].to_track_quat("-Z", "Y").to_euler()
+        sun.rotation_euler = OWN_LIGHT.get(name, LIGHT)[theme].to_track_quat("-Z", "Y").to_euler()
         scene.render.filepath = os.path.join(OUT, f"{name}-{theme}.webp")
         bpy.ops.render.render(write_still=True)
+    if name == "citadel":
+        # only the road's sky shows it, so the landscape needs no entry
+        print("PROP", name, scene.render.resolution_x, scene.render.resolution_y)
+        continue
     data = json.load(open(JSON)) if os.path.exists(JSON) else {}
     data[name] = entry
     json.dump(data, open(JSON, "w"), indent=2)

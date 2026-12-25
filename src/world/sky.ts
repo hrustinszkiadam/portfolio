@@ -8,8 +8,8 @@ import {
   Vector4,
 } from 'three';
 import clouds from '../assets/clouds.webp?url';
-import castleDay from '../assets/props/castle-day.webp?url';
-import castleNight from '../assets/props/castle-night.webp?url';
+import castleDay from '../assets/props/citadel-day.webp?url';
+import castleNight from '../assets/props/citadel-night.webp?url';
 import { DRAGON } from '../components/dragon';
 import { picture } from './assets';
 import { celMaterial } from './cel';
@@ -87,6 +87,24 @@ function dragonTexture() {
   return texture;
 }
 
+/* where the citadel stands and how large, shared with its reflection; needs
+   noise() and uAt */
+export const CITADEL = `
+const float CASTLE_ASPECT = 1140.0 / 1078.0;
+float castleAt() { return uScreen.y > uScreen.x ? 0.5 : 5.0; }
+float castleTall() { return mix(6.5, 17.2, smoothstep(1.0, 4.0, uAt)); }
+float castleFoot(float tall) { return 2.35 - tall * 0.07; }
+/* the ridge under it, low on the left where the causeway crosses the valley */
+float cragTop(float b) {
+  float k = castleTall() / 17.2;
+  float db = (b - castleAt()) / k;
+  float top = mix(1.6, 2.6, smoothstep(-6.5, -4.0, db))
+    - max(-db - 10.0, 0.0) * 0.45 - max(db - 9.0, 0.0) * 0.4;
+  return top + (noise(vec2(b * 0.75, 4.0)) - 0.5) * 1.1
+    + (noise(vec2(b * 2.6, 11.0)) - 0.5) * 0.3;
+}
+`;
+
 const VERTEX = `
 out vec3 ray;
 void main() {
@@ -133,7 +151,7 @@ float segment(vec2 p, vec2 a, vec2 b) {
   return length(q - s * clamp(dot(q, s) / dot(s, s), 0.0, 1.0));
 }
 
-const float CASTLE_AT = 2.0;
+${CITADEL}
 
 float toward(float light, float bearing) {
   return sin(radians(light - bearing)) < 0.0 ? -1.0 : 1.0;
@@ -375,7 +393,7 @@ vec3 summit(vec3 c, float b, float e, float id, float jag) {
   float at = (id + 0.2 + 0.6 * hash(vec2(id, 1.0))) * 11.0;
   float high = 3.0 + 5.0 * hash(vec2(id, 2.0)) - 0.5 * hash(vec2(id, 9.0));
   /* a saddle, so the castle stands against the sky */
-  high *= 1.0 - 0.42 * exp(-pow((at - CASTLE_AT) / 9.0, 2.0));
+  high *= 1.0 - 0.42 * exp(-pow((at - castleAt()) / 12.0, 2.0));
   float slope = 0.56 + 0.36 * hash(vec2(id, 5.0));
   /* measured from the summit's own side of the circle */
   b = at + turn(b - at);
@@ -413,7 +431,7 @@ float wood(float b, int layer) {
   return (0.35 + crown * (0.3 + 0.6 * hash(vec2(floor(x), 4.0)))) * patchy;
 }
 float shelf(float b) {
-  return 1.0 - smoothstep(3.0, 8.5, abs(b - CASTLE_AT));
+  return 1.0 - smoothstep(9.0, 14.0, abs(b - castleAt()));
 }
 float slopes(float b, int layer) {
   if (layer == 0) return mix(0.2 + 2.6 * noise(vec2(b * 0.085, 1.0)), 0.3, shelf(b));
@@ -427,32 +445,37 @@ float hills(float b, int layer) {
 }
 float footWave(float b, int layer) { return 0.3 * sin(b * 0.33 + float(layer) * 2.0); }
 
-/* the rock the castle stands on: two faces and a cleft */
+/* the rock the castle stands on: a row of lit and shaded faces */
 vec3 cragFace(float db, float e, float toSun) {
   vec3 shade = mix(RIDGE_FAR, RIDGE_NEAR, 0.6);
-  float spine = (2.35 - e) * 0.5 * -toSun + (lin(e * 2.2) - 0.5) * 1.1;
-  vec3 tone = mix(shade, mix(RIDGE_FAR, SKY_EDGE, 0.3), over((db - spine) * toSun));
-  float down = 2.15 - e;
-  float cleft = down * 0.24 - abs(db - spine + toSun * (0.5 + down * 0.3) - (lin(e * 3.1) - 0.5) * 0.5);
-  return mix(tone, mix(shade, INK, 0.2), over(cleft) * step(0.0, down));
+  /* faces of uneven width, each slanting its own way down the rock */
+  float x = (db - toSun * (2.6 - e) * 0.7) * 0.34 + 0.2 * sin(db * 1.3)
+    + (lin(e * 2.6 + db * 0.4) - 0.5) * 0.14;
+  float id = floor(x);
+  float split = 0.3 + 0.5 * hash(vec2(id, 4.0))
+    + (2.6 - e) * (hash(vec2(id, 7.0)) - 0.5) * 0.7 + (lin(e * 2.2 + id) - 0.5) * 0.2;
+  float sunward = over((fract(x) - split) * toSun * 2.9);
+  float cleft = over(0.08 - abs(fract(x) - split + toSun * 0.2) - (e - 1.2) * 0.04);
+  vec3 tone = mix(shade, mix(RIDGE_FAR, SKY_EDGE, 0.22), sunward);
+  return mix(tone, mix(shade, INK, 0.18), cleft);
 }
-/* its flat top, and a few trees */
+/* the ridge, and a few trees */
 vec3 crag(vec3 c, float b, float e) {
   if (e > 3.6) return c;
-  float db = b - CASTLE_AT;
-  float top = 2.35 - max(abs(db) - 3.4, 0.0) * 0.8 + (lin(b * 1.3) - 0.5) * 0.3;
-  float a = over(top - e);
+  float db = b - castleAt();
+  float a = over(cragTop(b) - e);
 #define CRAG(toSun) cragFace(db, e, toSun)
-  if (a > 0.0) c = mix(c, BY_LIGHT(CRAG, CASTLE_AT), a);
+  if (a > 0.0) c = mix(c, BY_LIGHT(CRAG, castleAt()), a);
   /* x: offset from the castle, y: crown radius */
   const vec2 TREES[7] = vec2[](
-    vec2(-3.7, 0.3), vec2(-3.15, 0.46), vec2(-2.6, 0.32), vec2(-1.5, 0.2),
-    vec2(2.5, 0.28), vec2(3.05, 0.48), vec2(3.6, 0.32));
-  float grown = mix(0.7, 1.0, smoothstep(0.0, 4.0, uAt));
+    vec2(-10.6, 0.4), vec2(-9.8, 0.56), vec2(-5.3, 0.3), vec2(-4.6, 0.42),
+    vec2(8.4, 0.34), vec2(9.2, 0.55), vec2(10.1, 0.38));
+  float grown = mix(0.6, 1.0, smoothstep(0.0, 4.0, uAt));
+  float k = castleTall() / 17.2;
   float crowns = -1.0;
   for (int i = 0; i < 7; i++) {
     float r = TREES[i].y * grown;
-    vec2 p = vec2(db - TREES[i].x * grown, (e - 2.25 - r * 0.6) * 0.82);
+    vec2 p = vec2(db - TREES[i].x * k, (e - cragTop(castleAt() + TREES[i].x * k) + 0.15 - r * 0.6) * 0.82);
     crowns = max(crowns, r - length(p) + (lin(b * 5.0 + e * 4.0) - 0.5) * 0.1);
   }
   vec3 shade = mix(RIDGE_FAR, RIDGE_NEAR, 0.6);
@@ -485,28 +508,26 @@ vec3 ridge(vec3 c, float b, float e, int layer) {
 }
 
 vec3 castle(vec3 c, float b, float e) {
-  float near = smoothstep(0.0, 4.0, uAt);
-  float tall = mix(4.8, 10.6, near);
-  float wide = tall * 391.0 / 606.0;
-  vec2 uv = vec2((b - CASTLE_AT) / wide + 0.5, 1.0 - (e - (2.3 - tall * 0.27)) / tall);
+  float near = smoothstep(1.0, 4.0, uAt);
+  float tall = castleTall();
+  vec2 uv = vec2((b - castleAt()) / (tall * CASTLE_ASPECT) + 0.5, 1.0 - (e - castleFoot(tall)) / tall);
   if (any(greaterThan(abs(uv - 0.5), vec2(0.5)))) return c;
-  float lod = log2(max(606.0 * px / tall, 1.0));
-  /* the day picture is lit from the left, so it is mirrored once the light has turned */
-  vec2 dayUv = vec2(uAt > 3.3 ? 1.0 - uv.x : uv.x, uv.y);
-  vec4 day = textureLod(uCastleDay, dayUv, lod);
+  float lod = log2(max(1078.0 * px / tall, 1.0));
+  vec4 day = textureLod(uCastleDay, uv, lod);
   /* sampled like the day one, so a theme fade never shows two silhouettes */
-  vec4 night = textureLod(uCastleNight, dayUv, lod);
+  vec4 night = textureLod(uCastleNight, uv, lod);
   vec4 paint = mix(day, night, uDark);
   if (paint.a <= 0.01) return c;
   vec3 tone = paint.rgb / paint.a;
   tone *= mix(TINT_LIT, vec3(1.0), uDark);
-  tone = mix(tone, RIDGE_FAR, mix(0.3, 0.16, near));
+  tone = mix(tone, RIDGE_FAR, mix(0.32, 0.1, near));
   /* a step of haze round the foot of the walls */
-  tone = mix(tone, mix(SKY_LOW, RIDGE_FAR, 0.5), 0.4 * over(2.35 + tall * 0.11 - e));
+  /* its foot takes the ridge's colour, so it grows out of the rock */
+  float seam = cragTop(b) + tall * 0.05 + (lin(b * 1.7) - 0.5) * 0.9;
+  tone = mix(tone, mix(RIDGE_FAR, RIDGE_NEAR, 0.45), 0.55 * over(seam - e));
   /* its windows light up as the day ends */
   vec3 lamp = night.rgb / max(night.a, 0.01);
-  float window = smoothstep(0.82, 0.9, lamp.r) * (1.0 - smoothstep(0.55, 0.65, lamp.b))
-    * step(0.2, uv.y);
+  float window = smoothstep(0.82, 0.9, lamp.r) * (1.0 - smoothstep(0.55, 0.65, lamp.b));
   float evening = max(uDark, smoothstep(2.6, 3.8, uAt));
   tone = mix(tone, LAMP * 1.12, window * evening);
   return mix(c, tone, paint.a);
@@ -536,8 +557,8 @@ void main() {
   flatPx = degrees(2.0 / (f * uScreen.y));
   /* a narrow screen pulls the sun and moon into view, and the sun clear of the clouds */
   bool portrait = uScreen.y > uScreen.x;
-  sunAt = portrait ? 9.0 : 24.0;
-  moonAt = portrait ? -3.0 : -12.0;
+  sunAt = portrait ? 11.5 : 24.0;
+  moonAt = portrait ? -8.0 : -13.0;
   dayAt = mix(-100.0, sunAt, smoothstep(3.1, 3.5, uAt));
   nightAt = moonAt;
   skyAt = mix(dayAt, nightAt, uDark);
@@ -548,9 +569,9 @@ void main() {
   air += (hash(gl_FragCoord.xy) - 0.5) / 255.0;
   vec3 c = air;
   if (e > -2.0) {
-    float sunHigh = mix(30.0, portrait ? 14.0 : 9.0, smoothstep(3.0, 4.0, uAt));
+    float sunHigh = mix(30.0, portrait ? 16.0 : 9.0, smoothstep(3.0, 4.0, uAt));
     vec2 toDisc = onScreen(sunAt, sunHigh);
-    vec2 toMoon = onScreen(moonAt, mix(9.0, 14.0, uAt / 4.0));
+    vec2 toMoon = onScreen(moonAt, mix(portrait ? 12.0 : 9.0, portrait ? 18.0 : 14.0, uAt / 4.0));
     /* none round the sun while it is up, nor behind the moon */
     float clear = 1.0;
     if (length(toDisc) < 9.0) clear = smoothstep(0.5, 1.0, uDark);

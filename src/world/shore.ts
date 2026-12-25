@@ -8,8 +8,9 @@ import {
   Mesh,
   Vector3,
 } from 'three';
-import castleDay from '../assets/props/castle-day.webp?url';
-import castleNight from '../assets/props/castle-night.webp?url';
+import castleDay from '../assets/props/citadel-day.webp?url';
+import castleNight from '../assets/props/citadel-night.webp?url';
+import { CITADEL } from './sky';
 import { picture } from './assets';
 import { celMaterial } from './cel';
 import type { MakeLayer } from './layer';
@@ -64,6 +65,7 @@ uniform float uClock;
 uniform float uDark;
 ${BAND}
 float turn(float angle) { return mod(angle + 180.0, 360.0) - 180.0; }
+${CITADEL}
 
 void main() {
   vec3 ray = wp - uEye;
@@ -102,26 +104,23 @@ void main() {
   c = mix(c, mix(RIDGE_NEAR, RIDGE_FAR, 0.45), 1.0 - cut(max(low + edge, 0.25), above + wob * 0.8));
 
   /* the castle, sampled as the sky draws it, mirrored about the water line */
-  float tall = mix(4.8, 10.6, smoothstep(0.0, 4.0, uAt));
-  float wide = tall * 391.0 / 606.0;
+  float tall = castleTall();
   float seen = e + wob * 0.7 - 2.0 * edge;
   /* the rock the castle stands on hides its foot, as in the sky */
-  float side = max(abs(b - 2.0) - 3.4, 0.0);
-  float rock = 2.35 - side * 0.8 + (noise(vec2(b * 1.3, 4.0)) - 0.5) * 0.3;
+  float rock = cragTop(b);
   c = mix(c, mix(RIDGE_FAR, RIDGE_NEAR, 0.45), (1.0 - cut(rock, seen)) * cut(0.3, rock));
   /* rows slide over one another, as the ripples pass */
   float row = sin(e * 11.0 + uClock * 1.3 + noise(vec2(e * 3.0, 2.0)) * 6.0);
-  vec2 uv = vec2((b - 2.0 + row * 0.22) / wide + 0.5,
-                 1.0 - (seen - (2.3 - tall * 0.27)) / tall);
+  vec2 uv = vec2((b - castleAt() + row * 0.22) / (tall * CASTLE_ASPECT) + 0.5,
+                 1.0 - (seen - castleFoot(tall)) / tall);
   if (seen > rock && all(lessThan(abs(uv - 0.5), vec2(0.5)))) {
-    vec2 flip = vec2(uAt > 3.3 ? 1.0 - uv.x : uv.x, uv.y);
-    float lod = log2(max(606.0 * fwidth(e) / tall, 1.0));
-    vec4 paint = mix(textureLod(uCastleDay, flip, lod), textureLod(uCastleNight, flip, lod), uDark);
-    vec3 tone = mix(paint.rgb / max(paint.a, 0.01), RIDGE_FAR, 0.45);
-    vec3 lamp = textureLod(uCastleNight, flip, lod).rgb;
+    float lod = log2(max(1078.0 * fwidth(e) / tall, 1.0));
+    vec4 paint = mix(textureLod(uCastleDay, uv, lod), textureLod(uCastleNight, uv, lod), uDark);
+    vec3 tone = mix(paint.rgb / max(paint.a, 0.01), RIDGE_FAR, 0.3);
+    vec3 lamp = textureLod(uCastleNight, uv, lod).rgb;
     float window = smoothstep(0.75, 0.9, lamp.r) * (1.0 - smoothstep(0.55, 0.65, lamp.b));
     tone = mix(tone, LAMP, window);
-    c = mix(c, tone, paint.a * (row < -0.55 ? 0.2 : 0.7));
+    c = mix(c, tone, paint.a * (row < -0.55 ? 0.25 : 0.85));
   }
 
   /* the water's own depth of colour */
@@ -129,7 +128,7 @@ void main() {
 
   /* a broken path of light under the sun or the moon */
   float dusk = 1.0 - smoothstep(0.0, 0.5, uDark);
-  float at = uDark < 0.5 ? (portrait ? 9.0 : 24.0) : (portrait ? -3.0 : -12.0);
+  float at = uDark < 0.5 ? (portrait ? 11.5 : 24.0) : (portrait ? -8.0 : -13.0);
   float spread = 0.5 + min(e, 16.0) * 0.09;
   float dash = noise(vec2(b * 1.6, e * 4.5 - uClock * 0.7));
   float path = 1.0 - smoothstep(0.3, 1.0, abs(turn(b - at)) / spread);
@@ -285,8 +284,8 @@ void main() {
   bool portrait = uScreen.y > uScreen.x;
   float dark = smoothstep(0.55, 1.0, uNight);
   vec2 disc = dark < 0.5
-    ? vec2(portrait ? 9.0 : 24.0, portrait ? 14.0 : 9.0)
-    : vec2(portrait ? -3.0 : -12.0, mix(9.0, 14.0, uAt / 4.0));
+    ? vec2(portrait ? 11.5 : 24.0, portrait ? 16.0 : 9.0)
+    : vec2(portrait ? -8.0 : -13.0, mix(portrait ? 12.0 : 9.0, portrait ? 18.0 : 14.0, uAt / 4.0));
   show *= smoothstep(3.8, 5.6, length(vec2(b - disc.x, e - disc.y)));
 
   vec2 milk = band(b, e);
