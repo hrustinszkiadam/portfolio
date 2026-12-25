@@ -1,8 +1,8 @@
 import type { CSSProperties } from 'react';
 
 /*
- * An elf mage, after Frieren: by day she casts her flower-field spell, by night
- * she sleeps against the old tree. Drawn in her own units (about 100 tall, feet
+ * A travelling mage with a lantern: by day he sends its lights out over the lake,
+ * by night he sleeps against the old tree. Drawn in his own units (about 100 tall, feet
  * at the origin) and scaled into the scene.
  */
 
@@ -85,17 +85,17 @@ function Staff({
       <Limb
         d={`M${fromHead(0)}L${fromHead(2.2)}`}
         w={2.6}
-        tone='gold'
+        tone='silver'
       />
       <Limb
         d={`M${fromHead(4.4)}L${fromHead(5.6)}`}
         w={2.3}
-        tone='gold'
+        tone='silver'
       />
       <Limb
         d={`M${fromFoot(0)}L${fromFoot(1.6)}`}
         w={2.2}
-        tone='gold'
+        tone='silver'
       />
     </>
   );
@@ -132,7 +132,7 @@ function Sparkle({ x, y, r }: { x: number; y: number; r: number }) {
         x={x}
         y={y}
         r={r2(r * 1.6)}
-        tone='moonweed'
+        tone='spark-edge'
       />
       <Glint
         x={x}
@@ -162,82 +162,62 @@ function StaffHead({
         className='mage-glow'
         style={{ '--g': glow } as CSSProperties}
       />
-      <Shape
-        d={`M${x - 1.6} ${y + 4.6}Q${x - 6.4} ${y + 3.6} ${x - 6.6} ${y - 1.4}Q${x - 5} ${y + 1.4} ${x - 3} ${y + 2.4}Z`}
-        tone='gold'
-        w={0.45}
-      />
-      <Shape
-        d={`M${x + 1.6} ${y + 4.6}Q${x + 6.4} ${y + 3.6} ${x + 6.6} ${y - 1.4}Q${x + 5} ${y + 1.4} ${x + 3} ${y + 2.4}Z`}
-        tone='gold'
-        w={0.45}
-      />
-      <circle
-        cx={x}
-        cy={y}
-        r='4'
-        fill='none'
-        stroke={c('line')}
-        strokeWidth='2.5'
-      />
-      <circle
-        cx={x}
-        cy={y}
-        r='4'
-        fill='none'
-        stroke={c('gold')}
-        strokeWidth='1.3'
-      />
-      <Shape
-        d={`M${x - 1.4} ${y + 3.8}L${x} ${y + 6.6}L${x + 1.4} ${y + 3.8}Z`}
-        tone='gold'
-        w={0.4}
-      />
-      <circle
-        cx={x}
-        cy={y}
-        r='2.2'
-        style={fill('gem')}
-        stroke={c('line')}
-        strokeWidth='0.45'
-      />
-      <circle
-        cx={x - 0.7}
-        cy={y - 0.8}
-        r='0.6'
-        fill='#fff'
-        opacity='0.85'
+      <Limb
+        d={`M${x} ${y + 6}C${x - 1} ${y - 1} ${x + 1} ${y - 6} ${x + 4.6} ${y - 5.4}C${x + 8} ${y - 4.6} ${x + 7.6} ${y + 0.6} ${x + 4.4} ${y + 0.4}`}
+        w={1.7}
+        tone='wand'
       />
     </g>
   );
 }
 
-function TwinTails() {
+/** The end of his scarf, blown back. */
+function Scarf() {
   return (
     <>
-      <g transform='rotate(16 9.6 -81)'>
-        <Shape
-          d='M9.8 -82C12.6 -78 13.2 -72 12.8 -66C12.4 -60 13 -54.4 14.4 -49.6C11.8 -51 10.4 -53.4 9.6 -56C9 -61.4 8.8 -67 8.8 -72C8.8 -76 8.4 -79 7.6 -81Z'
-          tone='hair'
-        />
-        <Line
-          d='M11 -76Q11.4 -66 11.4 -58'
-          tone='hair-shade'
-          w={0.45}
-        />
-      </g>
-      <g transform='rotate(22 -9.4 -81)'>
-        <Shape
-          d='M-9.6 -82C-12.4 -78 -13 -72 -12.6 -66C-12.2 -60 -12.8 -54.4 -14.2 -49.6C-11.6 -51 -10.2 -53.4 -9.4 -56C-8.8 -61.4 -8.6 -67 -8.6 -72C-8.6 -76 -8.2 -79 -7.4 -81Z'
-          tone='hair'
-        />
-        <Line
-          d='M-10.8 -76Q-11.2 -66 -11.2 -58'
-          tone='hair-shade'
-          w={0.45}
-        />
-      </g>
+      <Shape
+        d='M-1 -80C-7 -80 -11 -77 -14.4 -72C-17.4 -67.6 -21 -66 -26.4 -66.6L-23.6 -61.6L-27 -58.4C-20 -58 -14.6 -61 -10.8 -66.6C-7.8 -71 -4 -73.6 1 -74.6Z'
+        tone='scarf'
+      />
+      <Line
+        d='M-3 -77.4Q-9.4 -75.6 -13.4 -69.6Q-17 -64.6 -22.4 -63.6'
+        tone='silver'
+        w={0.6}
+      />
     </>
+  );
+}
+
+function Lantern({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <circle
+        cy='-6'
+        r='13'
+        fill='url(#mage-glow)'
+        className='mage-glow'
+        style={{ '--g': 0.8 } as CSSProperties}
+      />
+      <Limb
+        d='M-2.8 -10.6Q-2.8 -14.6 0 -14.6Q2.8 -14.6 2.8 -10.6'
+        w={0.8}
+        tone='iron'
+      />
+      <Shape
+        d='M-3 -9.6L3 -9.6L3 -2L-3 -2Z'
+        tone='lamp'
+      />
+      <Shape
+        d='M0 -12.6L4.6 -9.2L-4.6 -9.2ZM-4 -2.4L4 -2.4L4.4 0L-4.4 0Z'
+        tone='iron'
+        w={0.5}
+      />
+      <Line
+        d='M0 -9.2L0 -2.4'
+        tone='iron'
+        w={0.6}
+      />
+    </g>
   );
 }
 
@@ -249,46 +229,17 @@ const EYES: Pt[] = [
 function Ears() {
   return (
     <>
-      <Shape
-        d='M-7.2 -88.8C-10.2 -89.8 -13.6 -91.8 -16 -93.8C-14.2 -90.4 -11.2 -86.6 -7.4 -85.2Z'
-        tone='skin'
-        w={0.6}
-      />
-      <Shape
-        d='M7.4 -88.8C10.4 -89.8 13.8 -91.8 16.2 -93.8C14.4 -90.4 11.4 -86.6 7.6 -85.2Z'
-        tone='skin'
-        w={0.6}
-      />
-      <Line
-        d='M-8.4 -87.6Q-11.4 -88.8 -13.6 -90.8M8.6 -87.6Q11.6 -88.8 13.8 -90.8'
-        tone='skin-shade'
-        w={0.5}
-      />
-    </>
-  );
-}
-
-function Earrings() {
-  return (
-    <>
-      {[-8.4, 8.6].map((x) => (
-        <g key={x}>
-          <circle
-            cx={x}
-            cy={-84.6}
-            r='0.45'
-            style={fill('gold')}
-          />
-          <ellipse
-            cx={x}
-            cy={-83}
-            rx='0.75'
-            ry='1.1'
-            style={fill('gem')}
-            stroke={c('line')}
-            strokeWidth='0.35'
-          />
-        </g>
+      {[-7.8, 8].map((x) => (
+        <ellipse
+          key={x}
+          cx={x}
+          cy='-87'
+          rx='1.3'
+          ry='2'
+          style={fill('skin')}
+          stroke={c('line')}
+          strokeWidth='0.6'
+        />
       ))}
     </>
   );
@@ -372,16 +323,16 @@ function Fringe() {
   return (
     <>
       <Shape
-        d='M-8.8 -87C-9.8 -95.6 -5 -100.2 0.4 -100C6 -99.8 10 -95.4 9 -87L7.8 -85.6L7.2 -90.4L5.6 -87.4L4.2 -92L2.2 -88.6L0.8 -93.4L0.1 -87.4L-1 -92.6L-2.8 -88.8L-4.6 -92.2L-6 -87.8L-7 -90.2L-7.8 -85.6Z'
+        d='M-9.4 -85.4C-11.4 -95.6 -7 -101.4 -1.6 -101.8L-4.4 -104.6L1 -102.6L4 -105L4.2 -101.6C9.6 -100 11.8 -94.6 9.8 -85.2L8.2 -88.6L7.4 -92.4L5.6 -88.4L5 -92.6L1.8 -88L2 -92.4C0.4 -90 -1.6 -88.4 -4 -87.6L-3 -91.6L-6.4 -87.8L-7 -90.6L-8 -84Z'
         tone='hair'
       />
       <Line
-        d='M-4 -97.4Q-6 -94 -6.4 -91M2.4 -98.8Q3.6 -95.4 3.8 -92.4M6.4 -96.6Q7.6 -93.6 7.4 -90.4M-1.2 -99Q-1.6 -95.6 -1.2 -93.4'
+        d='M-1 -99.6Q-4.6 -96 -5.6 -92M1.6 -99.8Q2.6 -96 2.2 -93.6M4.4 -99Q7.4 -95.6 7.4 -93'
         tone='hair-shade'
-        w={0.45}
+        w={0.5}
       />
       <Line
-        d='M-5.4 -96Q0 -98.4 5.4 -96'
+        d='M-6 -95.8Q-3.6 -98 -0.6 -98.4'
         tone='hair-shine'
         w={0.7}
       />
@@ -389,7 +340,7 @@ function Fringe() {
   );
 }
 
-/** Centred on (0, -89). Each pose draws the twin tails itself. */
+/** Centred on (0, -89). */
 function Head({
   asleep = false,
   wistful = false,
@@ -400,11 +351,10 @@ function Head({
   return (
     <g>
       <Shape
-        d='M-8.8 -88C-9.4 -96 -4.6 -100 0.4 -100C5.6 -100 9.6 -96 9 -88C9 -84.4 8.2 -82.4 7.2 -81L-7 -81C-8.2 -83 -8.8 -85 -8.8 -88Z'
+        d='M-9.2 -88C-10 -96 -4.6 -101 0.4 -101C5.6 -101 10 -96 9.4 -88L11.6 -85.4L8.6 -86L8.6 -82.6L6 -84L-6 -84L-8.4 -82L-8.4 -86L-11.6 -84.6Z'
         tone='hair'
       />
       <Ears />
-      <Earrings />
       {!asleep && (
         <path
           d='M-1.7 -81.5L1.7 -81.5L1.6 -75.5L-1.6 -75.5Z'
@@ -412,7 +362,7 @@ function Head({
         />
       )}
       <Shape
-        d='M-7.6 -90C-7.8 -84.5 -4.5 -80.5 0.4 -80C4.8 -80.5 7.8 -84.5 7.6 -90C7.6 -95.5 4 -98 0 -98C-4 -98 -7.6 -95.5 -7.6 -90Z'
+        d='M-7.2 -90C-7.3 -85.4 -6.2 -82.6 -3.2 -80Q0.4 -77.4 4 -80C6.8 -82.6 7.5 -85.4 7.4 -90C7.4 -95.5 4 -98 0 -98C-4 -98 -7.2 -95.5 -7.2 -90Z'
         tone='skin'
       />
       {EYES.map(([x, y]) => (
@@ -456,25 +406,7 @@ function Head({
         tone='line'
         w={0.5}
       />
-      <Shape
-        d='M-8.8 -88.6C-9.8 -84 -9.6 -79 -8.4 -75.6L-7.4 -78.4C-7.2 -82 -7.2 -85.2 -6.8 -88.6Z'
-        tone='hair'
-      />
-      <Shape
-        d='M9 -88.6C9.9 -84 9.7 -79.4 8.6 -76L7.6 -78.6C7.4 -82 7.3 -85.2 7 -88.6Z'
-        tone='hair'
-      />
       <Fringe />
-      <Shape
-        d='M-9.4 -82.4L-7 -81.6L-7.4 -79.8L-9.8 -80.6Z'
-        tone='gold'
-        w={0.4}
-      />
-      <Shape
-        d='M9.6 -82.4L7.2 -81.6L7.6 -79.8L10 -80.6Z'
-        tone='gold'
-        w={0.4}
-      />
     </g>
   );
 }
@@ -490,39 +422,6 @@ function rng(seed: number) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-
-/* z is the depth, from -1 at the back to 1 at the front */
-type Bloom = { x: number; z: number; r: number; tone: string; sway: boolean };
-const OTHERS = ['bloom-0', 'bloom-3', 'bloom-0', 'bloom-2'];
-const pick = (t: number, i: number) =>
-  t < 0.47 ? 'moonweed' : t < 0.88 ? 'flamme' : OTHERS[i % OTHERS.length];
-const FIELD: Bloom[] = (() => {
-  const r = rng(29);
-  const out: Bloom[] = [];
-  const n = 40;
-  for (let i = 0; i < n; i++) {
-    const x = 34 + (i / (n - 1)) * 104 + (r() - 0.5) * 6;
-    const z = r() * 2 - 1;
-    out.push({
-      x: r2(x),
-      z: r2(z),
-      r: r2(3 + (z + 1) * 1.1 + r() * 1),
-      tone: pick(r(), i),
-      sway: i % 3 === 0,
-    });
-  }
-  return out.toSorted((a, b) => a.z - b.z);
-})();
-
-const PETALS: [x: number, y: number, angle: number, tone: string][] = [
-  [46, -12, 30, 'moonweed'],
-  [62, -20, -20, 'bloom-1'],
-  [78, -10, 60, 'moonweed'],
-  [94, -24, -40, 'bloom-0'],
-  [108, -12, 10, 'moonweed'],
-  [122, -20, 20, 'moonweed'],
-  [134, -8, -50, 'bloom-3'],
-];
 
 const STAFF = { x0: 6.8, y0: -41.8, x1: 30.4, y1: -100 };
 const STAFF_ANGLE =
@@ -549,116 +448,6 @@ const MANA: [x: number, height: number, size: number][] = (() => {
     r2(1.5 + r() * 1.5),
   ]);
 })();
-
-const SPROUTS: [
-  x: number,
-  z: number,
-  size: number,
-  tone: string,
-  delay: number,
-][] = [
-  [118, -0.4, 3.6, 'moonweed', 0],
-  [128, 0.5, 3.2, 'flamme', 1.6],
-  [140, -0.1, 3.4, 'moonweed', 3.1],
-  [108, 0.8, 3, 'flamme', 4.2],
-];
-
-const bloomRadius = (tone: string, r: number) =>
-  tone === 'flamme' ? r * 1.15 : r;
-
-function Flower({
-  x,
-  y,
-  r,
-  tone,
-}: {
-  x: number;
-  y: number;
-  r: number;
-  tone: string;
-}) {
-  const hasOwnSymbol = tone === 'moonweed' || tone === 'flamme';
-  const radius = bloomRadius(tone, r);
-  return (
-    <>
-      <Line
-        d={`M${x} ${y}L${x} ${r2(y - r * 1.2)}`}
-        tone='stem'
-        w={0.7}
-      />
-      <use
-        href={hasOwnSymbol ? `#${tone}` : '#flower'}
-        x={r2(x - radius)}
-        y={r2(y - r * 1.2 - radius)}
-        width={r2(radius * 2)}
-        height={r2(radius * 2)}
-        style={hasOwnSymbol ? undefined : fill(tone)}
-      />
-    </>
-  );
-}
-
-function FlowerField({ slope }: { slope: number }) {
-  return (
-    <>
-      {FIELD.map(({ x, z, r, tone, sway }) => {
-        const y = r2(slope * x + 1.4 + z * 4.4);
-        return (
-          <g
-            key={x}
-            className={sway ? 'mage-bloom' : undefined}
-            style={sway ? { animationDelay: `${-x * 0.07}s` } : undefined}
-          >
-            <Flower
-              x={x}
-              y={y}
-              r={r}
-              tone={tone}
-            />
-          </g>
-        );
-      })}
-      {SPROUTS.map(([x, z, r, tone, delay]) => {
-        const y = r2(slope * x + 1.4 + z * 4.4);
-        return (
-          <g
-            key={x}
-            className='mage-sprout'
-            style={{ animationDelay: `${delay}s` }}
-          >
-            <Flower
-              x={x}
-              y={y}
-              r={r}
-              tone={tone}
-            />
-            <Glint
-              x={x}
-              y={r2(y - r * 1.2 - bloomRadius(tone, r) * 1.4)}
-              r={1.6}
-            />
-          </g>
-        );
-      })}
-      {PETALS.map(([x, y, a, tone], i) => (
-        <g
-          key={x}
-          className='mage-petal'
-          style={{ animationDelay: `${-i * 0.71}s` }}
-        >
-          <ellipse
-            cx={x}
-            cy={r2(y + slope * x)}
-            rx='1.5'
-            ry='0.8'
-            transform={`rotate(${a} ${x} ${r2(y + slope * x)})`}
-            style={fill(tone)}
-          />
-        </g>
-      ))}
-    </>
-  );
-}
 
 function Spell({ slope }: { slope: number }) {
   const ground = (x: number) => r2(slope * x);
@@ -732,53 +521,94 @@ function LungingLegs() {
   return (
     <>
       <Limb
-        d='M-1.6 -34L-8.6 -18.4L-14.4 -4'
-        w={3.2}
-        tone='stocking'
+        d='M-1.8 -46L-7.6 -25L-14.2 -5'
+        w={4}
+        tone='trousers'
       />
-      <g transform='translate(-14.6 -3.6) rotate(150)'>
+      <Limb
+        d='M-9.6 -18L-14 -5.4'
+        w={4.4}
+        tone='boot'
+      />
+      <g transform='translate(-14.6 -4) rotate(150)'>
         <Shape
-          d='M-1.4 -2L4 -2Q7.6 -1.4 8.4 0Q7.6 1.4 4 2L-1.4 2Z'
+          d='M-2 -2.3L4 -2.3Q8.2 -1.6 9 0Q8.2 1.6 4 2.3L-2 2.3Z'
           tone='boot'
         />
       </g>
       <Limb
-        d='M1.8 -34L8.4 -19.6L9.6 -4.6'
-        w={3.2}
-        tone='stocking'
+        d='M2.2 -46L8.6 -26L9.6 -5'
+        w={4}
+        tone='trousers'
+      />
+      <Limb
+        d='M9 -17L9.6 -5'
+        w={4.4}
+        tone='boot'
       />
       <Shape
-        d='M7.8 -7L11.4 -7L11.6 -2.8Q14.6 -1.8 14.2 0L9.6 0Q7.8 0 7.8 -1.6Z'
+        d='M7.2 -6L12 -6L12.2 -3Q15.6 -2 15.2 0L9 0Q7.2 0 7.2 -1.8Z'
         tone='boot'
       />
     </>
   );
 }
 
-function Capelet() {
+/** The long cloak, blown back from the spell: its far side, then what lies over him. */
+function CloakBack() {
   return (
     <>
       <Shape
-        d='M-8.4 -72.6Q-6.4 -78.2 0 -78.4Q6.4 -78.2 8.4 -72.6Q8.6 -69 7.4 -67.4Q0 -65.6 -7.4 -67.4Q-8.6 -69 -8.4 -72.6Z'
-        tone='dress'
+        d='M-7 -74L7 -74C9 -58 11 -40 14 -23C6 -19 -4 -20 -12 -17C-20 -13 -28 -14 -35 -9C-30 -20 -20 -34 -14 -50Z'
+        tone='coat-in'
       />
       <Line
-        d='M7.4 -67.4Q0 -65.6 -7.4 -67.4'
-        tone='gold'
+        d='M13.7 -23.6C6 -20 -4 -21 -12 -18C-20 -14 -27 -14.8 -33.6 -10.6'
+        tone='silver'
+        w={1.3}
+      />
+    </>
+  );
+}
+
+function CloakFront() {
+  return (
+    <>
+      <Shape
+        d='M-3.6 -76.4C-8 -76.4 -10.8 -74 -11.4 -69C-13 -54 -20 -36 -31.6 -20C-24.6 -20.4 -18.6 -22.6 -13 -26C-9 -40 -5.4 -56 -2.4 -73Z'
+        tone='coat'
+      />
+      <Line
+        d='M-9.4 -68C-11 -54 -15.6 -40 -22.6 -25M-6.4 -66C-7.6 -54 -10.6 -41 -14.4 -29'
+        tone='coat-in'
+        w={0.6}
+      />
+      <Line
+        d='M-30.4 -21.4C-24 -21.8 -18.4 -24 -13 -27'
+        tone='silver'
+        w={1.3}
+      />
+      <Shape
+        d='M3.6 -76.4C7.6 -76.4 9.8 -74.2 10.2 -70C10.6 -66 11 -62 11.8 -58L6.8 -59C5 -64 3.4 -69 2.4 -73Z'
+        tone='coat'
+      />
+      <Line
+        d='M11.6 -58.8L7 -59.7'
+        tone='silver'
         w={1.1}
       />
-      <Line
-        d='M0 -77.6L0 -66.4'
-        tone='gold'
-        w={0.6}
+      <Shape
+        d='M-4.8 -77.6L-1.4 -73.6L0 -74.8L1.4 -73.6L4.8 -77.6L5.4 -74.4L1.6 -71.4L0 -73L-1.6 -71.4L-5.4 -74.4Z'
+        tone='scarf'
+        w={0.4}
       />
       <circle
         cx='0'
-        cy='-74.2'
-        r='0.9'
-        style={fill('gem')}
-        stroke={c('gold')}
-        strokeWidth='0.45'
+        cy='-72.6'
+        r='1.1'
+        style={fill('silver')}
+        stroke={c('silver')}
+        strokeWidth='0.5'
       />
     </>
   );
@@ -812,56 +642,46 @@ function Casting({ slope }: { slope: number }) {
         transform={`rotate(${r2((Math.atan(slope) * 180) / Math.PI)} 86 ${ground(86)})`}
         fill='url(#mage-pool)'
       />
-      <FlowerField slope={slope} />
+      <Lantern
+        x={-30}
+        y={1}
+      />
       <Spell slope={slope} />
       <g className='mage-breathe'>
+        <g transform='translate(0.8 -14.4) scale(0.8)'>
+          <Scarf />
+        </g>
+        <CloakBack />
         <LungingLegs />
+        <Shape
+          d='M-7 -74.6Q0 -77.4 7 -74.6L5.4 -58L5.6 -44Q0 -42.6 -5.6 -44L-5.4 -58Z'
+          tone='shirt'
+        />
+        <Shape
+          d='M-5.4 -52.4L5.4 -52.4L5.5 -49.6L-5.5 -49.6Z'
+          tone='silver'
+          w={0.4}
+        />
+        <Limb
+          d='M-6.8 -72L-11.6 -62L-16.4 -54'
+          w={3.4}
+          tone='shirt'
+        />
+        <ellipse
+          cx='-17.4'
+          cy='-52.4'
+          rx='2.1'
+          ry='1.4'
+          transform='rotate(55 -17.4 -52.4)'
+          style={fill('skin')}
+          stroke={c('line')}
+          strokeWidth='0.5'
+        />
+        <g transform='translate(0.8 -14.4) rotate(3 0 -89) scale(0.8)'>
+          <Head wistful />
+        </g>
+        <CloakFront />
         <g transform='translate(0 14)'>
-          <g transform='translate(0.6 0) rotate(14 0 -89)'>
-            <TwinTails />
-          </g>
-          <Shape
-            d='M-4.2 -59.6L4.2 -59.6L8 -45.6Q0 -43.4 -10.6 -47.2Z'
-            tone='dress'
-          />
-          <Line
-            d='M0 -58.4L-0.6 -44.2M-2.4 -58.2L-6.2 -45.6M2.4 -58.2L4.8 -44.8'
-            tone='dress-shade'
-            w={0.5}
-          />
-          <Line
-            d='M8 -45.6Q0 -43.4 -10.6 -47.2'
-            tone='gold'
-            w={1.2}
-          />
-          <Shape
-            d='M-4.6 -74.6L4.6 -74.6L4.2 -59L-4.2 -59Z'
-            tone='shirt'
-          />
-          <Shape
-            d='M-4.4 -61.4L4.4 -61.4L4.3 -58.6L-4.3 -58.6Z'
-            tone='gold'
-            w={0.4}
-          />
-          <Capelet />
-          <Limb
-            d='M-5.8 -72L-10.2 -66L-15.4 -61.4'
-            w={3}
-            tone='shirt'
-          />
-          <ellipse
-            cx='-17.2'
-            cy='-60.2'
-            rx='2.3'
-            ry='1.25'
-            transform='rotate(40 -17.2 -60.2)'
-            style={fill('skin')}
-            stroke={c('line')}
-            strokeWidth='0.5'
-          />
-          <g transform='translate(0.6 0) rotate(4 0 -89)'>
-            <Head wistful />
-          </g>
           <circle
             cx={STAFF_HEAD[0]}
             cy={STAFF_HEAD[1]}
@@ -872,8 +692,8 @@ function Casting({ slope }: { slope: number }) {
           />
           <Staff {...STAFF} />
           <Limb
-            d='M5.6 -72.4L12.6 -70.4L19 -73.2'
-            w={3}
+            d='M7 -85.4L13 -77L19 -74.4'
+            w={3.4}
             tone='shirt'
           />
           <ellipse
@@ -1007,34 +827,29 @@ function Sleeping() {
         ry='2.2'
         style={fill('shadow')}
       />
+      <Lantern
+        x={41}
+        y={1.5}
+      />
       <g className='mage-breathe'>
-        <Shape
-          d='M-6 -36C-12 -36 -15 -32 -14.4 -26C-14 -18 -15 -10 -14 -2.5C-12.4 -5 -11.4 -7 -10.4 -8.4C-10.2 -5.6 -9.2 -3.6 -8 -1.8C-7 -10 -7 -18 -6 -26Z'
-          tone='hair'
-        />
         <Shape
           d='M18 -6L19 -1.5Q19.5 0 22 0L29.4 0Q29.8 -2.4 26.2 -3.2L24.6 -6.6Z'
           tone='boot'
         />
         <Shape
-          d='M12 -7.4Q17 -9.4 22.6 -6.4L23.4 -3.4Q17.6 -5 12.4 -3.6Z'
-          tone='dress'
+          d='M12 -8.4Q17 -10.4 24 -7L24.8 -2.4Q17.6 -4 12.4 -2.6Z'
+          tone='trousers'
           w={0.5}
-        />
-        <Line
-          d='M12.4 -3.6Q17.6 -5 23.4 -3.4'
-          tone='gold'
-          w={0.8}
         />
         <Cloak />
         <Shape
           d='M-7.4 -31.4Q-2 -27.6 4.6 -31.6Q-1.4 -33.6 -7.4 -31.4Z'
-          tone='dress'
+          tone='coat'
           w={0.5}
         />
         <Line
           d='M-7 -31Q-2 -27.9 4.3 -31.3'
-          tone='gold'
+          tone='silver'
           w={0.6}
         />
         <Staff
@@ -1047,15 +862,6 @@ function Sleeping() {
         <g transform='rotate(-17 -1 -34) translate(-1 48.4)'>
           <Head asleep />
         </g>
-        <Shape
-          d='M5.6 -35.4C8.6 -33.8 9.6 -29 9.4 -24C9.2 -20 10 -16.4 11.6 -13.4C9.4 -14 8.4 -15.2 7.6 -16.6C7.6 -14.8 7 -13.4 6 -12.2C5.6 -16 6.4 -20 6.4 -24C6.4 -28 5.6 -32 4.4 -34.4Z'
-          tone='hair'
-        />
-        <Line
-          d='M7.4 -30Q8 -24 8.2 -18'
-          tone='hair-shade'
-          w={0.45}
-        />
         <StaffHead
           x={0.9}
           y={-68.4}
@@ -1067,7 +873,7 @@ function Sleeping() {
   );
 }
 
-/** `day` and `night` are the points on the ground where she stands in each theme. */
+/** `day` and `night` are the points on the ground where he stands in each theme. */
 export function Mage({
   day,
   night,
@@ -1077,66 +883,12 @@ export function Mage({
   day: Pt;
   night: Pt;
   scale: number;
-  /* how far the ground falls ahead of her, down per unit across */
+  /* how far the ground falls ahead of him, down per unit across */
   slope: number;
 }) {
   return (
     <>
       <defs>
-        <symbol
-          id='moonweed'
-          viewBox='-10 -10 20 20'
-        >
-          {[0, 72, 144, 216, 288].map((a) => (
-            <g
-              key={a}
-              transform={`rotate(${a})`}
-            >
-              <path
-                d='M0 0C-3.2 -2.4 -3.6 -6.6 0 -9.6C3.6 -6.6 3.2 -2.4 0 0Z'
-                style={fill('moonweed')}
-              />
-              <path
-                d='M0 -1C-1.4 -2.6 -1.6 -5 0 -6.8C1.6 -5 1.4 -2.6 0 -1Z'
-                style={fill('moonweed-hi')}
-              />
-            </g>
-          ))}
-          <circle
-            r='1.9'
-            style={fill('moonweed-eye')}
-          />
-        </symbol>
-        <symbol
-          id='flamme'
-          viewBox='-8.6 -8.6 17.2 17.2'
-        >
-          {[0, 60, 120, 180, 240, 300].map((a) => (
-            <g
-              key={a}
-              transform={`rotate(${a})`}
-            >
-              <path
-                d='M0 -0.4C-3.6 -2.4 -3.8 -5.8 0 -8.4C3.8 -5.8 3.6 -2.4 0 -0.4Z'
-                style={fill('flamme')}
-                stroke={c('line')}
-                strokeWidth='0.7'
-                strokeLinejoin='round'
-              />
-              <path
-                d='M0 -2L0 -6.4'
-                fill='none'
-                stroke={c('flamme-hi')}
-                strokeWidth='0.9'
-                strokeLinecap='round'
-              />
-            </g>
-          ))}
-          <circle
-            r='2'
-            style={fill('flamme-eye')}
-          />
-        </symbol>
         <radialGradient id='mage-glow'>
           <stop
             offset='0'

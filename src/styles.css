@@ -90,36 +90,26 @@
   --road-edge: #b9986a;
   --tree-shadow: #4d7849;
   --trunk: #7a5a43;
+  --mage-coat: #3158c4;
+  --mage-coat-in: #1d357f;
+  --mage-shirt: #eef2fa;
+  --mage-trousers: #2a2e42;
+  --mage-boot: #3b3744;
+  --mage-eye: #1f49c4;
+  --mage-silver: #ccd6ea;
+  --mage-scarf: #232a48;
+  --mage-iron: #343a52;
+  --mage-lamp: #d9f0ff;
+  --mage-spark-edge: #4f8ff0;
   --mage-hair: #f7f8fc;
   --mage-hair-shade: #bcc5dc;
   --mage-hair-shine: #ffffff;
   --mage-skin: #fbe0cf;
   --mage-skin-shade: #e9bba5;
   --mage-blush: #ff8fa3;
-  --mage-eye: #3b9b72;
   --mage-line: #1c2442;
-  --mage-dress: #ffffff;
-  --mage-dress-shade: #d6dbe6;
-  --mage-gold: #d4a73c;
-  --mage-gem: #d2323c;
-  --mage-shirt: #23252f;
-  --mage-stem: #3f7d3a;
-  --mage-moonweed: #4f8ff0;
-  --mage-moonweed-hi: #b4d4ff;
-  --mage-moonweed-eye: #ffffff;
-  --mage-flamme: #ffffff;
-  --mage-flamme-hi: #a9cf8e;
-  --mage-flamme-eye: #d8d04a;
-  --mage-bloom-0: #ff9fc4;
-  --mage-bloom-1: #ffffff;
-  --mage-bloom-2: #8fb6ff;
-  --mage-bloom-3: #ffd75e;
   --mage-cloak: #2346b8;
   --mage-cloak-in: #16276b;
-  --mage-stocking: #1c1d26;
-  --mage-boot: #5b3a2c;
-  --mage-leather: #a0683f;
-  --mage-strap: #5b3626;
   --mage-wand: #9a6a45;
   --mage-wand-hi: #c99a6e;
   --mage-glow: #9fd6ff;
@@ -230,25 +220,25 @@
   --road-edge: #4f5468;
   --tree-shadow: #10282a;
   --trunk: #3a2c2a;
+  --mage-coat: #2a448f;
+  --mage-coat-in: #14235a;
+  --mage-shirt: #a5b2d8;
+  --mage-trousers: #171c36;
+  --mage-boot: #1f2036;
+  --mage-eye: #2248b0;
+  --mage-silver: #8c9ac2;
+  --mage-scarf: #10162f;
+  --mage-iron: #1f2540;
+  --mage-lamp: #cfeaff;
   --mage-hair: #d6def3;
   --mage-hair-shade: #8792b8;
   --mage-hair-shine: #f2f5ff;
   --mage-skin: #cdb9c6;
   --mage-skin-shade: #a28fa3;
   --mage-blush: #c97e9a;
-  --mage-eye: #2f7a5a;
   --mage-line: #080c1f;
-  --mage-dress: #c3cbe6;
-  --mage-dress-shade: #8a95ba;
-  --mage-gold: #8f7a48;
-  --mage-gem: #a3303e;
-  --mage-shirt: #0b0d16;
   --mage-cloak: #1d3279;
   --mage-cloak-in: #0f1a45;
-  --mage-stocking: #141a33;
-  --mage-boot: #2d2130;
-  --mage-leather: #5a4048;
-  --mage-strap: #33222c;
   --mage-wand: #5a4038;
   --mage-wand-hi: #8f6a52;
   --mage-glow: #8fc8ff;
@@ -1067,8 +1057,6 @@ button {
 }
 
 .mage-breathe,
-.mage-bloom,
-.mage-petal,
 .mage-glint {
   transform-box: fill-box;
 }
@@ -1121,57 +1109,6 @@ button {
   88%,
   to {
     transform: translateY(var(--dy));
-  }
-}
-.mage-sprout {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: mage-sprout 6s ease-out infinite;
-}
-@keyframes mage-sprout {
-  from {
-    transform: scale(0);
-    opacity: 0;
-  }
-  12% {
-    opacity: 1;
-  }
-  30%,
-  82% {
-    transform: scale(1);
-    opacity: 1;
-  }
-  to {
-    transform: scale(1);
-    opacity: 0;
-  }
-}
-.mage-bloom {
-  transform-origin: 50% 100%;
-  animation: mage-bloom 2.6s ease-in-out infinite alternate;
-}
-@keyframes mage-bloom {
-  from {
-    transform: rotate(-7deg);
-  }
-  to {
-    transform: rotate(7deg);
-  }
-}
-.mage-petal {
-  animation: mage-petal 3.6s ease-out infinite;
-}
-@keyframes mage-petal {
-  from {
-    transform: translate(0, 4px) rotate(0);
-    opacity: 0;
-  }
-  20% {
-    opacity: 1;
-  }
-  to {
-    transform: translate(3px, -10px) rotate(120deg);
-    opacity: 0;
   }
 }
 .mage-glint {
@@ -1228,14 +1165,14 @@ button {
     opacity: 0;
   }
 }
-/* a brighter glow by day washes her white hair and dress into the pale lake */
+/* a brighter glow by day washes his white hair into the pale lake */
 .mage-aura {
   opacity: 0.4;
 }
 :root[data-theme='night'] .mage-aura {
   opacity: 0.7;
 }
-/* portrait screens crop the tree she leans on out of view */
+/* portrait screens crop the tree he leans on out of view */
 @media (max-aspect-ratio: 1/1) {
   .mage {
     display: none;
@@ -1244,11 +1181,8 @@ button {
 @media (prefers-reduced-motion: reduce) {
   .mage-breathe,
   .mage-mana,
-  .mage-sprout,
   .mage-flow-x,
-  .mage-flow-y,
-  .mage-bloom,
-  .mage-petal {
+  .mage-flow-y {
     animation: none;
   }
   .mage-glint {
