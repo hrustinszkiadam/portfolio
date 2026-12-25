@@ -28,13 +28,13 @@ const clamp = (n: number, low: number, high: number) =>
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-function along(knots: [scroll: number, at: number][], scroll: number) {
-  const next = knots.findIndex(([s]) => s >= scroll);
+function along(knots: [from: number, to: number][], n: number) {
+  const next = knots.findIndex(([s]) => s >= n);
   if (next < 0) return knots[knots.length - 1][1];
   if (next === 0) return knots[0][1];
   const [s0, a0] = knots[next - 1];
   const [s1, a1] = knots[next];
-  return a0 + ((scroll - s0) / (s1 - s0)) * (a1 - a0);
+  return a0 + ((n - s0) / (s1 - s0)) * (a1 - a0);
 }
 
 const smooth = (from: number, to: number, n: number) => {
@@ -247,6 +247,21 @@ export function useWalk(journey: RefObject<HTMLDivElement | null>) {
       frame ||= requestAnimationFrame(update);
     };
 
+    /* a click on the map walks him there. It is for pointers only: the links
+       above it lead the keyboard to the same places */
+    const travel = ({ clientX }: MouseEvent) => {
+      const { left, width } = walked.getBoundingClientRect();
+      const to = clamp((clientX - left) / width, 0, 1) * 5;
+      const place = Math.round(to);
+      const section = bodies[place - 1]?.parentElement;
+      if (section && Math.abs(to - place) < 0.15) section.scrollIntoView();
+      else {
+        /* from the end of the turn on, or 0 would lead back to the painting */
+        const road = knots.slice(1).map(([s, a]): [number, number] => [a, s]);
+        scrollTo({ top: Math.ceil(along(road, to)) });
+      }
+    };
+
     const paint = async () => {
       const canvas = document.createElement('canvas');
       view.replaceChildren(canvas);
@@ -358,6 +373,7 @@ export function useWalk(journey: RefObject<HTMLDivElement | null>) {
     themed.observe(html, { attributeFilter: ['data-theme'] });
     addEventListener('scroll', scrolled, { passive: true });
     addEventListener('resize', soon);
+    walked.addEventListener('click', travel);
     document.addEventListener('visibilitychange', walk);
     measure();
     settle();
@@ -381,6 +397,7 @@ export function useWalk(journey: RefObject<HTMLDivElement | null>) {
       themed.disconnect();
       removeEventListener('scroll', scrolled);
       removeEventListener('resize', soon);
+      walked.removeEventListener('click', travel);
       document.removeEventListener('visibilitychange', walk);
       top.style.transform = '';
       top.style.visibility = '';

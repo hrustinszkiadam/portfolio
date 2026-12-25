@@ -2103,7 +2103,14 @@ button {
   bottom: 0.1875rem;
   left: 1rem;
   height: 1.25rem;
+  cursor: pointer;
   --share: 0;
+}
+/* easier to hit with a thumb */
+.walked::before {
+  content: '';
+  position: absolute;
+  inset: -0.25rem -1rem -0.1875rem;
 }
 .walked svg {
   width: 100%;
@@ -2143,6 +2150,7 @@ button {
 .walked > i {
   position: absolute;
   inset: 0;
+  pointer-events: none;
   translate: calc(var(--share) * 100%) 0;
 }
 .walked > i::after {
