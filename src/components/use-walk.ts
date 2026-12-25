@@ -201,7 +201,7 @@ export function useWalk(journey: RefObject<HTMLDivElement | null>) {
       stage.style.clipPath = passing
         ? `inset(0 ${wide - clamp(line, 0, wide)}px 0 0)`
         : '';
-      uncovered = passing ? clamp(line / wide, 0, 1) : 1;
+      uncovered = passing ? clamp(line / wide, 0, 1) : Number(p > MEET);
       if (passing)
         tree.style.transform = `translate3d(${line - treeWide / 2}px, 0, 0)`;
       for (const { element, speed } of sheets)

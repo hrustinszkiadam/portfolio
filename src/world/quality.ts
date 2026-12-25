@@ -38,14 +38,16 @@ const LIGHT: Tier = {
   pixels: 2.5e6,
   shadow: 2048,
   shadowFrames: 2,
-  skyStrips: 6,
-  fps: 60,
+  skyStrips: 10,
+  /* 60, but a 90 Hz screen gets all of its frames rather than every other one */
+  fps: 75,
   idle: 30,
 };
 const TIERS: Tier[] = [
   FULL,
   LIGHT,
-  { ...LIGHT, pixels: 1.1e6, shadow: 1024, detail: 0.5 },
+  { ...LIGHT, pixels: 0.85e6, shadow: 1536, detail: 0.7 },
+  { ...LIGHT, pixels: 0.65e6, shadow: 1024, detail: 0.5 },
   {
     ...LIGHT,
     pixels: 0.5e6,
@@ -69,6 +71,7 @@ const TIERS: Tier[] = [
 ];
 const STILLS = TIERS.length - 1;
 const RESTS = STILLS - 1;
+const PHONE = 2;
 
 export function rendererName(gl: WebGL2RenderingContext) {
   const info = gl.getExtension('WEBGL_debug_renderer_info');
@@ -87,13 +90,16 @@ function firstTier(gl: WebGL2RenderingContext) {
   /* Safari hides how many cores there are, and reports as few as two */
   const cores = /apple/i.test(name) ? 8 : navigator.hardwareConcurrency;
   if (deviceMemory <= 2 || cores <= 2) return RESTS;
-  if (deviceMemory <= 4 || cores <= 4) return 2;
+  if (deviceMemory <= 4 || cores <= 4) return PHONE + 1;
   const coarse = matchMedia('(pointer: coarse)').matches;
+  /* a tablet's larger screen would show how few pixels a phone gets */
+  if (coarse && Math.min(screen.width, screen.height) < 600) return PHONE;
   return coarse || /intel/i.test(name) ? 1 : 0;
 }
 
-/* ms of late frames in a row (about) before a step down, and of good ones before
-   one up; a single long hitch counts as no more than HITCH */
+/* ms of late frames before a step down, and of good ones in a row before one up.
+   Good frames make up for late ones at half their length, so every third frame
+   late is too many; a single long hitch counts as no more than HITCH */
 const LATE = 900;
 const GOOD = 20_000;
 const HITCH = 100;
@@ -116,11 +122,11 @@ export function watchQuality(gl: WebGL2RenderingContext) {
         true when that changed the tier. */
     judge: (ms: number, fps: number) => {
       const isLate = ms > 1450 / Math.min(fps, 60);
-      late = isLate ? late + Math.min(ms, HITCH) : Math.max(0, late - 2 * ms);
+      late = isLate ? late + Math.min(ms, HITCH) : Math.max(0, late - ms / 2);
       good = isLate ? 0 : good + ms;
       if (late > LATE && level < STILLS) return step(1);
       /* one try, as a tier that proves too much would flicker back and forth */
-      if (good > GOOD && mayClimb && level > Math.min(first, 1)) {
+      if (good > GOOD && mayClimb && level > first) {
         mayClimb = false;
         return step(-1);
       }
