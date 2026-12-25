@@ -11,6 +11,8 @@ export default defineConfig({
       project: './project.inlang',
       outdir: './src/paraglide',
       strategy: ['cookie', 'preferredLanguage', 'baseLocale'],
+      /* 180 days, as /privacy says */
+      cookieMaxAge: 60 * 60 * 24 * 180,
     }),
     cloudflare({ viteEnvironment: { name: 'ssr' } }),
     tailwindcss(),

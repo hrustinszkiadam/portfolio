@@ -43,6 +43,7 @@ TanStack Start (React 19, file routes in `src/routes`) on Cloudflare Workers via
 - English and Hungarian through Paraglide (`project.inlang`, compiled to the git-ignored `src/paraglide`; `pnpm i18n` compiles it by hand). Interface texts are in `messages/{en,hu}.json`, the content is in the database.
 - `src/server.ts` picks the language per request: the `PARAGLIDE_LOCALE` cookie, then the browser's language, then English. The URL is the same for both. The browser takes the language from `<html lang>`.
 - Switching doesn't reload the page: the texts pulse out, `router.load()` renders the other language from data that is already there, and they pulse back in. New text outside a sheet has to be added to `TEXTS` in `language.tsx`.
+- `/privacy` (EN and HU, texts in `messages/`) says what data the site involves. Keep it true when cookies, logging or outside services change.
 - Check Hungarian on phones too: its words are longer.
 
 ### The road (`src/components/journey.tsx`, `use-walk.ts`, `peek.tsx`, `compass.tsx`, `src/world`)

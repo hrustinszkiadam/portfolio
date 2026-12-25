@@ -11,7 +11,8 @@ export const THEME_COLORS: Record<Theme, string> = {
 /* it is day from the first of these hours to the second, by the visitor's clock */
 const DAY = [7, 19];
 
-const YEAR = 60 * 60 * 24 * 365;
+/* seconds; /privacy says so too */
+const HALF_YEAR = 60 * 60 * 24 * 180;
 
 /** Runs in <head> before first paint, so the page never flashes the wrong theme. */
 export const THEME_SCRIPT = `(function(){var h=new Date().getHours(),c=/(?:^|; )theme=(day|night)/.exec(document.cookie),t=c?c[1]:h>=${DAY[0]}&&h<${DAY[1]}?'day':'night';document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='night'?'${THEME_COLORS.night}':'${THEME_COLORS.day}'})()`;
@@ -65,7 +66,7 @@ export function ThemeToggle() {
 
   const toggle = () => {
     const chosen = current() === 'night' ? 'day' : 'night';
-    document.cookie = `theme=${chosen}; path=/; max-age=${YEAR}; samesite=lax`;
+    document.cookie = `theme=${chosen}; path=/; max-age=${HALF_YEAR}; samesite=lax`;
     apply(chosen);
   };
 

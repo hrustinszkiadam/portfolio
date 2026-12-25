@@ -24,7 +24,7 @@ export function adoptServerLocale() {
 }
 
 const TEXTS =
-  '.hero-text > *, .cue, .compass-home, .compass nav a, .signs a, .chest button, .sheet > *, .peek-card > *';
+  '.hero-text > *, .cue, .compass-home, .compass nav a, .signs a, .chest button, .sheet > *, .peek-card > *, .privacy main > *';
 
 /** Moves the texts on screen out or in; the rest can change unseen. */
 function pulse(way: 'out' | 'in') {

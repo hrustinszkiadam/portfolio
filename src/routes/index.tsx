@@ -27,6 +27,7 @@ export const Route = createFileRoute('/')({
     const titles = (kind: (typeof timeline)[number]['kind']) =>
       timeline.filter((row) => row.kind === kind).map(({ title }) => title);
     return {
+      links: [{ rel: 'canonical', href: SITE_URL }],
       meta: [
         { name: 'description', content: description },
         { property: 'og:title', content: name },
@@ -156,7 +157,15 @@ function Home() {
       </main>
       <footer className='chrome absolute inset-x-0 bottom-0 z-20 mx-auto w-full max-w-[72em] px-[1.5em] pb-[env(safe-area-inset-bottom)] md:px-[2.5em]'>
         <div className='flex items-center justify-between gap-[1em] rounded-t-md bg-night/75 px-[0.75em] font-mono text-[0.875em]'>
-          <span className='text-white'>© {year}</span>
+          <span className='flex items-center gap-[1em] whitespace-nowrap text-white'>
+            © {year}
+            <a
+              href='/privacy'
+              className='inline-flex min-h-[3.143em] items-center rounded-md underline-offset-4 hover:underline'
+            >
+              {m.privacy()}
+            </a>
+          </span>
           <a
             href={content.profile.githubUrl}
             className='group -mr-[0.5em] inline-flex min-h-[3.143em] items-center gap-[0.375em] rounded-md px-[0.5em] text-white underline-offset-4 hover:underline'

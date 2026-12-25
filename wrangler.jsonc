@@ -4,7 +4,10 @@
   "compatibility_date": "2026-11-30",
   "compatibility_flags": ["nodejs_compat"],
   "main": "src/server.ts",
-  "observability": { "enabled": true },
+  "observability": {
+    /* no entry per request: those hold the visitor's IP address */
+    "logs": { "enabled": true, "invocation_logs": false },
+  },
   "routes": [{ "pattern": "hrustinszki.com", "custom_domain": true }],
   "d1_databases": [
     {

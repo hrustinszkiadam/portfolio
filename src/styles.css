@@ -850,6 +850,68 @@ button {
   display: none;
 }
 
+.privacy {
+  --page-link: #1c3fbd;
+  min-height: 100svh;
+  padding: max(1.25rem, env(safe-area-inset-top)) 1.5rem 4rem;
+  background: #fbf3dd;
+  color: #2a1f17;
+}
+:root[data-theme='night'] .privacy {
+  --page-link: #a9bcff;
+  --chip-bg: rgb(255 255 255 / 0.08);
+  --chip-border: rgb(255 255 255 / 0.3);
+  background: var(--color-night);
+  color: var(--color-ink);
+}
+.privacy > * {
+  max-width: 40rem;
+  margin-inline: auto;
+}
+.privacy header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.privacy a {
+  color: var(--page-link);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.privacy header > a {
+  padding-block: 0.75rem;
+}
+.privacy h1 {
+  margin-top: 2.5rem;
+  font-family: var(--font-serif);
+  font-size: 3rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.privacy h2 {
+  margin-top: 2rem;
+  font-family: var(--font-serif);
+  font-size: 1.625rem;
+  font-weight: 700;
+}
+.privacy :is(p, dl) {
+  margin-top: 0.75rem;
+  line-height: 1.65;
+}
+.privacy dl > div + div {
+  margin-top: 0.75rem;
+}
+.privacy dt {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.privacy .updated {
+  margin-top: 2.5rem;
+  font-size: 0.875rem;
+}
+
 .halo {
   text-shadow:
     0 0 2px var(--halo),

@@ -11,7 +11,6 @@ import mono from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-no
 import appleTouchIcon from '../assets/apple-touch-icon.png?url';
 import peaks from '../assets/props/peaks-day.webp?url';
 import favicon from '../assets/favicon.svg?no-inline';
-import { SITE_URL } from '../site';
 import type { ReactNode } from 'react';
 import { useLanguagePulse } from '../components/language';
 import { NotFound } from '../components/not-found';
@@ -50,7 +49,6 @@ export const Route = createRootRoute({
       { rel: 'preload', href: peaks, as: 'image', fetchPriority: 'high' },
       { rel: 'icon', href: favicon, type: 'image/svg+xml' },
       { rel: 'apple-touch-icon', href: appleTouchIcon },
-      { rel: 'canonical', href: SITE_URL },
     ],
   }),
   component: () => (
