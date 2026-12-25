@@ -226,7 +226,7 @@ export function createChest({
   show,
 }: {
   place: Group;
-  /** Where each piece turns, in the chest's own metres. */
+  /** Where each piece turns, in the chest's own meters. */
   pivots: Map<string, Vector3>;
   path: number[];
   tongue: Mesh;

@@ -13,7 +13,7 @@ export type Frame = {
   dt: number;
   /** How many stops have been walked, 0..4. */
   at: number;
-  /** Metres walked along the road. */
+  /** Meters walked along the road. */
   d: number;
   /** 1 walking on, -1 walking back, easing through 0 at rest. */
   pace: number;

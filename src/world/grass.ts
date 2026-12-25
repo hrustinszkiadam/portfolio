@@ -34,7 +34,7 @@ const TUFT = [
 const TUFT_INDEX = [0, 2, 1, 0, 6, 2, 2, 4, 3, 2, 6, 4, 4, 6, 5];
 
 const BOXES = [
-  /* squares, so they can turn with the camera: width, nearest metres ahead of
+  /* squares, so they can turn with the camera: width, nearest meters ahead of
      the eye, tufts, blade size */
   { width: 29, lead: -3, count: 25000, size: 1 },
   { width: 70, lead: -3, count: 10500, size: 1.5 },
@@ -196,7 +196,7 @@ void main() {
   outColor = finish(glow(mix(vShade, vLit, sun), vFoot.xyz), wp);
 }`;
 
-/* kinds of flower: which colour of the palette */
+/* kinds of flower: which color of the palette */
 const BLUE = 0;
 const WHITE = 1;
 const GOLD = 2;
@@ -204,7 +204,7 @@ const GOLD = 2;
 type Drift = {
   d: number;
   side: number;
-  /* half length along the road and half width, in metres */
+  /* half length along the road and half width, in meters */
   long: number;
   wide: number;
   count: number;
@@ -382,7 +382,7 @@ void main() {
   vec3 c = vFoot.w < 0.5 ? blue : vFoot.w < 1.5 ? white : LAMP;
   vec3 eye = vFoot.w > 1.5 ? mix(LAMP, INK, 0.35) : vFoot.w > 0.5 ? LAMP : white;
   if (part > 0.5 && vLook.y > 0.5) c = eye;
-  /* shade keeps the colour, only dimmer and cooler */
+  /* shade keeps the color, only dimmer and cooler */
   c *= mix(mix(TINT_SHADE, vec3(1.0), 0.25), vec3(1.0), sun);
   if (part > 1.5) c = mix(GRASS_SHADE, GRASS, sun);
   outColor = finish(glow(c, root), wp);

@@ -16,7 +16,7 @@ import { heightAt, spot } from './route';
 import { createSpell } from './spell';
 import {
   airMaterial,
-  colourOf,
+  colorOf,
   createSprites,
   flat,
   Kind,
@@ -62,12 +62,12 @@ const FIREFLIES = seeded(23, 90, (r) => {
 type View = {
   ahead: Vector3;
   turned: number;
-  /* CSS pixels across a metre seen from a metre away */
+  /* CSS pixels across a meter seen from a meter away */
   focal: number;
 };
 
 function createFireflies(sprites: Sprites) {
-  const colour = new Color(0.86, 1, 0.5);
+  const color = new Color(0.86, 1, 0.5);
   return (f: Frame, t: number, { focal }: View) => {
     const night = clamp(f.light.night * 1.5 - 0.2);
     if (night <= 0) return;
@@ -90,7 +90,7 @@ function createFireflies(sprites: Sprites) {
         at,
         size,
         size,
-        colour,
+        color,
         night * blink,
         Kind.glow,
         0.34,
@@ -113,10 +113,10 @@ function createDrift(sprites: Sprites) {
     const day = clamp((1 - f.light.night) * 1.8 - 0.4);
     const n = Math.round(52 * f.quality * day);
     if (!n) return;
-    const tint = colourOf(f, 'TINT_LIT');
+    const tint = colorOf(f, 'TINT_LIT');
     const white = paper.clone().multiply(tint);
     const rose = pink.clone().multiply(tint);
-    const blue = colourOf(f, 'FLOWER').lerp(white, 0.25);
+    const blue = colorOf(f, 'FLOWER').lerp(white, 0.25);
     const eye = f.camera.position;
     const cx = lerp(f.mage.x, eye.x + ahead.x * 11, turned);
     const cz = lerp(f.mage.z - 4, eye.z + ahead.z * 11, turned);
@@ -218,7 +218,7 @@ void main() {
 
 const FLAME = FIRE.clone().setY(FIRE.y + 0.6);
 /** Whether a stroke would seem to come out of the campfire: in the picture it
-    passes within a metre and a half of the flame, however far behind it is. */
+    passes within a meter and a half of the flame, however far behind it is. */
 function crossesFire(
   { projectionMatrix, matrixWorldInverse }: Frame['camera'],
   origin: Vector3,

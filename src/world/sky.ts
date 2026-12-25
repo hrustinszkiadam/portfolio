@@ -83,8 +83,8 @@ function dragonTexture() {
     ['#0f0', DRAGON.nearWing],
     ['#00f', DRAGON.farWing],
   ];
-  for (const [colour, outline] of parts) {
-    draw.fillStyle = colour;
+  for (const [color, outline] of parts) {
+    draw.fillStyle = color;
     // oxlint-disable-next-line unicorn/no-array-fill-with-reference-type -- a canvas, not an array
     draw.fill(new Path2D(outline));
   }
@@ -435,7 +435,7 @@ float jagged(float b) {
   return (lin(b * 0.9) - 0.5) * 0.55 + (lin(b * 2.7 + 4.0) - 0.5) * 0.22;
 }
 float mistWave(float b) { return 0.5 * sin(b * 0.21); }
-/* the far range: neighbours overlap, painted back to front */
+/* the far range: neighbors overlap, painted back to front */
 vec3 peaks(vec3 c, float b, float e) {
   if (e > 9.5) return c;
   float jag = CLOSED(jagged, b);
@@ -548,7 +548,7 @@ vec3 castle(vec3 c, float b, float e) {
   vec3 tone = paint.rgb / paint.a;
   tone *= mix(TINT_LIT, vec3(1.0), uDark);
   tone = mix(tone, RIDGE_FAR, mix(0.32, 0.1, near));
-  /* its foot takes the ridge's colour, so it grows out of the rock */
+  /* its foot takes the ridge's color, so it grows out of the rock */
   float seam = cragTop(b) + tall * 0.05 + (lin(b * 1.7) - 0.5) * 0.9;
   tone = mix(tone, mix(RIDGE_FAR, RIDGE_NEAR, 0.45), 0.55 * over(seam - e));
   /* its windows light up as the day ends */

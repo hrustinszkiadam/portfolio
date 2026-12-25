@@ -4,7 +4,7 @@ import { PLACES, type Place } from './layout';
 import { clamp, fract, lerp, seeded, smooth } from './math';
 import MODELS from './models.json';
 import { headingAt, spot } from './route';
-import { colourOf, Kind, type Sprites } from './sprites';
+import { colorOf, Kind, type Sprites } from './sprites';
 
 /*
  * What gives light or rises from a fire: the shafts in the wood, chimney smoke,
@@ -120,8 +120,8 @@ export function createGlows(sprites: Sprites) {
 
   const smoke = (f: Frame, t: number) => {
     if (f.d < 70 || f.d > 200) return;
-    const colour = colourOf(f, 'CLOUD_LIT').lerp(
-      colourOf(f, 'CLOUD_SHADE'),
+    const color = colorOf(f, 'CLOUD_LIT').lerp(
+      colorOf(f, 'CLOUD_SHADE'),
       f.light.night * 0.45,
     );
     const puffs = 6;
@@ -138,7 +138,7 @@ export function createGlows(sprites: Sprites) {
           at,
           size,
           size * 0.82,
-          colour,
+          color,
           fade * 0.95,
           Kind.puff,
           Math.sin(k * 4.7 + i),
@@ -153,7 +153,7 @@ export function createGlows(sprites: Sprites) {
   const lamps = (f: Frame, t: number) => {
     const passed = LANTERNS.map(({ z }) => f.d > -z - 1.5);
     lit ??= passed.map((on) => (on ? -9 : null));
-    const colour = colourOf(f, 'LAMP');
+    const color = colorOf(f, 'LAMP');
     const night = f.light.night;
     LANTERNS.forEach((p, i) => {
       if (!passed[i]) {
@@ -175,7 +175,7 @@ export function createGlows(sprites: Sprites) {
         p.clone().addScaledVector(toward(p, f.camera.position), -0.35),
         size,
         size,
-        colour,
+        color,
         smooth(0, 0.12, since + 0.02),
         Kind.halo,
         0.45,

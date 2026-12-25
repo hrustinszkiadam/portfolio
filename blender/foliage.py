@@ -1,6 +1,6 @@
 """
 Paints the road's trees, bushes and rocks as tone maps, so one small atlas serves
-every stop, theme and time of day. src/world/trees.ts gives the tones colour.
+every stop, theme and time of day. src/world/trees.ts gives the tones color.
 
     Blender -b --factory-startup -P blender/foliage.py [-- preview.png]
 
@@ -13,7 +13,7 @@ models/foliage.blend. In the atlas:
     A  coverage
 
 Every shape is flat or faceted and carries its own tones, so Blender only
-rasterises: the light is worked out here, on whole masses, not on each leaf.
+rasterizes: the light is worked out here, on whole masses, not on each leaf.
 """
 
 import json
@@ -212,9 +212,9 @@ def crown(c, clumps, leaf, seed, spread=0.62, dim=(), squash=0.82, stray=0.5):
             size = leaf * r.uniform(0.85, 1.2)
             shape = leaf_shape(r, size, r.uniform(-0.7, 0.7))
             out = 1 + (stray * leaf / s) * max(0, rho[j] - 0.82) / 0.18 * r.random()
-            centre = (x + u[j] * s * out, z + v[j] * s * squash * out)
+            center = (x + u[j] * s * out, z + v[j] * s * squash * out)
             c.poly(
-                np.vstack([[centre], shape + centre, shape[:1] + centre]),
+                np.vstack([[center], shape + center, shape[:1] + center]),
                 pts[j, 1] + r.uniform(-0.02, 0.02),
                 both[0][j],
                 LEAF,
@@ -385,7 +385,7 @@ def bush(seed, clumps, leaf):
     return c
 
 
-def boulder(c, centre, size, seed):
+def boulder(c, center, size, seed):
     """A faceted stone, flat where it sinks into the ground, mossed on top."""
     bm = bmesh.new()
     bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1)
@@ -399,8 +399,8 @@ def boulder(c, centre, size, seed):
             if over > 0:
                 p = p - n * over
         p = p * size
-        p[2] = max(p[2], -centre[2])
-        v.co = p + centre
+        p[2] = max(p[2], -center[2])
+        v.co = p + center
     bm.verts.ensure_lookup_table()
     verts = np.array([v.co for v in bm.verts])
     faces = [[v.index for v in f.verts] for f in bm.faces]
@@ -412,7 +412,7 @@ def boulder(c, centre, size, seed):
         p = verts[f]
         n = unit(np.cross(p[1] - p[0], p[2] - p[0]))
         mid = p.mean(0)
-        if n[1] > 0.2 or n[2] < 0.3 or (mid[2] - centre[2]) / size[2] + moss(mid[0] * 2.3, mid[1] * 2.3) * 0.3 < 0.55:
+        if n[1] > 0.2 or n[2] < 0.3 or (mid[2] - center[2]) / size[2] + moss(mid[0] * 2.3, mid[1] * 2.3) * 0.3 < 0.55:
             continue
         for _ in range(6):
             w = r.dirichlet((1, 1, 1))
@@ -539,7 +539,7 @@ with open(SIZES, "w") as f:
     f.write("\n")
 
 if PREVIEW:
-    # the tones as they might be coloured, lit from the left
+    # the tones as they might be colored, lit from the left
     leaf = np.array([(0.14, 0.27, 0.27), (0.27, 0.44, 0.27), (0.48, 0.62, 0.28), (0.77, 0.79, 0.40)])
     ramps = np.stack([leaf, leaf * (1.25, 0.85, 0.85), leaf * (1.9, 1.5, 2.3), leaf * (1.45, 1.05, 1.7)]).clip(0, 1)
     a = atlas[..., 3:]

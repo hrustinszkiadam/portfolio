@@ -2,7 +2,7 @@ import { pathSide, spot } from './route';
 import { rng, type V3 } from './math';
 
 /*
- * Where everything stands. `d` is metres along the road, `side` metres to its
+ * Where everything stands. `d` is meters along the road, `side` meters to its
  * right (negative: left), `turn` degrees clockwise seen from above; at 0 a prop
  * faces back down the road, toward the camera.
  */
@@ -133,7 +133,7 @@ export type TreePlace = {
     | 'rocks';
   d: number;
   side: number;
-  /* metres */
+  /* meters */
   tall: number;
 };
 type Kind = TreePlace['kind'];
@@ -152,7 +152,7 @@ const plant = (
   tall: kind === 'bush' || kind === 'shrub' ? Math.min(tall, BUSH_TALL) : tall,
 });
 
-/** A kind and the least and most metres it grows to. */
+/** A kind and the least and most meters it grows to. */
 type Stock = [Kind, number, number];
 
 /** `count` plants strewn over a patch, each drawn from the stock. */
@@ -363,7 +363,7 @@ const strewn: TreePlace[] = [
   plant('shrub', 332.5, 16, 1.2),
 ];
 
-/* metres of ground each built thing keeps to itself */
+/* meters of ground each built thing keeps to itself */
 const CLEAR: Record<string, number> = {
   windmill: 7,
   house: 7,
@@ -433,7 +433,7 @@ export type AnchorName = keyof typeof ANCHORS;
 /* the hanging pane is this far from its post, on the road's side */
 const PANE = 0.41;
 
-/** What gives light: `lit` is 0..1 for the metres walked and the night. */
+/** What gives light: `lit` is 0..1 for the meters walked and the night. */
 export const LAMPLIGHTS = [
   { at: above(spot(296, 0.6), 0.6), reach: 9, lit: () => 1 },
   ...PLACES.filter(({ model }) => model === 'lantern').map(({ d, side }) => ({

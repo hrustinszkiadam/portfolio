@@ -11,9 +11,9 @@ Writes src/assets/props/<prop>-<theme>.webp, src/components/props.json (run
 props.json places each sprite in the scenery's 1600x1000 viewBox and lists the
 points drawn on top of it, such as lit windows and chimney tops. One Blender
 unit is one viewBox unit, X runs right, Z up and Y away from the viewer. Each
-prop is modelled around an anchor, its foot on the ground.
+prop is modeled around an anchor, its foot on the ground.
 
-Colours come from the palettes in src/styles.css: re-run this after changing
+Colors come from the palettes in src/styles.css: re-run this after changing
 one. There are no outlines on far props; those are for the foreground.
 """
 
@@ -68,7 +68,7 @@ def linear(hexc, k=1.0):
     return tuple(ch(int(hexc[i : i + 2], 16) / 255) for i in (1, 3, 5)) + (1,)
 
 
-# material: (lit colour, shade colour or a factor darkening the lit one)
+# material: (lit color, shade color or a factor darkening the lit one)
 TONES = {
     "castle": ("castle", "castle-shade"),
     "stone": ("stone", "stone-shade"),
@@ -163,15 +163,15 @@ def rock(top, foot):
     m = bpy.data.materials.new("rock")
     n = Nodes(m.node_tree)
 
-    def colour(name):
+    def color(name):
         ROCK[name] = n.add("ShaderNodeRGB")
         return ROCK[name].outputs[0]
 
     lit = n.math("GREATER_THAN", n.light(), 0.3)
     z = n.add("ShaderNodeSeparateXYZ", {0: n.add("ShaderNodeNewGeometry").outputs["Position"]}).outputs[2]
     fade = n.step(top, foot, z)
-    stone = n.mix(lit, n.mix(fade, colour("far-0"), colour("far-1")), n.mix(fade, colour("far-lit-0"), colour("far-lit-1")))
-    snow = n.mix(lit, colour("snow"), colour("snow-lit"))
+    stone = n.mix(lit, n.mix(fade, color("far-0"), color("far-1")), n.mix(fade, color("far-lit-0"), color("far-lit-1")))
+    snow = n.mix(lit, color("snow"), color("snow-lit"))
     n.add("ShaderNodeOutputMaterial", {0: n.add("ShaderNodeEmission", {0: n.mix(n.attr("snow"), stone, snow)})})
     return m
 
@@ -885,7 +885,7 @@ def citadel():
     for i, x in enumerate((-30, -16, -2)):
         window(f"upper-w{i}", x, 128, 6, 14, 24)
 
-    # the great hall, its gable and rose towards the road
+    # the great hall, its gable and rose toward the road
     x0, x1, m, eave, ridge = 6, 78, 42, 184, 236
     prism("hall", [(x0, 90), (x1, 90), (x1, eave), (m, ridge), (x0, eave)], "y", 10, 40, "marble")
     for side, e in ((-1, x0 - 5), (1, x1 + 5)):

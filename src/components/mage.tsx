@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 
 /*
- * A travelling mage with a lantern: by day he sends its lights out over the lake,
+ * A traveling mage with a lantern: by day he sends its lights out over the lake,
  * by night he sleeps against the old tree. Drawn in his own units (about 100 tall, feet
  * at the origin) and scaled into the scene.
  */
@@ -357,7 +357,7 @@ function Fringe() {
   );
 }
 
-/** Centred on (0, -89). */
+/** Centerd on (0, -89). */
 function Head({
   asleep = false,
   wistful = false,

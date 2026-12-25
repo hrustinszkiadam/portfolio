@@ -3,7 +3,7 @@ import { clamp, lerp, type V3 } from './math';
 /*
  * The light of the journey. Each theme has a key per stop: by day the walk goes
  * from morning to late dusk, by night from moonrise to the small hours.
- * Between stops the colours ease from one key to the next.
+ * Between stops the colors ease from one key to the next.
  */
 
 export const SLOTS = [
@@ -223,13 +223,13 @@ const BAKED = Object.fromEntries(
     theme,
     keys.map((key) => ({
       ...key,
-      colours: SLOTS.map((slot) => channels(key[slot])),
+      colors: SLOTS.map((slot) => channels(key[slot])),
     })),
   ]),
-) as Record<keyof typeof KEYS, (Key & { colours: number[][] })[]>;
+) as Record<keyof typeof KEYS, (Key & { colors: number[][] })[]>;
 
 export type Light = {
-  colours: Float32Array;
+  colors: Float32Array;
   sun: V3;
   night: number;
   stars: number;
@@ -245,10 +245,10 @@ export function lightAt(at: number, dark: number): Light {
       lerp(pick(BAKED.night[i]), pick(BAKED.night[i + 1]), t),
       dark,
     );
-  const colours = new Float32Array(SLOTS.length * 4);
+  const colors = new Float32Array(SLOTS.length * 4);
   for (let s = 0; s < SLOTS.length; s++)
     for (let c = 0; c < 3; c++)
-      colours[s * 4 + c] = mix((key) => key.colours[s][c]);
+      colors[s * 4 + c] = mix((key) => key.colors[s][c]);
   /* the last sun stands still from here, so the shadows do too */
   const swing = i === 3 ? clamp(t * 2) : t;
   const turn = (keys: typeof BAKED.day) =>
@@ -257,7 +257,7 @@ export function lightAt(at: number, dark: number): Light {
     (lerp(turn(BAKED.day), turn(BAKED.night), dark) * Math.PI) / 180;
   const height = (mix((key) => key.sun[1]) * Math.PI) / 180;
   return {
-    colours,
+    colors,
     sun: [
       Math.sin(bearing) * Math.cos(height),
       Math.sin(height),

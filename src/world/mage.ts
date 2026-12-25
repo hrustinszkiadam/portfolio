@@ -19,8 +19,8 @@ import { clamp, fract, lerp, smooth, type V3 } from './math';
 import { headingAt, heightAt, spot, wayAt } from './route';
 
 /*
- * The traveller: a skinned mesh on an armature, both from blender/mage.py. His
- * bones are posed here every frame: the walk follows the metres he actually
+ * The traveler: a skinned mesh on an armature, both from blender/mage.py. His
+ * bones are posed here every frame: the walk follows the meters he actually
  * covers, so his feet stay planted, and what hangs from him trails behind on damped
  * springs. In his own space y is up, -z is ahead and +x is his right.
  */
@@ -287,7 +287,7 @@ type Gait = {
   cast: number;
   /** Seconds since he raised his staff. */
   since: number;
-  /** Strides walked, one of them taking `stride` metres. */
+  /** Strides walked, one of them taking `stride` meters. */
   phase: number;
   stride: number;
   /** -1..1, the right arm forward and back with each stride. */
@@ -749,7 +749,7 @@ void main() {
   bool bare = m == M_SKIN || m == M_EYE;
   /* what overlaps casts its shape on what is under it, painted into the mesh */
   float open = 1.0 - cut(0.5, under);
-  /* looked up half a metre sunward: the land shades him, his own hood does not */
+  /* looked up half a meter sunward: the land shades him, his own hood does not */
   float l = cut(bare ? -0.6 : 0.08, dot(n, uSun)) * sunlit(wp + uSun * 0.5) * open;
   vec3 lit = mix(uTone[m * 4], uTone[m * 4 + 2], uNight);
   vec3 shade = mix(uTone[m * 4 + 1], uTone[m * 4 + 3], uNight);
@@ -772,7 +772,7 @@ void main() {
     float ring = 1.0 - 0.5 * cut(0.55, d) - 0.5 * cut(1.0, d);
     float facing = dot(n, normalize(to));
     fire = max(fire, ring * cut(-0.3, facing));
-    /* the far side of a flame still draws his edge in its colour */
+    /* the far side of a flame still draws his edge in its color */
     glow = max(glow, ring * edge * cut(-0.35, facing));
   }
   /* paled a little, so that he still reads by the fire */
@@ -820,9 +820,9 @@ void main() {
 export const mage: MakeLayer = async () => {
   casting = false;
   const { scene } = await model(url);
-  const body = scene.getObjectByName('traveller');
+  const body = scene.getObjectByName('traveler');
   if (!(body instanceof SkinnedMesh))
-    throw new Error('mage.glb: no skinned mesh named traveller');
+    throw new Error('mage.glb: no skinned mesh named traveler');
   const step = animate(rigOf(scene));
 
   const uTone = { value: TONE_DATA };

@@ -11,7 +11,7 @@ import { stretchOf } from './stretch';
 
 /*
  * Trees, bushes and rocks are upright cards that turn to the camera. The atlas
- * (blender/foliage.py) holds tones, not colours: two lightings, a material mask
+ * (blender/foliage.py) holds tones, not colors: two lightings, a material mask
  * and coverage, which the shader paints for the hour it is.
  */
 
@@ -43,7 +43,7 @@ const glsl = (values: number[][]) =>
     .join(',\n  ');
 
 const VERTEX = `
-in vec4 place; // foot, metres tall
+in vec4 place; // foot, meters tall
 in vec3 look;  // sprite, chance, depth in the wood
 const vec4 RECT[${KINDS.length}] = vec4[](
   ${glsl(SPRITES.map((s) => [s.x / W, s.y / H, s.w / W, s.h / H]))});
@@ -175,7 +175,7 @@ void main() {
   leaf *= mix(vec3(1.0), mix(vec3(1.05, 1.04, 0.95), vec3(1.1, 1.08, 0.9), above), pale);
   leaf *= mix(vec3(1.0), mix(vec3(0.92, 0.98, 1.06), vec3(1.09, 1.03, 0.88), chance), above);
 
-  /* bark and stone have their own colours, dimmed by night */
+  /* bark and stone have their own colors, dimmed by night */
   vec3 night = mix(vec3(1.0), vec3(0.3, 0.37, 0.6), uNight);
   float m = lit.y * 3.0;
   vec3 c;

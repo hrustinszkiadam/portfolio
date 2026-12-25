@@ -13,7 +13,7 @@ import { rng } from './math';
 import { spot } from './route';
 
 /*
- * The paint of the land. LAND is shared with grass.ts, which colours every tuft
+ * The paint of the land. LAND is shared with grass.ts, which colors every tuft
  * with the tones of the ground under its root, so the two read as one surface.
  */
 
@@ -46,12 +46,12 @@ const float = (n: number) => n.toFixed(2);
 export const LAND = `
 ${LANE}
 
-/* 0 outside [a, b] metres along the road, easing to 1 over e metres inside it */
+/* 0 outside [a, b] meters along the road, easing to 1 over e meters inside it */
 float stretch(float d, float a, float b, float e) {
   return smoothstep(a, a + e, d) * (1.0 - smoothstep(b - e, b, d));
 }
 
-/* metres from the edge of the trodden ground; negative on road, plaza or camp */
+/* meters from the edge of the trodden ground; negative on road, plaza or camp */
 float clearing(vec2 xz, float side) {
   float d = -xz.y;
   float bank = side < 0.0 ? 9.0 : 31.0;
@@ -71,7 +71,7 @@ float verge(float d, float side) {
   return noise(vec2(d * 0.35, sign(side) * 7.0));
 }
 
-/* metres of sod overhanging the road here; most places have none */
+/* meters of sod overhanging the road here; most places have none */
 float sodLip(vec2 xz, float side) {
   float k = smoothstep(0.62, 0.72, verge(-xz.y, side));
   /* scalloped: an even width reads as a ribbon drawn along the road */
@@ -256,7 +256,7 @@ void main() {
 const FRAG = `in vec3 wp;
 ${LAND}
 /* patches of close-set paving in the village square, worn away at the rim;
-   at is metres right of the road and along it */
+   at is meters right of the road and along it */
 float paving(vec2 at) {
   float k = length((at - vec2(-1.8, 129.6)) / vec2(1.5, 2.4));
   k = min(k, length((at - vec2(1.6, 133.8)) / vec2(1.8, 2.0)));
@@ -279,9 +279,9 @@ vec3 setts(vec3 c, vec2 at, float sun, float px) {
       if (dist < f1) { f2 = f1; second = first; f1 = dist; first = s; seed = n; mid = s; }
       else if (dist < f2) { f2 = dist; second = s; }
     }
-  vec2 centre = mid * size / vec2(0.85, 1.0);
-  if (paving(centre) + (hash(seed + 5.0) - 0.5) * 0.6 > 1.0) return c;
-  /* metres to the border with the next stone */
+  vec2 center = mid * size / vec2(0.85, 1.0);
+  if (paving(center) + (hash(seed + 5.0) - 0.5) * 0.6 > 1.0) return c;
+  /* meters to the border with the next stone */
   float edge = dot((first + second) * 0.5 - p, normalize(second - first)) * size;
   vec3 top = mix(ROAD, ROAD_SHADE, 0.14);
   top = mix(top, mix(ROAD, SUN_DISC, 0.2), step(0.6, hash(seed + 21.0)));
@@ -331,7 +331,7 @@ void main() {
     float camp = distance(xz, ${CAMP});
     float rutted = step(3.0, camp);
     float rut = abs(along - 0.62 - (noise(vec2(d * 0.3, sign(side) + 5.0)) - 0.5) * 0.18);
-    /* brush strokes of some five metres, each side breaking at its own places:
+    /* brush strokes of some five meters, each side breaking at its own places:
        set down blunt and ragged at the near end, lifted to a point at the far */
     float run = fract((d + 3.0 * noise(vec2(d * 0.11, sign(side) * 3.0 + 8.0))) / 8.5
       + (side < 0.0 ? 0.0 : 0.45));

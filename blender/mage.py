@@ -1,9 +1,9 @@
-"""Builds the traveller who walks the road: one skinned mesh on an armature.
+"""Builds the traveler who walks the road: one skinned mesh on an armature.
 
     blender -b --factory-startup -P blender/mage.py
 
 Writes models/mage.blend and, meshopt compressed, src/assets/road/mage.glb for
-src/world/mage.ts. Shapes are written in the game's axes: metres, y up, he
+src/world/mage.ts. Shapes are written in the game's axes: meters, y up, he
 faces -z and his right hand is +x.
 """
 
@@ -19,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "src/assets/road/mage.glb")
 BLEND = os.path.join(ROOT, "models/mage.blend")
 
-# name and viewport colour; mage.ts lists the same materials in the same order
+# name and viewport color; mage.ts lists the same materials in the same order
 MATERIALS = dict(
     cloak="f6f4ef", lining="b9c1d8", accent="2f55c0", hair="ffffff", skin="ffe8d4", eye="1f49c4", shirt="3158c4", trousers="3c4468", boot="2e2b38",
     silver="c3cde0", iron="3a4058", glow="bfe4ff", gem="3f6cf0", spark="ffffff",
@@ -404,7 +404,7 @@ def mantle(name, angles, heights, ripple, mats, weight, under, grow=1.0):
 
 
 def clothes():
-    """A traveller's mantle, all white but for a blue band along the hem."""
+    """A traveler's mantle, all white but for a blue band along the hem."""
     band = 0.055
     angles = [f[0] for f in FOLDS]
     hem_a, hem_y = zip(*HEM)
@@ -513,7 +513,7 @@ def gem(c, w, h, t, weight):
 
 
 def staff():
-    """A slender silver staff: a crescent cradling a blue stone, two leaf blades, a ring."""
+    """A slender silver staff: a crescent cradling a blue stone and two leaf blades."""
     at = JOINTS["staff"]
 
     def p(x, y):
@@ -538,8 +538,6 @@ def staff():
         sweep(f"blade{d}", [p(d * 0.095, g - 0.085), p(d * 0.148, g - 0.09), p(d * 0.17, g - 0.15)], [0.012, 0.024, 0.001], "silver", "staff", thick=[0.009, 0.007, 0.001], seg=6, n=9)
     gem(p(0, g + 0.004), 0.048, 0.072, 0.034, "staff")
     loft("cup", [(at[1] + g - y, at[0], at[2], r, r) for y, r in ((0.105, 0.012), (0.066, 0.023))], "silver", "staff", seg=6)
-    hoop = [2 * math.pi * k / 10 for k in range(11)]
-    sweep("ring", [p(0.047 + 0.027 * math.sin(a), g - R - 0.085 + 0.027 * math.cos(a)) for a in hoop], [0.0065] * 11, "silver", "staff", seg=5, n=13)
 
 
 def lantern():
@@ -602,8 +600,8 @@ def welded(p):
 
 
 def armature():
-    data = bpy.data.armatures.new("traveller-rig")
-    rig = bpy.data.objects.new("traveller-rig", data)
+    data = bpy.data.armatures.new("traveler-rig")
+    rig = bpy.data.objects.new("traveler-rig", data)
     bpy.context.scene.collection.objects.link(rig)
     bpy.context.view_layer.objects.active = rig
     bpy.ops.object.mode_set(mode="EDIT")
@@ -634,7 +632,7 @@ def mesh(rig):
         weights += [p["W"][i] for i in used]
         calm += [blender(p["smooth"][i]) if p["smooth"] is not None else (0, 0, 0) for i in used]
 
-    me = bpy.data.meshes.new("traveller")
+    me = bpy.data.meshes.new("traveler")
     me.from_pydata(points, [], faces)
     me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
     me.set_sharp_from_angle(angle=math.radians(62))
@@ -655,7 +653,7 @@ def mesh(rig):
     # glTF does not turn custom vectors to y up, so this one is written in his axes
     me.attributes.new("_HULL", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", np.ravel(hulls).astype(np.float32))
 
-    body = bpy.data.objects.new("traveller", me)
+    body = bpy.data.objects.new("traveler", me)
     bpy.context.scene.collection.objects.link(body)
     groups = {name: body.vertex_groups.new(name=name) for name in BONES}
     for i, (a, b, share) in enumerate(weights):
@@ -667,7 +665,7 @@ def mesh(rig):
             groups[b].add([i], 1 - share, "REPLACE")
     body.parent = rig
     body.modifiers.new("rig", "ARMATURE").object = rig
-    print(f"traveller: {len(points)} points, {len(faces)} triangles")
+    print(f"traveler: {len(points)} points, {len(faces)} triangles")
 
 
 def export():

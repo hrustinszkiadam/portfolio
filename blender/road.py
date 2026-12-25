@@ -1,5 +1,5 @@
 """
-Builds the props of the road for the WebGL world: chunky cel models in metres,
+Builds the props of the road for the WebGL world: chunky cel models in meters,
 facing -Y here, which is toward the camera in the world.
 
     Blender -b --factory-startup -P blender/road.py [-- [--out DIR] house well ...]
@@ -83,7 +83,7 @@ TONES = {
 }
 # bright paint that would shine out of the night frame
 NIGHT_DIM = {"bloom-red": 0.55, "bloom-gold": 0.55}
-# these keep their lit colour, unshaded, at night
+# these keep their lit color, unshaded, at night
 GLOW = {"glass"}
 # glow at all hours; other glowing things only as it gets dark
 BURNING = {"eye", "ember"}
@@ -709,7 +709,7 @@ def well():
 
 
 def fence():
-    """2.4 m along x; neighbours share the look of one long rail fence."""
+    """2.4 m along x; neighbors share the look of one long rail fence."""
     r = np.random.default_rng(12)
     for x in (-1.15, 0.05):
         lean = r.uniform(-5, 5)

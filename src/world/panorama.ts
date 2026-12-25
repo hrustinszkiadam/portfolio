@@ -157,7 +157,7 @@ const KINDS = ['tree', 'birch', 'pine-tall', 'bush'] as const;
 const [W, H] = foliage.size;
 const vec4 = (v: number[]) => `vec4(${v.map((n) => n.toFixed(6)).join(', ')})`;
 
-const CARD_VERT = `in vec4 at;   // foot, metres tall
+const CARD_VERT = `in vec4 at;   // foot, meters tall
 in vec2 look; // kind, chance
 const vec4 RECT[4] = vec4[](${KINDS.map((k) => {
   const s = foliage.sprites[k];
@@ -234,7 +234,7 @@ function planting() {
           z + (random() - 0.5),
           2.2 + random() * 0.8,
         );
-  /* clumps: centre, spread, how many, tallest, kinds */
+  /* clumps: center, spread, how many, tallest, kinds */
   const woods: [number, number, number, number, number, number[]][] = [
     [112, -2, 9, 14, 8, [0, 1, 3]],
     [116, 30, 7, 14, 9, [1, 2, 0]],
@@ -281,7 +281,7 @@ function cards(uAtlas: { value: unknown }) {
   );
 }
 
-/* colours of the houses and the boat; the fourth number marks a lit window */
+/* colors of the houses and the boat; the fourth number marks a lit window */
 const WALL = [0.97, 0.9, 0.76, 0];
 const ROOFS = [
   [0.35, 0.49, 0.83, 0],
@@ -291,15 +291,15 @@ const WINDOW = [0.23, 0.25, 0.38, 1];
 const HULL = [0.45, 0.29, 0.2, 0];
 const SAIL = [1, 0.97, 0.9, 0];
 
-/** One colour over a shape; `floats` drifts it along the lake. */
-function painted(shape: BufferGeometry, colour: number[], floats = 0) {
+/** One color over a shape; `floats` drifts it along the lake. */
+function painted(shape: BufferGeometry, color: number[], floats = 0) {
   const geometry = shape.index ? shape.toNonIndexed() : shape;
   geometry.deleteAttribute('uv');
   geometry.deleteAttribute('normal');
   const count = geometry.getAttribute('position').count;
   const data = new Float32Array(count * 4);
-  for (let i = 0; i < count; i++) data.set(colour, i * 4);
-  geometry.setAttribute('colour', new BufferAttribute(data, 4));
+  for (let i = 0; i < count; i++) data.set(color, i * 4);
+  geometry.setAttribute('color', new BufferAttribute(data, 4));
   geometry.setAttribute(
     'floats',
     new BufferAttribute(new Float32Array(count).fill(floats), 1),
@@ -349,23 +349,23 @@ function boat() {
   return parts;
 }
 
-const BUILT_VERT = `in vec4 colour; in float floats;
-out vec3 wp; flat out vec4 vColour;
+const BUILT_VERT = `in vec4 color; in float floats;
+out vec3 wp; flat out vec4 vColor;
 void main() {
   wp = position;
   wp.z += floats * sin(uTime * 0.05) * 7.0;
   wp.y += floats * sin(uTime * 1.1) * 0.05;
-  vColour = colour;
+  vColor = color;
   gl_Position = project(wp);
 }`;
 
-const BUILT_FRAG = `in vec3 wp; flat in vec4 vColour;
+const BUILT_FRAG = `in vec3 wp; flat in vec4 vColor;
 void main() {
   vec3 n = normalize(cross(dFdx(wp), dFdy(wp)));
   float sun = cut(0.1, dot(n, uSun));
   vec3 night = mix(vec3(1.0), vec3(0.3, 0.37, 0.6), uNight);
-  vec3 c = vColour.rgb * night * mix(TINT_SHADE, TINT_LIT, sun);
-  c = mix(c, LAMP * 1.1, vColour.a * smoothstep(0.2, 0.8, uNight));
+  vec3 c = vColor.rgb * night * mix(TINT_SHADE, TINT_LIT, sun);
+  c = mix(c, LAMP * 1.1, vColor.a * smoothstep(0.2, 0.8, uNight));
   outColor = finish(c, wp);
 }`;
 

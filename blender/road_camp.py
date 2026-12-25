@@ -146,7 +146,7 @@ def flower(x, y, z, s=0.05, mat="bloom-blue", stem=0.2):
 
 
 def block(x0, x1, y0, y1, z0, z1, mat="ruin", seed=0, chip=0.0, bevel=0.1, ink=0.85, rough=0.025):
-    """A massive stone; `chip` knocks that many metres off one of its upper front corners."""
+    """A massive stone; `chip` knocks that many meters off one of its upper front corners."""
     hit = seed % 2
     way = (chip if hit == 0 else -chip, chip * 0.6, -chip * 0.8)
 

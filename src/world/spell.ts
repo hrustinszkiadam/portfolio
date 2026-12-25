@@ -3,7 +3,7 @@ import { FIRE } from './glows';
 import type { Frame } from './layer';
 import { clamp, lerp, seeded, smooth } from './math';
 import { headingAt, heightAt, spot } from './route';
-import { airMaterial, colourOf, flat, Kind, type Sprites } from './sprites';
+import { airMaterial, colorOf, flat, Kind, type Sprites } from './sprites';
 
 /*
  * Magic circles: the one he raises, which breaks into petals, and the one that
@@ -11,7 +11,7 @@ import { airMaterial, colourOf, flat, Kind, type Sprites } from './sprites';
  */
 
 let casts = 0;
-/** Raises a magic circle in front of the traveller, which breaks into petals. */
+/** Raises a magic circle in front of the traveler, which breaks into petals. */
 export function castSpell() {
   casts++;
 }
@@ -34,13 +34,13 @@ const SHARDS = seeded(53, 96, (r) => ({
 }));
 
 const VERTEX = `
-uniform vec3 uCentre, uX, uY;
+uniform vec3 uCenter, uX, uY;
 uniform float uGround;
 out vec2 vUv;
 void main() {
   /* room for the pieces to fly out when it breaks */
   vUv = position.xy * 1.3;
-  vec3 p = uCentre + uX * vUv.x + uY * vUv.y;
+  vec3 p = uCenter + uX * vUv.x + uY * vUv.y;
   if (uGround > 0.5) p.y = field(p.xz).x + 0.07;
   gl_Position = project(p);
 }`;
@@ -52,7 +52,7 @@ const float TAU = 6.2831853;
 
 /* how much of a piece is left, and how soft an edge may get, at this pixel */
 float life, most;
-/* x: the gold core, y: the coloured line round it */
+/* x: the gold core, y: the colored line round it */
 vec2 inked = vec2(0.0);
 
 mat2 turn(float a) { return mat2(cos(a), sin(a), -sin(a), cos(a)); }
@@ -164,7 +164,7 @@ void main() {
 /** A grid rather than a quad, so that one lying on the ground can follow it. */
 function createCircle(grid: PlaneGeometry) {
   const uniforms = {
-    uCentre: { value: new Vector3() },
+    uCenter: { value: new Vector3() },
     uX: { value: new Vector3() },
     uY: { value: new Vector3() },
     uGround: { value: 0 },
@@ -187,7 +187,7 @@ type Spell = {
   start: number;
   d: number;
   camp: boolean;
-  centre: Vector3;
+  center: Vector3;
   x: Vector3;
   y: Vector3;
   ahead: Vector3;
@@ -198,19 +198,19 @@ function stand(feet: Vector3, angle: number) {
   const ahead = new Vector3(Math.sin(angle), 0, -Math.cos(angle));
   const x = new Vector3(Math.cos(angle), 0, Math.sin(angle));
   const y = new Vector3(0, 1, 0).addScaledVector(ahead, 0.42).normalize();
-  const centre = feet
+  const center = feet
     .clone()
     .addScaledVector(ahead, 1.05)
     .addScaledVector(x, 0.28)
     .add(new Vector3(0, 2.15, 0));
-  return { centre, x, y, ahead };
+  return { center, x, y, ahead };
 }
 
 export function createSpell(sprites: Sprites) {
   const grid = new PlaneGeometry(2, 2, 12, 12);
   const arch = createCircle(grid);
   const own = createCircle(grid);
-  arch.uniforms.uCentre.value.set(...spot(217));
+  arch.uniforms.uCenter.value.set(...spot(217));
   arch.uniforms.uX.value.set(1.75, 0, 0);
   arch.uniforms.uY.value.set(0, 0, -1.75);
   arch.uniforms.uGround.value = 1;
@@ -237,7 +237,7 @@ export function createSpell(sprites: Sprites) {
           camp,
           ...(camp
             ? {
-                centre: FIRE,
+                center: FIRE,
                 x: new Vector3(1, 0, 0),
                 y: new Vector3(0, 0, -1),
                 ahead: new Vector3(0, 0, -1),
@@ -256,11 +256,11 @@ export function createSpell(sprites: Sprites) {
   const circle = () => {
     own.mesh.visible = !!spell && age < BREAKS + BROKEN;
     if (!spell || !own.mesh.visible) return;
-    const { centre, x, y, camp } = spell;
+    const { center, x, y, camp } = spell;
     const size =
       (camp ? CAMP_RADIUS : RADIUS) * (1 + 0.12 * Math.exp(-age * 7));
     const u = own.uniforms;
-    u.uCentre.value.copy(centre);
+    u.uCenter.value.copy(center);
     u.uX.value.copy(x).multiplyScalar(size);
     u.uY.value.copy(y).multiplyScalar(size);
     u.uGround.value = camp ? 1 : 0;
@@ -272,18 +272,18 @@ export function createSpell(sprites: Sprites) {
 
   const sparks = (f: Frame) => {
     if (!spell) return;
-    const { centre, x, y, ahead, camp } = spell;
+    const { center, x, y, ahead, camp } = spell;
     const eye = f.camera.position;
     /* a flash at the heart as the last line closes */
     const flash = Math.exp(-Math.abs(age - DRAWN) * 9);
     const heart = camp
       ? eye
           .clone()
-          .sub(centre)
+          .sub(center)
           .setLength(2.6)
-          .add(centre)
+          .add(center)
           .add(new Vector3(0, 0.6, 0))
-      : centre;
+      : center;
     sprites.face(
       heart,
       1.45,
@@ -297,11 +297,11 @@ export function createSpell(sprites: Sprites) {
     );
     if (age < BREAKS) return;
     const radius = camp ? CAMP_RADIUS : RADIUS;
-    const gold = colourOf(f, 'MAGIC').lerp(white, 0.2);
+    const gold = colorOf(f, 'MAGIC').lerp(white, 0.2);
     SHARDS.forEach((s, i) => {
       const since = age - BREAKS - s.delay;
       if (since < 0) return;
-      const from = centre
+      const from = center
         .clone()
         .addScaledVector(x, Math.cos(s.angle) * s.radius * radius)
         .addScaledVector(y, Math.sin(s.angle) * s.radius * radius);

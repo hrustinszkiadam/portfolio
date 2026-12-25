@@ -46,7 +46,7 @@ uniform float uRatio;     // pixels to a CSS pixel
 uniform float uPeek;      // right of this pixel the paint is peeled off, 0: nowhere
 uniform float uQuality;   // 1: every detail
 uniform vec4 uCol[${SLOTS.length}];
-uniform vec4 uLamp[${LAMPS}];    // xyz, w: reach in metres, 0 when out
+uniform vec4 uLamp[${LAMPS}];    // xyz, w: reach in meters, 0 when out
 uniform sampler2D uField;
 uniform sampler2D uNoise;
 uniform mat4 uShadowMatrix;
@@ -81,7 +81,7 @@ float fbm(vec2 p) {
   return noise(p) * 0.55 + noise(p * 2.03 + 7.1) * 0.29 + noise(p * 4.1 + 3.7) * 0.16;
 }
 
-/* x: ground height, y: metres right of the road's middle */
+/* x: ground height, y: meters right of the road's middle */
 vec2 field(vec2 xz) {
   return texture(uField, (xz - vec2(${FIELD.x}.0, ${FIELD.z}.0)) / vec2(${FIELD.w}.0, ${FIELD.h}.0)).xy;
 }

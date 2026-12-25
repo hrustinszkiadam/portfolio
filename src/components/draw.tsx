@@ -109,9 +109,9 @@ export function sample(pts: Pt[]): Pt[] {
   return out;
 }
 
-export function road(centre: [x: number, y: number, width: number][]) {
-  const mid = sample(centre.map(([x, y]) => [x, y] as Pt));
-  const widths = sample(centre.map(([, , w], i) => [i, w] as Pt)).map(
+export function road(center: [x: number, y: number, width: number][]) {
+  const mid = sample(center.map(([x, y]) => [x, y] as Pt));
+  const widths = sample(center.map(([, , w], i) => [i, w] as Pt)).map(
     ([, w]) => w,
   );
   const left: Pt[] = [];

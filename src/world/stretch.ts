@@ -27,7 +27,7 @@ export function stretchOf(
   for (const [name, attribute] of Object.entries(shape.attributes))
     geometry.setAttribute(name, attribute);
 
-  /* the first item at least d metres along */
+  /* the first item at least d meters along */
   const from = (d: number) => {
     let low = 0;
     let high = sorted.length;

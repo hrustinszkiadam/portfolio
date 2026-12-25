@@ -67,7 +67,7 @@ void main() {
   vec2 way = (n.xy * gl_Position.w - gl_Position.xy * n.w) * uScreen;
   float len = length(way);
   float px = 1.5 * uRatio * _ink * (1.0 - smoothstep(14.0, 34.0, distance(wp, uEye)));
-  /* nor wider than about a centimetre, or small far things clot */
+  /* nor wider than about a centimeter, or small far things clot */
   px = min(px, 0.012 * uScreen.y / gl_Position.w);
   if (len > 1e-6) gl_Position.xy += way / len * px * 2.0 / uScreen * gl_Position.w;
 #endif
@@ -165,7 +165,7 @@ function shape(node: Object3D) {
         return new BufferAttribute(out, size);
       };
       const part = new BufferGeometry();
-      /* the positions are quantised: the node's matrix unpacks them */
+      /* the positions are quantized: the node's matrix unpacks them */
       part.setAttribute(
         'position',
         read('position', 3).applyMatrix4(

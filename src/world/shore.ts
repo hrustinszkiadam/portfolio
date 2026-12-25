@@ -123,7 +123,7 @@ void main() {
     c = mix(c, tone, paint.a * (row < -0.55 ? 0.25 : 0.85));
   }
 
-  /* the water's own depth of colour */
+  /* the water's own depth of color */
   c = mix(c, mix(SKY_TOP, INK, 0.35), 0.14 + 0.16 * smoothstep(6.0, 24.0, e));
 
   /* a broken path of light under the sun or the moon */
@@ -158,7 +158,7 @@ void main() {
 const MIRROR_VERT = `
 in vec4 at;    // x, z, width, height
 in float kind; // 0 stone, 1 boat, 2 post, 3 light
-in float drop; // metres from the water to the top of the shape
+in float drop; // meters from the water to the top of the shape
 uniform float uClock;
 out vec2 q;
 out vec3 wp;
@@ -353,7 +353,7 @@ function lake() {
   return geometry;
 }
 
-/* x, z, width, height, kind, metres from the water to its top */
+/* x, z, width, height, kind, meters from the water to its top */
 function mirrored(lights: Vector3[]) {
   const out: number[][] = [];
   STONES.forEach(({ d, side, scale = 1 }, i) => {

@@ -30,8 +30,8 @@ export const shared = {
   uRatio: { value: 1 },
   uPeek: { value: 0 },
   uQuality: { value: 1 },
-  /* the palette's colours at this moment, four numbers each */
-  uCol: { value: lightAt(0, 0).colours },
+  /* the palette's colors at this moment, four numbers each */
+  uCol: { value: lightAt(0, 0).colors },
   uLamp: { value: Array.from({ length: LAMPS }, () => new Vector4()) },
   uField: { value: null as Texture | null },
   uNoise: { value: null as Texture | null },

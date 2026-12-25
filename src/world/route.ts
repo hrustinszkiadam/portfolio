@@ -1,7 +1,7 @@
 import { clamp, keyed, lerp, noise, pause, smooth, type V3 } from './math';
 
 /*
- * The country the road runs through, in metres. The road heads along -z: `d` is
+ * The country the road runs through, in meters. The road heads along -z: `d` is
  * how far along it a place is (d = -z), and its middle is at x = roadX(d).
  * Everything that stands on the ground asks heightAt().
  */
@@ -66,7 +66,7 @@ const roadY = keyed([
 export const headingAt = (d: number) =>
   Math.atan2(roadX(d + 0.5) - roadX(d - 0.5), 1);
 
-/** Metres to the side of the road's middle; right is positive. */
+/** Meters to the side of the road's middle; right is positive. */
 export const sideOf = (x: number, z: number) =>
   (x - roadX(-z)) * Math.cos(headingAt(-z));
 
@@ -90,7 +90,7 @@ export function heightAt(x: number, z: number) {
   );
 }
 
-/** How many metres later the land reaches the water here: the shore curves on
+/** How many meters later the land reaches the water here: the shore curves on
     round the bay to either side of the stairs. */
 function bay(x: number, z: number, side: number) {
   const reach = Math.min((side * side) / 34, 15);
@@ -105,7 +105,7 @@ function ragged(x: number, z: number) {
   return near && (noise(x * 0.2, z * 0.2 + 3) - 0.5) * 0.5 * near;
 }
 
-/** A place on the ground `side` metres right of the road at d. */
+/** A place on the ground `side` meters right of the road at d. */
 export function spot(d: number, side = 0): V3 {
   const a = headingAt(d);
   const x = roadX(d) + Math.cos(a) * side;
@@ -136,13 +136,13 @@ export const pathSide = keyed([
 ]);
 const past = (d: number) => clamp(d, 292, 310) === d;
 
-/** Where the traveller walks when the walk is at d. */
+/** Where the traveler walks when the walk is at d. */
 export const walkerAt = (d: number): V3 =>
   past(d)
     ? spot(ownD(Math.min(d, 303)) + Math.max(d - 303, 0), pathSide(d))
     : spot(d);
 
-/** Which way the traveller walks there. */
+/** Which way the traveler walks there. */
 export function wayAt(d: number) {
   if (!past(d)) return headingAt(d);
   const [x0, , z0] = walkerAt(d - 0.2);
@@ -162,7 +162,7 @@ export function walkTo(at: number) {
   return lerp(STOPS[i], STOPS[i + 1], eased);
 }
 
-/** The terrain as a texture: height and metres to the side, one texel a metre. */
+/** The terrain as a texture: height and meters to the side, one texel a meter. */
 export const FIELD = { x: -128, z: -352, w: 256, h: 544 };
 
 export async function field() {

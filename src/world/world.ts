@@ -68,7 +68,7 @@ export type World = {
   /** How much of the turn at the start is done: 0 looks back, 1 down the road;
       and the share of the width, from the left, that is uncovered by then. */
   turn: (share: number, uncovered: number) => void;
-  /** Where an anchor is on the canvas in CSS pixels, and pixels per metre there. */
+  /** Where an anchor is on the canvas in CSS pixels, and pixels per meter there. */
   place: (name: AnchorName) => Placed;
   /** Called after each drawn frame. */
   onFrame: (draw: (f: Frame) => void) => void;
@@ -83,7 +83,7 @@ export type World = {
   dispose: () => void;
 };
 
-/** Puts the camera a few steps behind him, `d` metres along the road. */
+/** Puts the camera a few steps behind him, `d` meters along the road. */
 function follow(
   camera: PerspectiveCamera,
   at: number,
@@ -112,7 +112,7 @@ function follow(
   const fov = portrait
     ? lerp(lerp(0.98, 1.08, smooth(0.1, 1, at)), 1.1, lake)
     : lerp(0.72, 0.9, lake);
-  /* metres the sight must drop by, 13 m past him, to keep him above the foot */
+  /* meters the sight must drop by, 13 m past him, to keep him above the foot */
   const tip = () => {
     const below = Math.atan2(height - feet - 0.3, back + (portrait ? 1.6 : 0));
     const room = Math.atan((0.5 + 0.14 * lake) * 1.85 * Math.tan(fov / 2));
@@ -231,8 +231,8 @@ export async function createWorld(
     powerPreference: 'high-performance',
   });
   if (!context) throw new Error('WebGL2 is not available');
-  /* colours reach the screen as they are: our shaders leave out three's tone
-     mapping and colour space conversion */
+  /* colors reach the screen as they are: our shaders leave out three's tone
+     mapping and color space conversion */
   const renderer = new WebGLRenderer({ canvas, context });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.autoUpdate = false;
@@ -291,10 +291,10 @@ export async function createWorld(
     sun.shadow.mapSize.setScalar(shadow);
   };
 
-  /* moves the picture's centre into the room beside the pages */
+  /* moves the picture's center into the room beside the pages */
   const makeRoom = (stop: number, portrait: boolean) => {
     const { width, height } = canvas;
-    /* no page stands beside the lake, so the picture is centred again */
+    /* no page stands beside the lake, so the picture is centerd again */
     const x = portrait
       ? 0
       : -0.08 * smooth(0, 0.8, stop) * (1 - smooth(4, 5, stop));
@@ -359,7 +359,7 @@ export async function createWorld(
     shared.uRatio.value = renderer.getPixelRatio();
     shared.uPeek.value = peek * width;
     shared.uQuality.value = quality.tier().detail;
-    shared.uCol.value = light.colours;
+    shared.uCol.value = light.colors;
     lightLamps(d, light.night);
 
     const frame: Frame = {

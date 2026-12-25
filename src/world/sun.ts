@@ -10,7 +10,7 @@ import {
   WebGLRenderTarget,
 } from 'three';
 
-/* metres either side of him, and along the light, that cast shadows */
+/* meters either side of him, and along the light, that cast shadows */
 const REACH = 34;
 const DEPTH = 180;
 
@@ -24,7 +24,7 @@ export function createSun(size: number) {
   light.castShadow = true;
   shadow.mapSize.setScalar(size);
 
-  /* made here rather than by three, whose own has a colour buffer four times
+  /* made here rather than by three, whose own has a color buffer four times
      this size (64 MB at 4096) that nobody reads */
   const depthTexture = new DepthTexture(size, size, UnsignedIntType);
   depthTexture.compareFunction = LessEqualCompare;

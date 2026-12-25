@@ -37,11 +37,11 @@ export const Kind = {
 } as const;
 type Kind = (typeof Kind)[keyof typeof Kind];
 
-/** A colour that reaches the screen as written. */
+/** A color that reaches the screen as written. */
 export const flat = (hex: number) =>
   new Color().setHex(hex, LinearSRGBColorSpace);
-export const colourOf = (f: Frame, slot: Slot) =>
-  new Color().fromArray(f.light.colours, SLOTS.indexOf(slot) * 4);
+export const colorOf = (f: Frame, slot: Slot) =>
+  new Color().fromArray(f.light.colors, SLOTS.indexOf(slot) * 4);
 
 /** A paint for what floats: blended over the picture, hiding nothing. */
 export const airMaterial = (parameters: ShaderMaterialParameters) =>
@@ -57,10 +57,10 @@ export const airMaterial = (parameters: ShaderMaterialParameters) =>
   });
 
 const VERTEX = `
-in vec3 centre;
+in vec3 center;
 in vec3 ax;
 in vec3 ay;
-in vec4 colour;
+in vec4 color;
 in vec4 params; // kind and three numbers of its own
 out vec2 vUv;
 out vec3 wp;
@@ -68,9 +68,9 @@ out vec4 col;
 out vec4 prm;
 void main() {
   vUv = position.xy;
-  col = colour;
+  col = color;
   prm = params;
-  wp = centre + ax * position.x + ay * position.y;
+  wp = center + ax * position.x + ay * position.y;
   gl_Position = project(wp);
 }`;
 
@@ -191,7 +191,7 @@ void main() {
 
 /* what the back of a petal is dimmed by */
 const BACK = new Color(0.82, 0.78, 0.9);
-const SIZES = { centre: 3, ax: 3, ay: 3, colour: 4, params: 4 };
+const SIZES = { center: 3, ax: 3, ay: 3, color: 4, params: 4 };
 const STRIDE = 17;
 
 export const spriteMaterial = () =>
@@ -235,10 +235,10 @@ export function createSprites(
   let count = 0;
 
   const push = (
-    centre: Vector3,
+    center: Vector3,
     x: Vector3,
     y: Vector3,
-    colour: Color,
+    color: Color,
     alpha: number,
     kind: Kind,
     a = 0,
@@ -247,10 +247,10 @@ export function createSprites(
   ) => {
     if (count >= capacity || alpha <= 0.01) return;
     const o = count++ * STRIDE;
-    centre.toArray(data, o);
+    center.toArray(data, o);
     x.toArray(data, o + 3);
     y.toArray(data, o + 6);
-    colour.toArray(data, o + 9);
+    color.toArray(data, o + 9);
     data[o + 12] = alpha;
     data[o + 13] = kind;
     data[o + 14] = a;
@@ -269,10 +269,10 @@ export function createSprites(
     },
     /** A sprite that faces the camera, `tilt` radians from upright. */
     face(
-      centre: Vector3,
+      center: Vector3,
       wide: number,
       tall: number,
-      colour: Color,
+      color: Color,
       alpha: number,
       kind: Kind,
       a = 0,
@@ -286,13 +286,13 @@ export function createSprites(
       ay.copy(up).multiplyScalar(cos).addScaledVector(right, sin);
       ax.multiplyScalar(wide);
       ay.multiplyScalar(tall);
-      push(centre, ax, ay, colour, alpha, kind, a, b, c);
+      push(center, ax, ay, color, alpha, kind, a, b, c);
     },
     /** A petal tumbling: its plane turns about two axes, and its back is darker. */
     petal(
       at: Vector3,
       size: number,
-      colour: Color,
+      color: Color,
       alpha: number,
       yaw: number,
       roll: number,
@@ -304,7 +304,7 @@ export function createSprites(
         Math.cos(yaw) * Math.cos(roll),
       ).normalize();
       facing.crossVectors(ax, ay);
-      shade.copy(colour);
+      shade.copy(color);
       if (facing.dot(toEye.copy(eye).sub(at)) <= 0) shade.multiply(BACK);
       ax.normalize().multiplyScalar(size * 0.72);
       ay.multiplyScalar(size);
