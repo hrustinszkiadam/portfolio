@@ -84,6 +84,7 @@ function Out({
     <a
       className={primary ? 'action primary' : 'action'}
       href={href}
+      target='_blank'
       rel='noopener'
       aria-label={label}
     >
@@ -464,6 +465,7 @@ export function Journey({ projects }: { projects: Project[] }) {
                 <li key={href}>
                   <a
                     href={href}
+                    target='_blank'
                     rel='me noopener'
                   >
                     <span>{label}</span>

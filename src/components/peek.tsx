@@ -83,6 +83,7 @@ export function Peek({
           three.js with custom cel shaders.{' '}
           <a
             href={RENDERER_SOURCE}
+            target='_blank'
             rel='noopener'
           >
             Read the source

@@ -95,6 +95,7 @@ function Home() {
           <a
             href={GITHUB}
             className='group -mr-[0.5em] inline-flex min-h-[3.143em] items-center gap-[0.375em] rounded-md px-[0.5em] text-white underline-offset-4 hover:underline'
+            target='_blank'
             rel='me noopener'
           >
             <svg
