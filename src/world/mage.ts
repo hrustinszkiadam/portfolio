@@ -38,7 +38,6 @@ const JOINTS = [
   'chest',
   'head',
   'cape',
-  'lap',
   'thighL',
   'shinL',
   'footL',
@@ -426,9 +425,15 @@ function footAt(g: Gait, d: 1 | -1) {
   const u = fract(g.phase + (d > 0 ? 0.5 : 0));
   const s = clamp((u - duty) / (1 - duty));
   const planted = u < duty;
+  /* lands on the heel, leaves from the toe: the ankle rises to keep the sole down */
+  const push = smooth(duty * 0.7, duty, u);
+  const tip = planted
+    ? 0.26 * (1 - smooth(0, 0.11, u)) - 0.5 * push
+    : lerp(-0.5, 0.26, smooth(0, 0.8, s));
+  const heel = planted ? 0.05 * push : 0.05 * (1 - smooth(0, 0.6, s));
   const walk = vec(
-    d * 0.07,
-    planted ? 0 : Math.sin(s * Math.PI) * (0.085 + 0.08 * run),
+    d * 0.062,
+    heel + (planted ? 0 : Math.sin(s * Math.PI) * (0.075 + 0.08 * run)),
     planted
       ? -sweep / 2 + sweep * (u / duty)
       : sweep / 2 - sweep * smooth(0, 1, s),
@@ -437,7 +442,7 @@ function footAt(g: Gait, d: 1 | -1) {
   const down = mix(mix(stand, walk, walking), vec(d * 0.09, 0.08, -0.38), sit);
   down.y += 0.09 + g.ground(down.x, down.z);
   const trailing = vec(d * 0.055, 0.36 + d * 0.015, 0.25 + d * 0.03);
-  const toe = planted ? 0 : -Math.sin(s * TAU) * 0.5 * walking * (1 - sit);
+  const toe = tip * walking * (1 - sit);
   return {
     at: mix(down, trailing, glide),
     planted: glide < 0.05 && (planted || walking < 0.5),
@@ -451,7 +456,7 @@ function poseBody({ pose, point, rest, limb }: Rig, g: Gait) {
   const feet = { L: footAt(g, -1), R: footAt(g, 1) };
   const long = (a: Joint, b: Joint) => rest(a).distanceTo(rest(b));
   const leg = long('thighL', 'shinL') + long('shinL', 'footL');
-  let hipY = 0.657 - walking * (0.012 + 0.02 * run) - idle * 0.006;
+  let hipY = 0.697 - walking * (0.012 + 0.02 * run) - idle * 0.006;
   for (const foot of [feet.L, feet.R])
     if (foot.planted)
       hipY = Math.min(
@@ -459,18 +464,18 @@ function poseBody({ pose, point, rest, limb }: Rig, g: Gait) {
         foot.at.y +
           Math.sqrt(Math.max(leg * leg * 0.995 - foot.at.z ** 2, 0.09)),
       );
-  hipY = lerp(Math.max(hipY, 0.53), 0.5, sit) + glide * 0.25;
+  hipY = lerp(Math.max(hipY, 0.57), 0.5, sit) + glide * 0.25;
 
   const hips = turns(
     ry(swing * 0.09),
-    rz(idle * -0.045),
+    rz(idle * -0.045 - swing * 0.045),
     rx(-lean * 0.4 - sit * 0.1),
   );
   pose(
     'hips',
     hips,
     vec(
-      idle * 0.024 + swing * 0.012,
+      idle * 0.024 - swing * 0.018,
       hipY + rest('hips').y - rest('thighL').y,
       sit * -0.045,
     ),
@@ -478,7 +483,7 @@ function poseBody({ pose, point, rest, limb }: Rig, g: Gait) {
   const chest = turns(
     hips,
     ry(-g.chestYaw - swing * 0.16),
-    rz(idle * 0.06),
+    rz(idle * 0.06 + swing * 0.04),
     rx(-lean * 0.6 - sit * 0.12 + cast * 0.12),
   );
   const { x, y, z } = rest('chest');
@@ -498,38 +503,47 @@ function poseBody({ pose, point, rest, limb }: Rig, g: Gait) {
     );
     pose(`foot${side}`, turns(ry(-d * 0.14 * idle), rx(toe)), end);
   }
-  return { hips, chest };
+  return chest;
 }
+
+/* the middle of each fist, from its wrist, as in blender/mage.py */
+const GRIP = { L: vec(-0.007, -0.032, 0), R: vec(0, -0.012, -0.03) };
+/* along the staff from his grip: its foot and the middle of the gem */
+const STAFF_FOOT = 0.7;
+const STAFF_GEM = 0.86;
 
 /** Arms and staff: the right hand carries it, the left swings free. */
 function poseArms({ pose, point, rest, limb, joints }: Rig, g: Gait) {
   const { walking, glide, sit, idle, cast, swing } = g;
   const arm = (side: 'L' | 'R', goal: Vector3) => {
     const d = side === 'L' ? -1 : 1;
-    const wrist = `wrist${side}` as const;
-    limb(
-      [`upper${side}`, `fore${side}`, wrist],
+    return limb(
+      [`upper${side}`, `fore${side}`, `wrist${side}`],
       goal,
       vec(d * 0.7, -0.2, 1),
       vec(0, 0, 1),
     );
-    pose(wrist, joints[`fore${side}`].turn);
-    const hand = rest(wrist);
-    return point(wrist, hand.x + d * 0.007, hand.y - 0.032, hand.z);
+  };
+  /** Turns the hand and says where the middle of its fist is now. */
+  const fist = (side: 'L' | 'R', turn: Quaternion) => {
+    const wrist = `wrist${side}` as const;
+    pose(wrist, turn);
+    const at = rest(wrist).clone().add(GRIP[side]);
+    return point(wrist, at.x, at.y, at.z);
   };
   const onChest = (x: number, y: number, z: number) => point('chest', x, y, z);
 
   const carrying = onChest(
     0.262,
-    0.735 - Math.abs(swing) * 0.008,
+    0.72 - Math.abs(swing) * 0.008,
     -0.1 + swing * 0.045,
   );
-  const leaning = onChest(0.275, 0.77, -0.085);
+  const leaning = onChest(0.27, 0.735, -0.06);
   const inLap = vec(0.11, 0.645, -0.24);
   let right = mix(mix(leaning, carrying, walking), inLap, sit);
   right = mix(right, onChest(0.24, 0.8, -0.24), glide);
   right = mix(right, onChest(0.2, 1.13, -0.27), cast);
-  const grip = arm('R', right);
+  const reached = arm('R', right).add(GRIP.R);
 
   let left = mix(
     onChest(
@@ -541,7 +555,8 @@ function poseArms({ pose, point, rest, limb, joints }: Rig, g: Gait) {
     sit,
   );
   left = mix(left, onChest(-0.29, 0.73, 0.1), glide);
-  const hand = arm('L', mix(left, onChest(-0.3, 0.8, -0.1), cast * (1 - sit)));
+  arm('L', mix(left, onChest(-0.3, 0.8, -0.1), cast * (1 - sit)));
+  const hand = fist('L', joints.foreL.turn);
   /* the lantern hangs from his hand, and stands by the log while he sits */
   const standing = vec(-0.68, 0.195 + g.ground(-0.68, -0.44), -0.44);
   pose(
@@ -550,7 +565,7 @@ function poseArms({ pose, point, rest, limb, joints }: Rig, g: Gait) {
     mix(hand, standing, sit),
   );
 
-  const planted = grip
+  const planted = reached
     .clone()
     .sub(vec(0.315, g.ground(0.315, -0.13), -0.13))
     .normalize();
@@ -561,13 +576,16 @@ function poseArms({ pose, point, rest, limb, joints }: Rig, g: Gait) {
   );
   along = mix(along, vec(0.05, 0.45, -1), glide).normalize();
   along = mix(along, vec(0.06, 1, -0.3), cast).normalize();
-  let held = grip;
   const propped = sit * (1 - cast);
+  /* the fist closes round the staff for as long as he holds it */
+  const upright = aim(Y, Z, along, Z);
+  const grip = fist('R', upright.slerp(joints.foreR.turn, propped));
+  let held = grip;
   if (propped > 0) {
     /* leant on the log at her far side; she takes it up again to cast */
     const foot = vec(-0.46, g.ground(-0.46, -0.36), -0.36);
     const slant = vec(-0.4, 1.32, 0.1).sub(foot).normalize();
-    held = mix(grip, foot.addScaledVector(slant, 0.66), propped);
+    held = mix(grip, foot.addScaledVector(slant, STAFF_FOOT), propped);
     held.z -= clear(propped) * 0.3;
     along = mix(along, slant, propped).normalize();
   }
@@ -581,11 +599,8 @@ function poseArms({ pose, point, rest, limb, joints }: Rig, g: Gait) {
 function createTrail({ pose }: Rig) {
   const springs = new Map<string, Spring>();
 
-  return (
-    g: Gait,
-    { hips, chest }: { hips: Quaternion; chest: Quaternion },
-  ) => {
-    const { walking, run, glide, sit, cast, bounce, gust } = g;
+  return (g: Gait, chest: Quaternion) => {
+    const { walking, run, glide, sit, cast, bounce, gust, swing } = g;
     const spring = (key: string, goal: number, k: number, damp: number) => {
       let s = springs.get(key);
       if (!s || g.still) springs.set(key, (s = [goal, 0]));
@@ -612,18 +627,14 @@ function createTrail({ pose }: Rig) {
       45,
       6,
     );
-    pose('cape', turns(chest, rx(-clamp(billow, -0.02, 0.52))));
-    const lap = spring(
-      'lap',
-      -0.03 -
-        walking * 0.08 -
-        glide * 0.25 -
-        gust * g.windBack * 0.06 +
-        bounce * 0.025,
-      60,
-      7,
+    /* swung by the hips, a beat behind them */
+    const sway = spring(
+      'sway',
+      swing * -0.09 + gust * g.windSide * 0.05,
+      38,
+      5,
     );
-    pose('lap', turns(hips, rx(lerp(lap, 0.9, sit))));
+    pose('cape', turns(chest, rz(sway), rx(-clamp(billow, -0.02, 0.52))));
   };
 }
 
@@ -634,13 +645,17 @@ function animate(rig: Rig) {
   /** Poses her for this frame and says where she stands and which way. */
   return (f: Frame) => {
     const g = gait(f);
-    const turned = poseBody(rig, g);
+    const chest = poseBody(rig, g);
     poseArms(rig, g);
-    trail(g, turned);
+    trail(g, chest);
 
-    /* the glints circle the head of the staff */
+    /* the glints circle the gem */
     const { x, y, z } = rig.rest('staff');
-    rig.pose('spark', rz(g.since * 2.4), rig.point('staff', x, y + 0.92, z));
+    rig.pose(
+      'spark',
+      rz(g.since * 2.4),
+      rig.point('staff', x, y + STAFF_GEM, z),
+    );
     rig.joints.spark.bone!.scale.setScalar(
       g.cast * (0.85 + 0.15 * Math.sin(g.since * 14)),
     );
@@ -659,12 +674,12 @@ const TONES = {
   skin: 'ffe8d4 f3c2ac d8c2cc a88ca8',
   eye: '1f49c4 183a9c 2248b0 183278',
   shirt: '3f69d2 2b4a9e 33529f 213470',
-  trousers: '3a3f56 272b3e 252b46 181c34',
-  boot: '45414f 2f2c38 2f3048 1f2036',
+  trousers: '474f75 303654 2c3458 1c2142',
+  boot: '39353f 26232e 282a40 191b2c',
   silver: 'dde4f2 9ba8c4 97a5cb 5f6c96',
   iron: '474e68 2f3449 2e3654 1d233c',
   glow: 'd6eeff d6eeff cfeaff cfeaff',
-  ash: 'a5805f 7a5b42 6d5c62 483c48',
+  gem: '6b96ff 2f55c0 cfe2ff 7ea6ff',
   spark: 'ffffff ffffff ffffff ffffff',
 };
 const NAMED = Object.keys(TONES)
@@ -720,6 +735,15 @@ void main() {
   if (m == M_SPARK) { outColor = finish(mix(MAGIC, vec3(1), 0.35), wp); return; }
   if (m == M_GLOW) { outColor = finish(uTone[m * 4], wp); return; }
   vec3 n = normalize(nn);
+  if (m == M_GEM) {
+    /* lit from within: two flat tones by facet, whiter while he casts */
+    float facet = cut(0.0, n.y * 0.8 - n.x * 0.5);
+    vec3 stone = mix(
+      mix(uTone[m * 4 + 1], uTone[m * 4], facet),
+      mix(uTone[m * 4 + 3], uTone[m * 4 + 2], facet), uNight);
+    outColor = finish(mix(stone, vec3(1), uCast * 0.55), wp);
+    return;
+  }
   /* the inside of the cloak is darker */
   if (!gl_FrontFacing) { n = -n; if (m == M_CLOAK) m = M_LINING; }
   bool bare = m == M_SKIN || m == M_EYE;
@@ -755,7 +779,7 @@ void main() {
   c = mix(c, uTone[m * 4] * mix(LAMP, vec3(1), 0.25), fire * (0.22 + 0.36 * uNight));
   c = mix(c, LAMP, glow * (0.45 + 0.25 * uNight));
 
-  if (m == M_ASH) c = mix(c, MAGIC, uCast * 0.4);
+  if (m == M_SILVER) c = mix(c, MAGIC, uCast * 0.12);
   outColor = finish(c, wp);
 }`;
 
