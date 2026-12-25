@@ -36,6 +36,12 @@ const copyOf = (value: unknown): unknown => {
 
 type Cloth = { target: WebGLRenderTarget; view: Matrix4; at: number };
 
+const cloth = (): Cloth => ({
+  target: new WebGLRenderTarget(1, 1, { depthBuffer: false }),
+  view: new Matrix4(),
+  at: 0,
+});
+
 /** `frozen` names the uniforms of `paint` that must hold still over a cloth. */
 export function backcloth(
   renderer: WebGLRenderer,
@@ -48,11 +54,6 @@ export function backcloth(
   const mesh = new Mesh(shape, paint);
   mesh.frustumCulled = false;
   scene.add(mesh);
-  const cloth = (): Cloth => ({
-    target: new WebGLRenderTarget(1, 1, { depthBuffer: false }),
-    view: new Matrix4(),
-    at: 0,
-  });
   /* fading out, fading in, being painted */
   let cloths = [cloth(), cloth(), cloth()];
   let strip = 0;

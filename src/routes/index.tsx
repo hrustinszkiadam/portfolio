@@ -46,7 +46,7 @@ function Home() {
             <a
               href='/'
               className='-ml-[0.5em] flex min-h-[2.75em] items-center gap-[0.75em] rounded-md px-[0.5em]'
-              aria-label='Adam Hrustinszki, home'
+              aria-label={`${new URL(SITE_URL).host}, home`}
             >
               <img
                 src={logo}

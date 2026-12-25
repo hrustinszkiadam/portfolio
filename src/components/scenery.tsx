@@ -1,10 +1,9 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { useEffect, type CSSProperties, type ReactNode } from 'react';
 import { Mage } from './mage';
 import {
   Flowers,
   Grad,
   H,
-  THEMES,
   W,
   close,
   curve,
@@ -346,7 +345,32 @@ const HALO = {
   paintOrder: 'stroke',
 } as const;
 
+/* the night's pictures are only fetched by those who see it, and by everyone
+   else once the page has settled, so that the theme can change at once */
+function loadNight() {
+  for (const image of document.querySelectorAll<SVGImageElement>(
+    'image[data-night]',
+  ))
+    image.setAttribute('href', image.dataset.night!);
+}
+const NIGHT_SCRIPT = `if(document.documentElement.dataset.theme==='night')(${loadNight})()`;
+
+function useNightLater() {
+  useEffect(() => {
+    const timer = setTimeout(loadNight, 6000);
+    const themed = new MutationObserver(loadNight);
+    themed.observe(document.documentElement, {
+      attributeFilter: ['data-theme'],
+    });
+    return () => {
+      clearTimeout(timer);
+      themed.disconnect();
+    };
+  }, []);
+}
+
 export function Scenery() {
+  useNightLater();
   return (
     <div
       className='scenery'
@@ -370,6 +394,10 @@ export function Scenery() {
       <CloudShadows />
       <Particles />
       <div className='vignette' />
+      <script
+        dangerouslySetInnerHTML={{ __html: NIGHT_SCRIPT }}
+        suppressHydrationWarning
+      />
     </div>
   );
 }
@@ -1099,17 +1127,24 @@ function Prop({ name, still = false }: { name: PropName; still?: boolean }) {
   const { x, y, w, h, lights } = PROPS[name];
   return (
     <>
-      {THEMES.map((theme) => (
-        <image
-          key={theme}
-          className={`${theme}-only`}
-          href={picture(name, theme)}
-          x={x}
-          y={y}
-          width={w}
-          height={h}
-        />
-      ))}
+      <image
+        className='day-only'
+        href={picture(name, 'day')}
+        x={x}
+        y={y}
+        width={w}
+        height={h}
+      />
+      <image
+        className='night-only'
+        data-night={picture(name, 'night')}
+        x={x}
+        y={y}
+        width={w}
+        height={h}
+        /* NIGHT_SCRIPT may have been here first */
+        suppressHydrationWarning
+      />
       <g
         className='night-only'
         fill='#ffcf6b'

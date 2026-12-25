@@ -166,7 +166,6 @@ export function flowers(
   });
 }
 
-export const THEMES = ['day', 'night'] as const;
 export type PropName = keyof typeof PROPS;
 export const picture = (name: PropName, view: string) =>
   PICTURES[`../assets/props/${name}-${view}.webp`];

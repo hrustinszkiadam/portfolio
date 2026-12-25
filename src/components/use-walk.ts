@@ -5,6 +5,7 @@ import {
   useState,
   type RefObject,
 } from 'react';
+import { isSoftware, rendererName } from '../world/quality';
 import type { World } from '../world/world';
 import type { AnchorName } from '../world/layout';
 
@@ -40,6 +41,14 @@ const smooth = (from: number, to: number, n: number) => {
   const t = clamp((n - from) / (to - from), 0, 1);
   return t * t * (3 - 2 * t);
 };
+
+function drawsInSoftware() {
+  const gl = document.createElement('canvas').getContext('webgl2');
+  if (!gl) return true;
+  const name = rendererName(gl);
+  gl.getExtension('WEBGL_lose_context')?.loseContext();
+  return isSoftware(name);
+}
 
 const topOf = (element: Element) =>
   element.getBoundingClientRect().top + scrollY;
@@ -307,7 +316,11 @@ export function useWalk(journey: RefObject<HTMLDivElement | null>) {
       asked = true;
       void paint();
     };
-    const later = window.setTimeout(load, 1500);
+    /* ahead of the first scroll, but not where the processor would do the drawing:
+       there it would freeze the first screen */
+    const later = window.setTimeout(() => {
+      if (!drawsInSoftware()) load();
+    }, 1500);
     const scrolled = () => {
       if (scrollY > 0) load();
       soon();

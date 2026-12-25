@@ -70,17 +70,19 @@ const TIERS: Tier[] = [
 const STILLS = TIERS.length - 1;
 const RESTS = STILLS - 1;
 
-function rendererName(gl: WebGL2RenderingContext) {
+export function rendererName(gl: WebGL2RenderingContext) {
   const info = gl.getExtension('WEBGL_debug_renderer_info');
   return String(
     gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER),
   );
 }
 
+export const isSoftware = (name: string) =>
+  /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+
 function firstTier(gl: WebGL2RenderingContext) {
   const name = rendererName(gl);
-  if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(name))
-    return STILLS;
+  if (isSoftware(name)) return STILLS;
   const { deviceMemory = 8 } = navigator as { deviceMemory?: number };
   /* Safari hides how many cores there are, and reports as few as two */
   const cores = /apple/i.test(name) ? 8 : navigator.hardwareConcurrency;
