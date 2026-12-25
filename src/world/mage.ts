@@ -660,7 +660,7 @@ const TONES = {
   shirt: '3f69d2 2b4a9e 33529f 213470',
   trousers: '3a3f56 272b3e 252b46 181c34',
   boot: '45414f 2f2c38 2f3048 1f2036',
-  gold: 'e6bb50 b48632 a8915c 74643f',
+  silver: 'dde4f2 9ba8c4 97a5cb 5f6c96',
   iron: '474e68 2f3449 2e3654 1d233c',
   glow: 'd6eeff d6eeff cfeaff cfeaff',
   ash: 'a5805f 7a5b42 6d5c62 483c48',
