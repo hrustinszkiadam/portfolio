@@ -732,7 +732,10 @@ function InnSmoke() {
 
 function LakeLife() {
   return (
-    <Layer d={16}>
+    <Layer
+      d={16}
+      className='lake-life'
+    >
       <g style={paint('shimmer')}>
         {SHIMMER.map((s, i) => (
           <ellipse
@@ -940,7 +943,7 @@ function Meadow() {
       </Layer>
       <Layer
         d={40}
-        inner='sway'
+        inner='sway sway-front'
         delay={-3.4}
       >
         <path

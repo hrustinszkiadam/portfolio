@@ -1,4 +1,5 @@
 import { SECTIONS } from '../content';
+import { Emblem } from './emblem';
 import { ThemeToggle } from './theme';
 
 /* the progress road, one bend per stretch between stops */
@@ -44,6 +45,16 @@ export function Compass({ stop }: { stop: number }) {
         >
           <path d={ROAD} />
         </svg>
+        {SECTIONS.map(({ id }, i) => (
+          <b
+            key={id}
+            className='waypoint'
+            style={{ left: `${(i + 1) * 20}%` }}
+            data-reached={stop > i || undefined}
+          >
+            <Emblem place={id} />
+          </b>
+        ))}
         <i />
       </div>
     </div>

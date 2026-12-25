@@ -110,8 +110,11 @@
   --mage-line: #1c2442;
   --mage-cloak: #2346b8;
   --mage-cloak-in: #16276b;
-  --mage-wand: #9a6a45;
-  --mage-wand-hi: #c99a6e;
+  --mage-wand: #eef1fb;
+  --mage-wand-hi: #a3b1d6;
+  --mage-grip: #1d2f78;
+  --mage-gem: #2f55c0;
+  --mage-gem-hi: #86adf5;
   --mage-glow: #9fd6ff;
   --mage-aura: #fff3cf;
   --mage-spark: #ffffff;
@@ -239,8 +242,11 @@
   --mage-line: #080c1f;
   --mage-cloak: #c3cbe6;
   --mage-cloak-in: #8a95ba;
-  --mage-wand: #5a4038;
-  --mage-wand-hi: #8f6a52;
+  --mage-wand: #c3cbe6;
+  --mage-wand-hi: #7c89b3;
+  --mage-grip: #141f58;
+  --mage-gem: #4677e0;
+  --mage-gem-hi: #b4d4ff;
   --mage-glow: #8fc8ff;
   --mage-aura: #7fa8f0;
   --mage-spark: #dfe9ff;
@@ -816,7 +822,9 @@ button {
   border: 1px solid var(--chip-border);
   background: var(--chip-bg);
   color: var(--fg);
-  backdrop-filter: blur(8px);
+  box-shadow:
+    0 0 0 3px var(--chip-bg),
+    0 0 0 4px var(--chip-border);
   cursor: pointer;
   transition:
     transform 200ms cubic-bezier(0.3, 0.7, 0.4, 1),
@@ -843,7 +851,7 @@ button {
     0 0 18px var(--halo);
 }
 .title {
-  animation: title 1.4s 0.15s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: title 1.4s 0.15s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
 }
 @keyframes title {
   from {
@@ -918,7 +926,7 @@ button {
 }
 
 .enter {
-  animation: enter 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: enter 1s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
 }
 @keyframes enter {
   from {
@@ -1263,8 +1271,80 @@ button {
   }
 }
 
+/* the journal's ornaments, drawn once and used as masks and nine-slice frames */
+:root {
+  --corner-tl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='24' height='24'%3E%3Cpath d='M1.5 23V7Q7 7 7 1.5H23' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3Cpath d='M5 17C5 10 10 5 17 5 13 6.5 11.5 8.5 12 11 9.5 10.5 6.5 12.5 5 17Z'/%3E%3Cpath d='M7.5 7.5l2 2-2 2-2-2Z'/%3E%3C/svg%3E");
+  --corner-tr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='24' height='24'%3E%3Cg transform='matrix%28-1 0 0 1 24 0%29'%3E%3Cpath d='M1.5 23V7Q7 7 7 1.5H23' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3Cpath d='M5 17C5 10 10 5 17 5 13 6.5 11.5 8.5 12 11 9.5 10.5 6.5 12.5 5 17Z'/%3E%3Cpath d='M7.5 7.5l2 2-2 2-2-2Z'/%3E%3C/g%3E%3C/svg%3E");
+  --corner-bl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='24' height='24'%3E%3Cg transform='matrix%281 0 0 -1 0 24%29'%3E%3Cpath d='M1.5 23V7Q7 7 7 1.5H23' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3Cpath d='M5 17C5 10 10 5 17 5 13 6.5 11.5 8.5 12 11 9.5 10.5 6.5 12.5 5 17Z'/%3E%3Cpath d='M7.5 7.5l2 2-2 2-2-2Z'/%3E%3C/g%3E%3C/svg%3E");
+  --corner-br: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='24' height='24'%3E%3Cg transform='matrix%28-1 0 0 -1 24 24%29'%3E%3Cpath d='M1.5 23V7Q7 7 7 1.5H23' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3Cpath d='M5 17C5 10 10 5 17 5 13 6.5 11.5 8.5 12 11 9.5 10.5 6.5 12.5 5 17Z'/%3E%3Cpath d='M7.5 7.5l2 2-2 2-2-2Z'/%3E%3C/g%3E%3C/svg%3E");
+  --flourish: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 18' width='120' height='18'%3E%3Cpath d='M2 8H44C52 8 55 2 61 3 66 4 64 10 60 8M118 8H76C68 8 65 2 59 3 54 4 56 10 60 8' fill='none' stroke='%23000' stroke-width='1.3' stroke-linecap='round' transform='translate%280 0%29'/%3E%3Cpath d='M60 9l3.5 3.5-3.5 3.5-3.5-3.5Z'/%3E%3Ccircle cx='2' cy='8' r='1.8'/%3E%3Ccircle cx='118' cy='8' r='1.8'/%3E%3C/svg%3E");
+  --emblem-about: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='24' height='24'%3E%3Cpath d='M12 1.5c2.6 0 3.700 2.600 2.700 5.300 2.500-1.500 5.400-1 6.200 1.400s-1.200 4.500-4.100 4.500c2.300 1.800 2.800 4.600.8 6.100s-4.600.3-5.600-2.400c-1 2.700-3.600 3.900-5.600 2.400s-1.500-4.300.8-6.100c-2.900 0-4.900-2.100-4.100-4.500s3.700-2.900 6.2-1.400C8.300 4.100 9.400 1.500 12 1.5ZM12 9.200a2.800 2.800 0 1 0 0 5.6 2.800 2.800 0 0 0 0-5.600Z' fill-rule='evenodd'/%3E%3C/svg%3E");
+  --emblem-projects: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='24' height='24'%3E%3Cpath d='M9 12h6l2.5 11h-11Z'/%3E%3Cpath d='M3 4.2 5.2 2 12 8.3 18.8 2 21 4.2 14.2 10 21 15.8 18.8 18 12 11.7 5.2 18 3 15.8 9.8 10Z'/%3E%3C/svg%3E");
+  --emblem-tools: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='24' height='24'%3E%3Cpath d='M12 1 17 8h-2.3l4 5.5h-2.6L21 19.5H13.5V23h-3v-3.500H3l4.900-6H5.3l4-5.500H7Z'/%3E%3C/svg%3E");
+  --emblem-contact: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='24' height='24'%3E%3Cpath d='M12.5 1.500c.5 4 5.500 5.500 5.500 10.500a6 6 0 0 1-12 0c0-2.500 1.200-4 2.500-5.500.2 2 1 2.800 2 3C9.800 6.500 10.500 3.500 12.500 1.500Z'/%3E%3Cpath d='M3.500 17.8 4.600 15.700 21 21.200 19.900 23.3ZM20.500 17.800 19.400 15.700 3 21.2 4.100 23.3Z'/%3E%3C/svg%3E");
+  --frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' width='32' height='32'%3E%3Cpath d='M8 1H21A7 7 0 0 0 28 8V21A7 7 0 0 0 21 28H8A7 7 0 0 0 1 21V8A7 7 0 0 0 8 1Z' fill='%23221810' fill-opacity='.3' transform='translate%283 3%29'/%3E%3Cpath d='M8 1H21A7 7 0 0 0 28 8V21A7 7 0 0 0 21 28H8A7 7 0 0 0 1 21V8A7 7 0 0 0 8 1Z' fill='%23fbf3dd' stroke='%232a1f17' stroke-width='2'/%3E%3Cpath d='M10 4.500H19A9.500 9.500 0 0 0 24.500 10V19A9.500 9.500 0 0 0 19 24.500H10A9.500 9.500 0 0 0 4.500 19V10A9.500 9.500 0 0 0 10 4.500Z' fill='none' stroke='%237d86a8'/%3E%3C/svg%3E");
+  --frame-hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' width='32' height='32'%3E%3Cpath d='M8 1H21A7 7 0 0 0 28 8V21A7 7 0 0 0 21 28H8A7 7 0 0 0 1 21V8A7 7 0 0 0 8 1Z' fill='%23221810' fill-opacity='.3' transform='translate%283 3%29'/%3E%3Cpath d='M8 1H21A7 7 0 0 0 28 8V21A7 7 0 0 0 21 28H8A7 7 0 0 0 1 21V8A7 7 0 0 0 8 1Z' fill='%23fffbf0' stroke='%232a1f17' stroke-width='2'/%3E%3Cpath d='M10 4.500H19A9.500 9.500 0 0 0 24.500 10V19A9.500 9.500 0 0 0 19 24.500H10A9.500 9.500 0 0 0 4.500 19V10A9.500 9.500 0 0 0 10 4.500Z' fill='none' stroke='%231c3fbd'/%3E%3C/svg%3E");
+  --frame-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' width='32' height='32'%3E%3Cpath d='M8 1H21A7 7 0 0 0 28 8V21A7 7 0 0 0 21 28H8A7 7 0 0 0 1 21V8A7 7 0 0 0 8 1Z' fill='%23eadcb6' stroke='%232a1f17' stroke-width='2'/%3E%3Cpath d='M10 4.500H19A9.500 9.500 0 0 0 24.500 10V19A9.500 9.500 0 0 0 19 24.500H10A9.500 9.500 0 0 0 4.500 19V10A9.500 9.500 0 0 0 10 4.500Z' fill='none' stroke='%231c3fbd'/%3E%3C/svg%3E");
+  --frame-primary: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' width='32' height='32'%3E%3Cpath d='M8 1H21A7 7 0 0 0 28 8V21A7 7 0 0 0 21 28H8A7 7 0 0 0 1 21V8A7 7 0 0 0 8 1Z' fill='%23221810' fill-opacity='.3' transform='translate%283 3%29'/%3E%3Cpath d='M8 1H21A7 7 0 0 0 28 8V21A7 7 0 0 0 21 28H8A7 7 0 0 0 1 21V8A7 7 0 0 0 8 1Z' fill='%231c3fbd' stroke='%232a1f17' stroke-width='2'/%3E%3Cpath d='M10 4.500H19A9.500 9.500 0 0 0 24.500 10V19A9.500 9.500 0 0 0 19 24.500H10A9.500 9.500 0 0 0 4.500 19V10A9.500 9.500 0 0 0 10 4.500Z' fill='none' stroke='%23b9c6ee'/%3E%3C/svg%3E");
+  --frame-primary-hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' width='32' height='32'%3E%3Cpath d='M8 1H21A7 7 0 0 0 28 8V21A7 7 0 0 0 21 28H8A7 7 0 0 0 1 21V8A7 7 0 0 0 8 1Z' fill='%23221810' fill-opacity='.3' transform='translate%283 3%29'/%3E%3Cpath d='M8 1H21A7 7 0 0 0 28 8V21A7 7 0 0 0 21 28H8A7 7 0 0 0 1 21V8A7 7 0 0 0 8 1Z' fill='%232a52d8' stroke='%232a1f17' stroke-width='2'/%3E%3Cpath d='M10 4.500H19A9.500 9.500 0 0 0 24.500 10V19A9.500 9.500 0 0 0 19 24.500H10A9.500 9.500 0 0 0 4.500 19V10A9.500 9.500 0 0 0 10 4.500Z' fill='none' stroke='%23ffffff'/%3E%3C/svg%3E");
+  --frame-primary-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' width='32' height='32'%3E%3Cpath d='M8 1H21A7 7 0 0 0 28 8V21A7 7 0 0 0 21 28H8A7 7 0 0 0 1 21V8A7 7 0 0 0 8 1Z' fill='%2315309a' stroke='%232a1f17' stroke-width='2'/%3E%3Cpath d='M10 4.500H19A9.500 9.500 0 0 0 24.500 10V19A9.500 9.500 0 0 0 19 24.500H10A9.500 9.500 0 0 0 4.500 19V10A9.500 9.500 0 0 0 10 4.500Z' fill='none' stroke='%23b9c6ee'/%3E%3C/svg%3E");
+  --tag: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 44' width='60' height='44' preserveAspectRatio='none'%3E%3Cpath d='M14 2H46L58 20 46 38H14L2 20Z' fill='%23221810' fill-opacity='.35' transform='translate%280 4%29'/%3E%3Cpath d='M14 2H46L58 20 46 38H14L2 20Z' fill='%237a4e33' stroke='%232a1f17' stroke-width='2'/%3E%3Cpath d='M15.5 6H44L53.500 20 44 34H16L6.500 20Z' fill='none' stroke='%23d9a777'/%3E%3Ccircle cx='12' cy='20' r='2' fill='%23d9a777'/%3E%3Ccircle cx='48' cy='20' r='2' fill='%23d9a777'/%3E%3C/svg%3E");
+  --tag-hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 44' width='60' height='44' preserveAspectRatio='none'%3E%3Cpath d='M14 2H46L58 20 46 38H14L2 20Z' fill='%23221810' fill-opacity='.35' transform='translate%280 4%29'/%3E%3Cpath d='M14 2H46L58 20 46 38H14L2 20Z' fill='%238a5a3c' stroke='%232a1f17' stroke-width='2'/%3E%3Cpath d='M15.5 6H44L53.500 20 44 34H16L6.500 20Z' fill='none' stroke='%23fbf3dd'/%3E%3Ccircle cx='12' cy='20' r='2' fill='%23fbf3dd'/%3E%3Ccircle cx='48' cy='20' r='2' fill='%23fbf3dd'/%3E%3C/svg%3E");
+}
+:root[data-theme='night'] {
+  --frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' width='32' height='32'%3E%3Cpath d='M8 1H21A7 7 0 0 0 28 8V21A7 7 0 0 0 21 28H8A7 7 0 0 0 1 21V8A7 7 0 0 0 8 1Z' fill='%23221810' fill-opacity='.3' transform='translate%283 3%29'/%3E%3Cpath d='M8 1H21A7 7 0 0 0 28 8V21A7 7 0 0 0 21 28H8A7 7 0 0 0 1 21V8A7 7 0 0 0 8 1Z' fill='%23ece1c4' stroke='%232a1f17' stroke-width='2'/%3E%3Cpath d='M10 4.500H19A9.500 9.500 0 0 0 24.500 10V19A9.500 9.500 0 0 0 19 24.500H10A9.500 9.500 0 0 0 4.500 19V10A9.500 9.500 0 0 0 10 4.500Z' fill='none' stroke='%237d86a8'/%3E%3C/svg%3E");
+  --frame-hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' width='32' height='32'%3E%3Cpath d='M8 1H21A7 7 0 0 0 28 8V21A7 7 0 0 0 21 28H8A7 7 0 0 0 1 21V8A7 7 0 0 0 8 1Z' fill='%23221810' fill-opacity='.3' transform='translate%283 3%29'/%3E%3Cpath d='M8 1H21A7 7 0 0 0 28 8V21A7 7 0 0 0 21 28H8A7 7 0 0 0 1 21V8A7 7 0 0 0 8 1Z' fill='%23f8efd8' stroke='%232a1f17' stroke-width='2'/%3E%3Cpath d='M10 4.500H19A9.500 9.500 0 0 0 24.500 10V19A9.500 9.500 0 0 0 19 24.500H10A9.500 9.500 0 0 0 4.500 19V10A9.500 9.500 0 0 0 10 4.500Z' fill='none' stroke='%231c3fbd'/%3E%3C/svg%3E");
+  --frame-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' width='32' height='32'%3E%3Cpath d='M8 1H21A7 7 0 0 0 28 8V21A7 7 0 0 0 21 28H8A7 7 0 0 0 1 21V8A7 7 0 0 0 8 1Z' fill='%23d9caa2' stroke='%232a1f17' stroke-width='2'/%3E%3Cpath d='M10 4.500H19A9.500 9.500 0 0 0 24.500 10V19A9.500 9.500 0 0 0 19 24.500H10A9.500 9.500 0 0 0 4.500 19V10A9.500 9.500 0 0 0 10 4.500Z' fill='none' stroke='%231c3fbd'/%3E%3C/svg%3E");
+}
+
+/* touch screens have no pointer to follow, so the painting needs no sheets there:
+   whatever stands still shares a few of them. Forty full screens of texture at
+   three pixels to one is more than a phone's graphics card can carry */
+@media (pointer: coarse) {
+  .layer {
+    /* as large as scale(1.05) makes it */
+    inset: -3.5% -2.5% -1.5%;
+    overflow: clip;
+    transform: none;
+    will-change: auto;
+  }
+  .drift {
+    left: calc(-2.5% - 24px);
+    right: calc(-2.5% - 24px);
+  }
+  .scenery::after,
+  .cloud-shadow,
+  .twinkle:nth-child(n + 40),
+  .mote:nth-child(2n),
+  .petal:nth-child(2n),
+  .firefly:nth-child(2n) {
+    display: none;
+  }
+  .beams i,
+  .mist,
+  .reflection,
+  .lamplight,
+  .twinkle,
+  .glint,
+  .plume,
+  .bird,
+  .flock,
+  .sway:not(.sway-front) {
+    animation: none;
+    will-change: auto;
+  }
+  /* its shimmer repaints, which must not reach the hills behind it */
+  .lake-life {
+    will-change: transform;
+  }
+  .theme-toggle {
+    backdrop-filter: none;
+  }
+}
+
 /* the road below the landscape (journey.tsx) */
 .journey {
+  --gild: #5a6ca6;
   --page: #fbf3dd;
   --page-ink: #2a1f17;
   --page-soft: #5c4b3a;
@@ -1511,6 +1591,8 @@ button {
 }
 
 .page {
+  display: flex;
+  flex-direction: column;
   position: relative;
   padding: 1.5rem 1.625rem 1.625rem;
   border: 2px solid var(--page-ink);
@@ -1532,8 +1614,29 @@ button {
   border-radius: 2px;
   pointer-events: none;
 }
-.page > * {
+/* the drawn corners */
+.page::after {
+  content: '';
+  position: absolute;
+  inset: 0.4375rem;
+  background: var(--gild);
+  mask:
+    var(--corner-tl) top left / 1.5rem no-repeat,
+    var(--corner-tr) top right / 1.5rem no-repeat,
+    var(--corner-bl) bottom left / 1.5rem no-repeat,
+    var(--corner-br) bottom right / 1.5rem no-repeat;
+  pointer-events: none;
+}
+.page > *,
+.sheet > * {
   position: relative;
+}
+/* on wide screens a page is one card, and its sheets only group it */
+.sheet {
+  display: contents;
+}
+.about .actions {
+  order: 1;
 }
 .page :focus-visible {
   outline-color: var(--page-link);
@@ -1542,10 +1645,35 @@ button {
   margin-top: 0.75em;
 }
 .page .place {
+  display: flex;
+  align-items: center;
+  gap: 0.4375rem;
   color: var(--page-soft);
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  letter-spacing: 0.04em;
+  font-family: var(--font-serif);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.emblem {
+  display: inline-block;
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  background: currentColor;
+  mask: var(--emblem) center / contain no-repeat;
+}
+.emblem[data-place='about'] {
+  --emblem: var(--emblem-about);
+}
+.emblem[data-place='projects'] {
+  --emblem: var(--emblem-projects);
+}
+.emblem[data-place='tools'] {
+  --emblem: var(--emblem-tools);
+}
+.emblem[data-place='contact'] {
+  --emblem: var(--emblem-contact);
 }
 .page h2,
 .project h3 {
@@ -1556,6 +1684,20 @@ button {
   line-height: 1.08;
   text-wrap: balance;
 }
+.page h2::after,
+.project h3::after {
+  content: '';
+  display: block;
+  width: 7.5rem;
+  height: 1.125rem;
+  margin-top: 0.125rem;
+  background: var(--gild);
+  mask: var(--flourish) left center / contain no-repeat;
+}
+.page h2,
+.page h3 {
+  margin-bottom: 0.3em;
+}
 .page header + h3 {
   margin-top: 0.25rem;
 }
@@ -1564,17 +1706,17 @@ button {
   display: flex;
   flex-direction: row-reverse;
   justify-content: flex-end;
-  align-items: baseline;
+  align-items: center;
   gap: 0.875rem;
 }
 /* a label, not a link, so neither blue nor heading-sized */
 .project header h2 {
   margin: 0;
   color: var(--page-soft);
-  font-family: var(--font-mono);
-  font-size: 1.125em;
-  font-weight: 500;
-  letter-spacing: 0.04em;
+  font-size: 1.375em;
+}
+.project header h2::after {
+  content: none;
 }
 .project h3 {
   font-size: 1.875em;
@@ -1602,9 +1744,10 @@ button {
 .chips li {
   min-width: 0;
   overflow-wrap: anywhere;
-  padding: 0 0.375rem;
-  border: 1px solid var(--page-rule);
-  border-radius: 3px;
+  padding: 0.0625rem 0.5rem;
+  border: 1px solid var(--gild);
+  border-radius: 8px 3px;
+  background: rgb(90 108 166 / 0.12);
 }
 .actions {
   display: flex;
@@ -1612,38 +1755,45 @@ button {
   gap: 0.75rem;
   margin-top: 1.25em;
 }
+.action,
+.contact a {
+  border: 2px solid transparent;
+  border-image: var(--frame) 12 15 15 12 fill / 12px 15px 15px 12px / 0 stretch;
+  color: var(--page-ink);
+  cursor: pointer;
+  transition: translate 0.15s;
+}
 .action {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5em;
-  min-height: 2.75rem;
-  padding-inline: 1.125rem;
-  border: 2px solid var(--page-ink);
-  border-radius: 4px;
-  background: var(--page);
-  color: var(--page-ink);
-  box-shadow: 3px 3px 0 var(--page-shadow);
+  min-height: 3rem;
+  padding: 0 1.25rem 0.1875rem 1.0625rem;
   font-size: 1rem;
   font-weight: 600;
-  cursor: pointer;
-  transition:
-    translate 0.15s,
-    box-shadow 0.15s;
 }
 .action.primary {
-  background: var(--page-link);
+  border-image-source: var(--frame-primary);
   color: #fff;
 }
 @media (hover: hover) {
-  .action:hover {
-    translate: -1px -1px;
-    box-shadow: 5px 5px 0 var(--page-shadow);
+  .action:hover,
+  .contact a:hover {
+    translate: 0 -1px;
+    border-image-source: var(--frame-hover);
+  }
+  .action.primary:hover {
+    border-image-source: var(--frame-primary-hover);
   }
 }
-.action:active {
+.action:active,
+.contact a:active {
   translate: 2px 2px;
-  box-shadow: 1px 1px 0 var(--page-shadow);
+  border-image-source: var(--frame-down);
+}
+.action.primary:active {
+  border-image-source: var(--frame-primary-down);
 }
 
 .record {
@@ -1655,8 +1805,31 @@ button {
 }
 .record li {
   display: grid;
-  padding-left: 0.75rem;
-  border-left: 3px solid var(--page-link);
+  position: relative;
+  padding-left: 1.375rem;
+}
+/* a thread from one seal to the next */
+.record li::before {
+  content: '';
+  position: absolute;
+  top: 0.25rem;
+  left: 0.125rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--page-link);
+  rotate: 45deg;
+}
+.record li:first-child::before {
+  outline: 1px solid var(--page-link);
+  outline-offset: 2px;
+}
+.record li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 1.125rem;
+  bottom: -0.625rem;
+  left: 0.3125rem;
+  border-left: 2px dotted var(--gild);
 }
 .record time {
   color: var(--page-soft);
@@ -1686,21 +1859,24 @@ button {
   display: flex;
   flex-wrap: wrap;
   gap: 0 0.875rem;
-  margin-bottom: 0.625rem;
   color: var(--page-soft);
   font-size: 0.9375rem;
 }
+/* a wax seal */
 .mark {
   display: inline-block;
   min-width: 1.125rem;
   margin-left: 0.1875rem;
-  border: 1px solid var(--page-link);
-  border-radius: 1rem;
-  color: var(--page-link);
+  border-radius: 48% 52% 46% 54%;
+  background: var(--page-link);
+  box-shadow:
+    inset 0 0 0 1.5px var(--page-link),
+    inset 0 0 0 2.5px rgb(255 255 255 / 0.45);
+  color: #fff;
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   font-weight: 700;
-  line-height: 1rem;
+  line-height: 1.125rem;
   text-align: center;
   vertical-align: 0.125em;
 }
@@ -1716,12 +1892,12 @@ button {
 .key .at-work {
   margin: 0 0.125rem 0 0;
 }
-.tool-group + .tool-group {
+.tool-group {
   margin-top: 0.625rem;
 }
 .tool-group h3 {
   margin-bottom: 0.25rem;
-  border-bottom: 2px solid var(--page-ink);
+  border-bottom: 1px solid var(--gild);
   font-family: var(--font-serif);
   font-size: 1.25em;
   font-weight: 700;
@@ -1760,11 +1936,8 @@ button {
 }
 .contact a {
   display: grid;
-  min-height: 2.75rem;
-  padding: 0.5rem 0.875rem;
-  border: 2px solid var(--page-ink);
-  border-radius: 4px;
-  box-shadow: 3px 3px 0 var(--page-shadow);
+  min-height: 3rem;
+  padding: 0.5rem 1rem 0.6875rem 0.875rem;
   line-height: 1.4;
 }
 .contact a span {
@@ -1792,10 +1965,12 @@ button {
   justify-content: space-between;
   gap: 0.5rem;
   width: min(44rem, 100% - var(--panel) - 2 * var(--gutter) - 1.5rem);
-  padding: 0.25rem 0.5rem 0.75rem;
+  padding: 0.25rem 0.5rem 1.125rem;
   border: 2px solid var(--page-ink);
   border-radius: 6px 8px 7px 9px;
   background: var(--page);
+  outline: 1px solid var(--page-rule);
+  outline-offset: -5px;
   box-shadow: 4px 5px 0 var(--page-shadow);
   opacity: 0;
   visibility: hidden;
@@ -1816,12 +1991,20 @@ button {
     padding-top: calc(0.25rem + env(safe-area-inset-top));
     border-width: 0 0 2px;
     border-radius: 0;
+    outline: 0;
     box-shadow: 0 4px 0 var(--page-shadow);
   }
 }
 [data-bar] .compass {
   opacity: 1;
   visibility: visible;
+}
+.compass .theme-toggle {
+  flex: none;
+  border: 1.5px solid var(--gild);
+  box-shadow:
+    inset 0 0 0 2px var(--page),
+    inset 0 0 0 3px var(--page-rule);
 }
 .compass :focus-visible {
   outline-color: var(--page-link);
@@ -1862,9 +2045,9 @@ button {
 .walked {
   position: absolute;
   right: 1rem;
-  bottom: 0.125rem;
+  bottom: 0.1875rem;
   left: 1rem;
-  height: 0.75rem;
+  height: 1.25rem;
   --share: 0;
 }
 .walked svg {
@@ -1879,22 +2062,44 @@ button {
 .walked path {
   vector-effect: non-scaling-stroke;
 }
-.walked i {
+/* the places along the road, filled in once she gets there */
+.waypoint {
+  position: absolute;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-left: -0.625rem;
+  border: 1.5px solid var(--gild);
+  border-radius: 50%;
+  background: var(--page);
+  color: var(--gild);
+}
+.waypoint .emblem {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+.waypoint[data-reached] {
+  border-color: var(--page-ink);
+  background: var(--page-link);
+  color: #fff;
+}
+.walked > i {
   position: absolute;
   inset: 0;
   translate: calc(var(--share) * 100%) 0;
 }
-.walked i::after {
+.walked > i::after {
   content: '';
   position: absolute;
   top: 50%;
   left: 0;
-  width: 0.625rem;
-  height: 0.625rem;
-  margin: -0.3125rem;
-  border: 2px solid var(--page-ink);
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: -0.75rem;
+  border: 2px solid var(--page-link);
   border-radius: 50%;
-  background: #2f5bff;
 }
 
 [data-peek] .stops,
@@ -1961,6 +2166,8 @@ button {
   outline-offset: 2px;
 }
 .peek-card {
+  outline: 1px solid var(--page-rule);
+  outline-offset: -6px;
   position: absolute;
   top: calc(5.25rem + env(safe-area-inset-top));
   left: max(1rem, min(5vw, 7rem));
@@ -2000,10 +2207,21 @@ button {
   animation-play-state: paused !important;
 }
 
+/* a wooden signboard */
 .cue {
-  color: #2c2118;
-  background: var(--paper);
-  border: 2px solid var(--trunk-shade);
+  border: 2px solid transparent;
+  border-image: var(--tag) 0 18 fill / 0 18px / 0 stretch;
+  color: #fdf6e3;
+  text-shadow: 0 1px 1px #2a1f17;
+}
+.cue:hover {
+  border-image-source: var(--tag-hover);
+}
+.cue:active {
+  translate: 0 2px;
+}
+.cue.onward:active {
+  translate: -50% 2px;
 }
 .cue span {
   animation: cue 1.6s ease-in-out infinite alternate;
@@ -2018,8 +2236,7 @@ button {
   align-items: center;
   gap: 0.5em;
   min-height: 2.75rem;
-  padding-inline: 1.25em;
-  border-radius: 999px;
+  padding-inline: 1.75em;
   font-family: var(--font-mono);
   font-size: 0.875rem;
   font-weight: 500;
@@ -2082,62 +2299,121 @@ button {
   }
 }
 
-/* on upright screens the pages hang from the top, and she walks below them */
+/* on upright screens the pages come apart into short see-through sheets that
+   are read at the bottom, with the world above and between them */
 @media (max-aspect-ratio: 1/1) {
   .stops {
     padding-inline: 0.75rem;
+    /* where a sheet rests, read by use-walk.ts */
+    scroll-margin-bottom: calc(1rem + env(safe-area-inset-bottom));
+  }
+  .stop + .stop {
+    margin-top: 90svh;
   }
   .stop-body {
+    gap: 0;
     width: min(30rem, 100%);
     margin-inline: auto;
   }
   .page {
-    padding: 1.125rem 1.25rem 1.25rem;
-  }
-  /* one project to a screenful, with the village between them */
-  .project + .project {
-    margin-top: 30svh;
-  }
-}
-/* on phones the long pages come apart into sheets, with open picture between
-   them for her to stand in */
-@media (max-width: 37.5rem) and (max-aspect-ratio: 1/1) {
-  .page.split {
+    display: block;
     padding: 0;
     border: 0;
     background: none;
     box-shadow: none;
+    font-size: 1rem;
+    line-height: 1.5;
   }
-  .page.split::before {
+  .page::before,
+  .page::after {
     content: none;
   }
-  .split .sheet {
-    padding: 1rem 1.25rem 1.125rem;
+  .sheet {
+    display: block;
+    position: relative;
+    padding: 0.875rem 1.125rem 1rem;
     border: 2px solid var(--page-ink);
     border-radius: 3px 6px 4px 7px;
-    background: var(--page);
-    box-shadow: 7px 8px 0 var(--page-shadow);
+    background: color-mix(in srgb, var(--page) 90%, transparent);
+    box-shadow: 4px 5px 0 var(--page-shadow);
   }
-  .split .more {
-    margin-top: 46svh;
-    scroll-margin-top: 5rem;
+  .sheet::before {
+    content: '';
+    position: absolute;
+    inset: 0.3125rem;
+    background: var(--gild);
+    mask:
+      var(--corner-tl) top left / 1.125rem no-repeat,
+      var(--corner-tr) top right / 1.125rem no-repeat,
+      var(--corner-bl) bottom left / 1.125rem no-repeat,
+      var(--corner-br) bottom right / 1.125rem no-repeat;
+    pointer-events: none;
   }
-  .split .build {
-    margin-top: 0;
+  .sheet + .sheet,
+  .page + .page {
+    margin-top: 60svh;
+  }
+  .page h2,
+  .project h3 {
+    font-size: 1.625rem;
+  }
+  .page h2::after,
+  .project h3::after {
+    height: 0.875rem;
   }
   .page header {
     display: flex;
-    flex-direction: row-reverse;
+    flex-flow: row-reverse wrap;
     justify-content: flex-end;
-    align-items: baseline;
-    gap: 0.75rem;
+    align-items: center;
+    column-gap: 0.75rem;
   }
-  .page h2 {
-    font-size: 1.625rem;
+  .page .place {
+    font-size: 0.75rem;
+  }
+  .page .actions {
+    margin-top: 0.75rem;
+  }
+  .record {
+    margin-top: 0;
+    font-size: 0.9375rem;
+  }
+  .facts {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+  .project .build {
+    margin-top: 0;
+    font-size: 0.9375rem;
   }
   .page .key {
     column-gap: 0.625rem;
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+  .tool-group {
+    margin-top: 0.375rem;
+  }
+  .toys + *,
+  .sheet > .tool-group:first-child {
+    margin-top: 0;
+  }
+  .tool-group ul {
+    column-gap: 0.75rem;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+  .page .action {
+    padding-left: 0.875rem;
+    padding-right: 1.0625rem;
+  }
+  .page .actions {
+    column-gap: 0.625rem;
+  }
+  .toys .actions {
+    justify-content: center;
+    margin-top: 0;
   }
   .contact {
     grid-template-columns: 1fr 1fr;
@@ -2148,15 +2424,46 @@ button {
   }
   .contact a {
     align-content: center;
+    text-align: center;
   }
   /* the labels already say where each link goes */
   .contact small {
     display: none;
   }
+  .cue.onward {
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+  }
+}
+/* a sheet thins out as it leaves, so it does not blanket the world. Not without
+   scripts, where a section link lands with its sheet at the top */
+@supports (animation-timeline: view()) {
+  @media (max-aspect-ratio: 1/1) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .sheet:not(:focus-within) {
+      animation: sheet-leave linear both;
+      animation-timeline: view(block 32% 0%);
+      animation-range: exit 0% exit 90%;
+    }
+  }
+}
+@keyframes sheet-leave {
+  to {
+    opacity: 0;
+  }
 }
 /* short phones: give the picture back some room */
 @media (max-aspect-ratio: 1/1) and (max-height: 700px) {
   .page .place {
+    display: none;
+  }
+  .page {
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+  .sheet {
+    padding-block: 0.625rem 0.75rem;
+  }
+  .page h2::after,
+  .project h3::after {
     display: none;
   }
 }
@@ -2175,6 +2482,18 @@ button {
   .compass {
     gap: 0.125rem;
     padding-inline: 0.25rem;
+  }
+}
+@media (max-width: 22.5rem) {
+  .compass-home {
+    min-width: 2rem;
+  }
+  .compass nav {
+    gap: 0;
+  }
+  .compass nav a {
+    padding-inline: 0.25rem;
+    font-size: 0.8125rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

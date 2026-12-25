@@ -4,7 +4,6 @@ import {
   useRef,
   useState,
   type CSSProperties,
-  type MouseEvent,
   type ReactNode,
 } from 'react';
 import {
@@ -26,6 +25,7 @@ import meshes from '../world/models.json';
 import { PLACES } from '../world/layout';
 import { headingAt } from '../world/route';
 import { Compass } from './compass';
+import { Emblem } from './emblem';
 import { NearTree } from './near-tree';
 import { Peek } from './peek';
 import { useWalk } from './use-walk';
@@ -53,19 +53,12 @@ function Heading({ index }: { index: number }) {
   const { id, title, place } = SECTIONS[index];
   return (
     <header>
-      <p className='place'>{place}</p>
+      <p className='place'>
+        <Emblem place={id} />
+        {place}
+      </p>
       <h2 id={`${id}-title`}>{title}</h2>
     </header>
-  );
-}
-
-/** A journal page with the section's heading on it. */
-function Page({ index, children }: { index: number; children: ReactNode }) {
-  return (
-    <div className='page'>
-      <Heading index={index} />
-      {children}
-    </div>
   );
 }
 
@@ -97,7 +90,7 @@ function Out({
 function ProjectPage({ project, first }: { project: Project; first: boolean }) {
   const { title, summary, detail, tech, liveUrl, sourceUrl } = project;
   return (
-    <article className='page split project'>
+    <article className='page project'>
       <div className='sheet'>
         {first && <Heading index={1} />}
         <h3>{title}</h3>
@@ -125,7 +118,7 @@ function ProjectPage({ project, first }: { project: Project; first: boolean }) {
         )}
       </div>
       {(detail || tech.length > 0) && (
-        <div className='sheet more'>
+        <div className='sheet'>
           {detail && <p className='build'>{detail}</p>}
           {tech.length > 0 && (
             <ul
@@ -145,33 +138,50 @@ function ProjectPage({ project, first }: { project: Project; first: boolean }) {
 
 function About() {
   return (
-    <>
-      <p>{ABOUT[0]}</p>
-      <p>{ABOUT[1]}</p>
-      <ol className='record'>
-        {RECORD.map(({ date, when, title, note }) => (
-          <li key={date}>
-            <time dateTime={date}>{when}</time>
-            <b>{title}</b>
-            <span>{note}</span>
-          </li>
-        ))}
-      </ol>
-      <dl className='facts'>
-        <div>
-          <dt>Education</dt>
-          <dd>{EDUCATION}</dd>
+    <div className='page about'>
+      <div className='sheet'>
+        <Heading index={0} />
+        <p>{ABOUT[0]}</p>
+        <p>{ABOUT[1]}</p>
+        <div className='actions'>
+          <a
+            className='action primary'
+            href='#projects'
+          >
+            See the projects
+            <span aria-hidden>↓</span>
+          </a>
+          <Out href={GITHUB}>GitHub</Out>
         </div>
-        <div>
-          <dt>Languages</dt>
-          <dd>
-            {LANGUAGES.map(({ name, level }) => `${name} (${level})`).join(
-              ', ',
-            )}
-          </dd>
-        </div>
-      </dl>
-    </>
+      </div>
+      <div className='sheet'>
+        <ol className='record'>
+          {RECORD.map(({ date, when, title, note }) => (
+            <li key={date}>
+              <time dateTime={date}>{when}</time>
+              <b>{title}</b>
+              <span>{note}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div className='sheet'>
+        <dl className='facts'>
+          <div>
+            <dt>Education</dt>
+            <dd>{EDUCATION}</dd>
+          </div>
+          <div>
+            <dt>Languages</dt>
+            <dd>
+              {LANGUAGES.map(({ name, level }) => `${name} (${level})`).join(
+                ', ',
+              )}
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </div>
   );
 }
 
@@ -189,55 +199,60 @@ function Tools({ projects }: { projects: Project[] }) {
       .flatMap(usedIn)
       .map(({ number }) => number),
   );
+  const group = ({ name, tools }: (typeof TOOL_GROUPS)[number]) => (
+    <div
+      key={name}
+      className='tool-group'
+    >
+      <h3>{name}</h3>
+      <ul>
+        {tools.map((tool) => (
+          <li key={tool}>
+            {tool}
+            {AT_WORK.has(tool) && (
+              <i className='at-work'>
+                <span className='sr-only'>, used at work</span>
+              </i>
+            )}
+            {usedIn(tool).map(({ number, title }) => (
+              <b
+                key={number}
+                className='mark'
+              >
+                <span aria-hidden>{number}</span>
+                <span className='sr-only'>, used in {title}</span>
+              </b>
+            ))}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
   return (
     <>
-      <p className='key'>
-        {shown.size > 0 && 'Used in'}
-        {projects.map(
-          ({ id, title }, i) =>
-            shown.has(i + 1) && (
-              <span key={id}>
-                <b className='mark'>{i + 1}</b> {title}
-              </span>
-            ),
-        )}
-        <span>
-          <i
-            className='at-work'
-            aria-hidden
-          />{' '}
-          Used at work
-        </span>
-      </p>
-      {TOOL_GROUPS.map(({ name, tools }) => (
-        <div
-          key={name}
-          className='tool-group'
-        >
-          <h3>{name}</h3>
-          <ul>
-            {tools.map((tool) => (
-              <li key={tool}>
-                {tool}
-                {AT_WORK.has(tool) && (
-                  <i className='at-work'>
-                    <span className='sr-only'>, used at work</span>
-                  </i>
-                )}
-                {usedIn(tool).map(({ number, title }) => (
-                  <b
-                    key={number}
-                    className='mark'
-                  >
-                    <span aria-hidden>{number}</span>
-                    <span className='sr-only'>, used in {title}</span>
-                  </b>
-                ))}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
+      <div className='sheet'>
+        <Heading index={2} />
+        <p className='key'>
+          {shown.size > 0 && 'Used in'}
+          {projects.map(
+            ({ id, title }, i) =>
+              shown.has(i + 1) && (
+                <span key={id}>
+                  <b className='mark'>{i + 1}</b> {title}
+                </span>
+              ),
+          )}
+          <span>
+            <i
+              className='at-work'
+              aria-hidden
+            />{' '}
+            Used at work
+          </span>
+        </p>
+        {TOOL_GROUPS.slice(0, 2).map(group)}
+      </div>
+      <div className='sheet'>{TOOL_GROUPS.slice(2).map(group)}</div>
     </>
   );
 }
@@ -256,12 +271,6 @@ const BOARDS = meshes.models.signpost.anchors.boards.map(
 );
 
 const HAS_CHEST = 'chest' in meshes.models;
-
-/* on a phone the buttons sit low: lift them to the top to show the effect */
-const lift = (button: Element) => {
-  if (matchMedia('(max-width: 37.5rem) and (max-aspect-ratio: 1/1)').matches)
-    button.closest('.sheet')?.scrollIntoView();
-};
 
 export function Journey({ projects }: { projects: Project[] }) {
   const root = useRef<HTMLDivElement>(null);
@@ -293,15 +302,13 @@ export function Journey({ projects }: { projects: Project[] }) {
     };
   }, [chest]);
 
-  const toggleChest = async ({ currentTarget }: MouseEvent) => {
-    lift(currentTarget);
+  const toggleChest = async () => {
     const { openChest } = await import('../world/models');
     openChest(!chest);
     setChest(!chest);
     redraw();
   };
-  const cast = async ({ currentTarget }: MouseEvent) => {
-    lift(currentTarget);
+  const cast = async () => {
     const [air, mage] = await Promise.all([
       import('../world/air'),
       import('../world/mage'),
@@ -380,26 +387,17 @@ export function Journey({ projects }: { projects: Project[] }) {
       {/* the room under the last page is the walk down to the lake */}
       <div className='stops pb-[120svh]'>
         <Stop index={0}>
-          <Page index={0}>
-            <About />
-            <div className='actions'>
-              <a
-                className='action primary'
-                href='#projects'
-              >
-                See the projects
-                <span aria-hidden>↓</span>
-              </a>
-              <Out href={GITHUB}>GitHub</Out>
-            </div>
-          </Page>
+          <About />
         </Stop>
 
         <Stop index={1}>
           {projects.length === 0 && (
-            <Page index={1}>
-              <p>{NO_PROJECTS}</p>
-            </Page>
+            <div className='page'>
+              <div className='sheet'>
+                <Heading index={1} />
+                <p>{NO_PROJECTS}</p>
+              </div>
+            </div>
           )}
           {projects.map((project, i) => (
             <ProjectPage
@@ -411,70 +409,72 @@ export function Journey({ projects }: { projects: Project[] }) {
         </Stop>
 
         <Stop index={2}>
-          <div className='page split'>
-            <div className='sheet'>
-              <Heading index={2} />
-              <Tools projects={projects} />
-            </div>
+          <div className='page'>
+            <Tools projects={projects} />
             <div
-              className='sheet more actions'
+              className='sheet toys'
               data-idle={!painted || undefined}
             >
-              <button
-                ref={peekButton}
-                type='button'
-                className='action'
-                onClick={() => setPeeking(true)}
-              >
-                Look behind the paint
-              </button>
-              <button
-                type='button'
-                className='action cast'
-                onClick={cast}
-              >
-                Cast a spell
-              </button>
-              {HAS_CHEST && (
+              <div className='actions'>
                 <button
+                  ref={peekButton}
                   type='button'
                   className='action'
-                  onClick={toggleChest}
+                  onClick={() => setPeeking(true)}
                 >
-                  {lid}
+                  Look behind the paint
                 </button>
-              )}
-              <output>{told && 'It was a mimic.'}</output>
+                <button
+                  type='button'
+                  className='action cast'
+                  onClick={cast}
+                >
+                  Cast a spell
+                </button>
+                {HAS_CHEST && (
+                  <button
+                    type='button'
+                    className='action'
+                    onClick={toggleChest}
+                  >
+                    {lid}
+                  </button>
+                )}
+                <output>{told && 'It was a mimic.'}</output>
+              </div>
             </div>
           </div>
         </Stop>
 
         <Stop index={3}>
-          <Page index={3}>
-            <p>{CONTACT_INTRO}</p>
-            <div className='actions'>
-              <a
-                className='action primary email'
-                href={`mailto:${EMAIL}`}
-              >
-                {EMAIL}
-              </a>
+          <div className='page'>
+            <div className='sheet'>
+              <Heading index={3} />
+              <p>{CONTACT_INTRO}</p>
+              <div className='actions'>
+                <a
+                  className='action primary email'
+                  href={`mailto:${EMAIL}`}
+                >
+                  {EMAIL}
+                </a>
+              </div>
+              <ul className='contact'>
+                {CONTACT_LINKS.map(({ label, href, note }) => (
+                  <li key={href}>
+                    <a
+                      href={href}
+                      target='_blank'
+                      rel='me noopener'
+                    >
+                      <span>{label}</span>
+                      <small>{note}</small>
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <ul className='contact'>
-              {CONTACT_LINKS.map(({ label, href, note }) => (
-                <li key={href}>
-                  <a
-                    href={href}
-                    target='_blank'
-                    rel='me noopener'
-                  >
-                    <span>{label}</span>
-                    <small>{note}</small>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </Page>
+          </div>
         </Stop>
       </div>
       <button

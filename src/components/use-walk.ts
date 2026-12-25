@@ -53,14 +53,16 @@ export function useWalk(journey: RefObject<HTMLDivElement | null>) {
   useEffect(() => {
     const root = journey.current!;
     const top = document.querySelector<HTMLElement>('.hero')!;
-    const find = (selector: string) =>
-      root.querySelector<HTMLElement>(selector)!;
+    const find = (selector: string, within: HTMLElement = root) =>
+      within.querySelector<HTMLElement>(selector)!;
     const stage = find('.stage');
     const view = find('.view');
     const near = find('.near');
     const tree = find('.near-tree');
     const compass = find('.compass');
     const walked = find('.walked');
+    const stops = find('.stops');
+    const onward = find('.onward');
     const bodies = [...root.querySelectorAll<HTMLElement>('.stop-body')];
     /* what on the first screen gets out of the way of the step */
     const chrome = [
@@ -68,14 +70,15 @@ export function useWalk(journey: RefObject<HTMLDivElement | null>) {
         ':scope > header, :scope > div:not(.scenery), .cue',
       ),
     ];
-    /* the painting's sheets, the nearer the faster as the camera turns */
-    const sheets = [...top.querySelectorAll<HTMLElement>('.layer')].map(
-      (element) => ({
-        element,
-        speed:
-          0.12 + (0.3 * Number(element.style.getPropertyValue('--d'))) / 40,
-      }),
-    );
+    /* the painting's sheets, the nearer the faster as the camera turns; on touch
+       screens they are one, see styles.css */
+    const sheets = matchMedia('(pointer: coarse)').matches
+      ? [{ element: find('.scenery', top), speed: 0.3 }]
+      : [...top.querySelectorAll<HTMLElement>('.layer')].map((element) => ({
+          element,
+          speed:
+            0.12 + (0.3 * Number(element.style.getPropertyValue('--d'))) / 40,
+        }));
     const pins = [...root.querySelectorAll<HTMLElement>('[data-pin]')];
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const html = document.documentElement;
@@ -111,41 +114,51 @@ export function useWalk(journey: RefObject<HTMLDivElement | null>) {
       treeWide = tree.clientWidth;
       const under = compass.offsetHeight + 12;
       const end = html.scrollHeight - innerHeight;
-      const portrait = innerHeight > innerWidth;
+      const portrait = innerHeight >= innerWidth;
+      /* how far above the bottom edge a sheet rests, safe area included */
+      const foot = parseFloat(getComputedStyle(stops).scrollMarginBottom);
       /* she stays where she is until the camera has come round to her */
       knots = [
         [0, 0],
         [start + stepOver, 0],
       ];
       const hold = innerHeight * HOLD;
-      const offsetOf = (card: Element) =>
-        portrait
-          ? under
-          : Math.max(under, (innerHeight - card.clientHeight) / 2);
       const knot = (scroll: number, to: number) =>
         knots.push([clamp(scroll, knots.at(-1)![0], end), to]);
       bodies.forEach((body, i) => {
-        /* the projects stop has a card each, and the walk creeps past them */
-        const cards = [...body.children];
-        const first = i === 1 ? cards[0] : body;
-        const final = i === 1 ? cards.at(-1)! : body;
-        const creep = i === 1 ? Math.min(0.06 * (cards.length - 1), 0.25) : 0;
-        body.parentElement!.style.scrollMarginTop = `${offsetOf(first)}px`;
-        const read = topOf(first) - offsetOf(first);
-        const readLast = topOf(final) - offsetOf(final);
-        /* on upright screens she holds until the page has moved up off the
-           picture */
-        const bottom = topOf(final) + final.clientHeight;
-        const last = Math.max(
-          readLast,
-          bottom - (portrait ? innerHeight * 0.4 : innerHeight - 16),
-        );
-        knot(read - hold, i + 1);
-        if (creep) {
-          knot(read + hold, i + 1);
-          knot(readLast - hold, i + 1 + creep);
-        }
-        knot(last + hold, i + 1 + creep);
+        /* upright screens read one sheet at a time, from the bottom up; wide
+           ones read the whole page, or one project at a time */
+        const cards = portrait
+          ? [...body.querySelectorAll('.sheet')]
+          : i === 1
+            ? [...body.children]
+            : [body];
+        /* the last sheet rests above the button that leads on */
+        const room =
+          portrait && i === bodies.length - 1 ? onward.offsetHeight + 12 : 0;
+        const offsetOf = (card: Element) =>
+          Math.max(
+            under,
+            portrait
+              ? innerHeight - card.clientHeight - foot - room
+              : (innerHeight - card.clientHeight) / 2,
+          );
+        /* she creeps on from card to card, but not away from the chest */
+        const creep = i === 2 ? 0 : Math.min(0.06, 0.2 / (cards.length - 1));
+        body.parentElement!.style.scrollMarginTop = `${offsetOf(cards[0])}px`;
+        cards.forEach((card, j) => {
+          const read = topOf(card) - offsetOf(card);
+          /* she holds until the sheet is on its way out */
+          const last = portrait
+            ? read + innerHeight * 0.2
+            : Math.max(
+                read,
+                topOf(card) + card.clientHeight - innerHeight + 16,
+              );
+          const to = i + 1 + (j && j * creep);
+          knot(read - hold, to);
+          knot(last + hold, to);
+        });
       });
       /* what is left of the page walks her down to the lake */
       knot(end, 5);

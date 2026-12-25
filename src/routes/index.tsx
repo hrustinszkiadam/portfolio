@@ -81,7 +81,7 @@ function Home() {
 
           <a
             href='#about'
-            className='cue chrome relative z-10 mx-auto mb-[7svh] flex min-h-[3.143em] items-center gap-[0.5em] rounded-full px-[1.25em] font-mono text-[0.875em] font-medium'
+            className='cue chrome relative z-10 mx-auto mb-[7svh] flex min-h-[3.143em] items-center gap-[0.5em] px-[1.75em] font-mono text-[0.875em] font-medium'
           >
             Follow the road
             <span aria-hidden>↓</span>
