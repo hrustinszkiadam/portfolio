@@ -318,7 +318,7 @@ button {
   overflow: hidden;
   background: var(--page-bg);
 }
-/* watercolour paper grain over the whole painting */
+/* watercolor paper grain over the whole painting */
 .scenery::after {
   content: '';
   position: absolute;
@@ -839,6 +839,11 @@ button {
 .theme-toggle svg {
   width: 1.25em;
   height: 1.25em;
+}
+.language-toggle span {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  font-weight: 700;
 }
 :root[data-theme='night'] .icon-moon,
 :root:not([data-theme='night']) .icon-sun {
@@ -1534,7 +1539,7 @@ button {
     display: none;
   }
 }
-/* lettering on the drawn boards: a metre of the picture is --m */
+/* lettering on the drawn boards: a meter of the picture is --m */
 .signs a {
   top: calc(var(--y) * var(--m));
   left: calc(var(--x) * var(--m));
@@ -1862,24 +1867,6 @@ button {
   color: var(--page-soft);
   font-size: 0.9375rem;
 }
-/* a wax seal */
-.mark {
-  display: inline-block;
-  min-width: 1.125rem;
-  margin-left: 0.1875rem;
-  border-radius: 48% 52% 46% 54%;
-  background: var(--page-link);
-  box-shadow:
-    inset 0 0 0 1.5px var(--page-link),
-    inset 0 0 0 2.5px rgb(255 255 255 / 0.45);
-  color: #fff;
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  font-weight: 700;
-  line-height: 1.125rem;
-  text-align: center;
-  vertical-align: 0.125em;
-}
 .at-work {
   display: inline-block;
   width: 0.4375rem;
@@ -1900,6 +1887,7 @@ button {
   border-bottom: 1px solid var(--gild);
   font-family: var(--font-serif);
   font-size: 1.25em;
+  font-variant-numeric: lining-nums;
   font-weight: 700;
 }
 .tool-group ul {
@@ -1998,6 +1986,11 @@ button {
 [data-bar] .compass {
   opacity: 1;
   visibility: visible;
+}
+.toggles {
+  display: flex;
+  flex: none;
+  gap: 0.375rem;
 }
 .compass .theme-toggle {
   flex: none;
@@ -2484,16 +2477,43 @@ button {
     padding-inline: 0.25rem;
   }
 }
-@media (max-width: 22.5rem) {
+/* no room for the initials beside both switches */
+@media (max-width: 28rem) {
   .compass-home {
-    min-width: 2rem;
+    display: none;
   }
+}
+@media (min-aspect-ratio: 1/1) and (min-width: 63rem) and (max-width: 70rem) {
+  .compass-home {
+    display: none;
+  }
+  .compass nav a {
+    padding-inline: 0.375rem;
+  }
+}
+@media (max-width: 25rem) {
+  .compass nav a {
+    padding-inline: 0.25rem;
+  }
+}
+@media (max-width: 22.5rem) {
   .compass nav {
     gap: 0;
   }
   .compass nav a {
-    padding-inline: 0.25rem;
     font-size: 0.8125rem;
+  }
+}
+@media (max-width: 21.5rem) {
+  .compass nav a {
+    font-size: 0.75rem;
+  }
+  .toggles {
+    gap: 0.125rem;
+  }
+  .compass .theme-toggle {
+    width: 2.25rem;
+    height: 2.25rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

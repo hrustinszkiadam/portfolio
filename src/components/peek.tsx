@@ -1,8 +1,9 @@
 import { useEffect, useState, type CSSProperties, type RefObject } from 'react';
 import { RENDERER_SOURCE } from '../content';
+import { m } from '../paraglide/messages';
 import type { World } from '../world/world';
 
-/* half the thumb of the range input, which its centre never passes */
+/* half the thumb of the range input, which its center never passes */
 const EDGE = 22;
 
 /** A divider that takes the paint off the world, with what the frame cost. */
@@ -42,7 +43,7 @@ export function Peek({
   return (
     <section
       className='peek'
-      aria-label='Behind the paint'
+      aria-label={m.peek_title()}
     >
       <div
         className='peek-line'
@@ -57,36 +58,38 @@ export function Peek({
         max={1000}
         value={Math.round(share * 1000)}
         onChange={(e) => setShare(Number(e.target.value) / 1000)}
-        aria-label='Divider between the painting and what is behind it'
-        aria-valuetext={`${Math.round(share * 100)}% painted`}
+        aria-label={m.peek_divider()}
+        aria-valuetext={m.peek_share({ percent: Math.round(share * 100) })}
         ref={(input) => input?.focus({ preventScroll: true })}
       />
       <div className='peek-card'>
-        <p>Drag the line. To its right the paint comes off.</p>
+        <p>{m.peek_help()}</p>
         {stats && (
           <dl>
             <div>
-              <dt>Draw calls</dt>
+              <dt>{m.draw_calls()}</dt>
               <dd>{stats.calls}</dd>
             </div>
             <div>
-              <dt>Triangles</dt>
-              <dd>{Math.round(stats.triangles / 1000)}k</dd>
+              <dt>{m.triangles()}</dt>
+              <dd>
+                {m.thousands({ count: Math.round(stats.triangles / 1000) })}
+              </dd>
             </div>
             <div>
-              <dt>CPU per frame</dt>
+              <dt>{m.cpu_per_frame()}</dt>
               <dd>{stats.ms.toFixed(1)} ms</dd>
             </div>
           </dl>
         )}
         <p>
-          three.js with custom cel shaders.{' '}
+          {m.made_with()}{' '}
           <a
             href={RENDERER_SOURCE}
             target='_blank'
             rel='noopener'
           >
-            Read the source
+            {m.view_the_code()}
           </a>
         </p>
         <button
@@ -94,7 +97,7 @@ export function Peek({
           className='action'
           onClick={onClose}
         >
-          Close
+          {m.close()}
         </button>
       </div>
     </section>

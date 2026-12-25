@@ -2,24 +2,86 @@ import { createFileRoute } from '@tanstack/react-router';
 import { useRef } from 'react';
 import logo from '../assets/logo.svg?no-inline';
 import { Journey } from '../components/journey';
+import { LanguageToggle } from '../components/language';
 import { Scenery } from '../components/scenery';
 import { ThemeToggle } from '../components/theme';
 import { useParallax } from '../components/use-parallax';
 import { useRest } from '../components/use-rest';
-import { GITHUB } from '../content';
-import { listProjects } from '../db/projects';
-import { SITE_URL } from '../site';
+import { getContent } from '../db/content';
+import { m } from '../paraglide/messages';
+import { OG_IMAGE, SITE_URL } from '../site';
 
 export const Route = createFileRoute('/')({
   loader: async () => ({
     year: new Date().getFullYear(),
-    projects: await listProjects(),
+    content: await getContent(),
   }),
+  /* it holds both languages, so nothing here goes out of date while the page is open */
+  staleTime: Infinity,
+  head: ({ loaderData, match }) => {
+    if (!loaderData) return {};
+    const { profile, timeline, languages, toolGroups } =
+      loaderData.content[match.context.locale];
+    const name = m.name();
+    const { headline, description } = profile;
+    const titles = (kind: (typeof timeline)[number]['kind']) =>
+      timeline.filter((row) => row.kind === kind).map(({ title }) => title);
+    return {
+      meta: [
+        { name: 'description', content: description },
+        { property: 'og:title', content: name },
+        { property: 'og:description', content: description },
+        { property: 'og:url', content: SITE_URL },
+        { property: 'og:type', content: 'website' },
+        { property: 'og:site_name', content: name },
+        {
+          property: 'og:locale',
+          content: match.context.locale === 'en' ? 'en_US' : 'hu_HU',
+        },
+        { property: 'og:image', content: OG_IMAGE },
+        { property: 'og:image:width', content: '1200' },
+        { property: 'og:image:height', content: '630' },
+        { property: 'og:image:alt', content: `${name}, ${headline}` },
+        { name: 'twitter:card', content: 'summary_large_image' },
+        { name: 'twitter:title', content: name },
+        { name: 'twitter:description', content: description },
+        { name: 'twitter:image', content: OG_IMAGE },
+        {
+          'script:ld+json': {
+            '@context': 'https://schema.org',
+            '@type': 'Person',
+            name,
+            alternateName: m.name(
+              {},
+              { locale: match.context.locale === 'en' ? 'hu' : 'en' },
+            ),
+            jobTitle: headline,
+            url: SITE_URL,
+            image: OG_IMAGE,
+            address: { '@type': 'PostalAddress', addressCountry: 'HU' },
+            sameAs: [profile.githubUrl, profile.linkedinUrl],
+            worksFor: { '@type': 'Organization', name: profile.employer },
+            hasCredential: titles('qualification').map((title) => ({
+              '@type': 'EducationalOccupationalCredential',
+              name: title,
+            })),
+            award: titles('award'),
+            knowsLanguage: languages.map(({ code }) => code),
+            knowsAbout: toolGroups.flatMap(({ tools }) =>
+              tools.map((tool) => tool.name),
+            ),
+          },
+        },
+      ],
+    };
+  },
   component: Home,
 });
 
 function Home() {
-  const { year, projects } = Route.useLoaderData();
+  const { locale } = Route.useRouteContext();
+  const { year, content: written } = Route.useLoaderData();
+  const content = written[locale];
   const root = useRef<HTMLDivElement>(null);
   const hero = useRef<HTMLDivElement>(null);
   useParallax(root);
@@ -34,7 +96,7 @@ function Home() {
         href='#main'
         className='sr-only z-50 rounded-md bg-night px-4 py-2 text-ink focus:not-sr-only focus:absolute focus:top-4 focus:left-4'
       >
-        Skip to content
+        {m.skip_to_content()}
       </a>
       <main id='main'>
         <div
@@ -46,7 +108,7 @@ function Home() {
             <a
               href='/'
               className='-ml-[0.5em] flex min-h-[2.75em] items-center gap-[0.75em] rounded-md px-[0.5em]'
-              aria-label={`${new URL(SITE_URL).host}, home`}
+              aria-label={m.home_link({ host: new URL(SITE_URL).host })}
             >
               <img
                 src={logo}
@@ -62,19 +124,22 @@ function Home() {
                 {new URL(SITE_URL).host}
               </span>
             </a>
-            <ThemeToggle />
+            <div className='flex items-center gap-[1.125em]'>
+              <LanguageToggle />
+              <ThemeToggle />
+            </div>
           </header>
 
           <div className='relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col items-center px-6 text-center md:px-10'>
-            <div className='pt-[clamp(1rem,7vh,4.5rem)] [@media(min-aspect-ratio:16/10)]:pt-[clamp(0.5rem,3vh,4.5rem)]'>
+            <div className='hero-text pt-[clamp(1rem,7vh,4.5rem)] [@media(min-aspect-ratio:16/10)]:pt-[clamp(0.5rem,3vh,4.5rem)]'>
               <p className='chrome enter halo mb-[0.75em] font-mono font-medium'>
-                Fullstack web developer
+                {content.profile.headline}
               </p>
               <h1
                 className='title halo font-serif text-[clamp(2.75rem,min(11vw,10vh),6.75rem)] leading-[0.95] font-semibold tracking-[-0.01em]'
                 translate='no'
               >
-                Adam Hrustinszki
+                {m.name()}
               </h1>
             </div>
           </div>
@@ -83,17 +148,17 @@ function Home() {
             href='#about'
             className='cue chrome relative z-10 mx-auto mb-[7svh] flex min-h-[3.143em] items-center gap-[0.5em] px-[1.75em] font-mono text-[0.875em] font-medium'
           >
-            Follow the road
+            {m.follow_the_road()}
             <span aria-hidden>↓</span>
           </a>
         </div>
-        <Journey projects={projects} />
+        <Journey content={content} />
       </main>
       <footer className='chrome absolute inset-x-0 bottom-0 z-20 mx-auto w-full max-w-[72em] px-[1.5em] pb-[env(safe-area-inset-bottom)] md:px-[2.5em]'>
         <div className='flex items-center justify-between gap-[1em] rounded-t-md bg-night/75 px-[0.75em] font-mono text-[0.875em]'>
           <span className='text-white'>© {year}</span>
           <a
-            href={GITHUB}
+            href={content.profile.githubUrl}
             className='group -mr-[0.5em] inline-flex min-h-[3.143em] items-center gap-[0.375em] rounded-md px-[0.5em] text-white underline-offset-4 hover:underline'
             target='_blank'
             rel='me noopener'

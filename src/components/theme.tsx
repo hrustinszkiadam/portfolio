@@ -1,30 +1,34 @@
 import { useEffect, useSyncExternalStore } from 'react';
+import { m } from '../paraglide/messages';
 
 export type Theme = 'day' | 'night';
 
-export const THEME_COLOURS: Record<Theme, string> = {
+export const THEME_COLORS: Record<Theme, string> = {
   day: '#3f7fd6',
   night: '#0b1838',
 };
 
-/** Runs in <head> before first paint, so the page never flashes the wrong theme. */
-export const THEME_SCRIPT = `(function(){var d=document.documentElement,t;try{t=localStorage.getItem('theme')}catch(e){}if(t!=='day'&&t!=='night')t=matchMedia('(prefers-color-scheme: dark)').matches?'night':'day';d.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='night'?'${THEME_COLOURS.night}':'${THEME_COLOURS.day}'})()`;
+/* it is day from the first of these hours to the second, by the visitor's clock */
+const DAY = [7, 19];
 
-function apply(theme: Theme, remember: boolean) {
+const YEAR = 60 * 60 * 24 * 365;
+
+/** Runs in <head> before first paint, so the page never flashes the wrong theme. */
+export const THEME_SCRIPT = `(function(){var h=new Date().getHours(),c=/(?:^|; )theme=(day|night)/.exec(document.cookie),t=c?c[1]:h>=${DAY[0]}&&h<${DAY[1]}?'day':'night';document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='night'?'${THEME_COLORS.night}':'${THEME_COLORS.day}'})()`;
+
+const byClock = (): Theme => {
+  const hour = new Date().getHours();
+  return hour >= DAY[0] && hour < DAY[1] ? 'day' : 'night';
+};
+
+function apply(theme: Theme) {
   const root = document.documentElement;
   const commit = () => {
     root.dataset.theme = theme;
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', THEME_COLOURS[theme]);
+      ?.setAttribute('content', THEME_COLORS[theme]);
   };
-  if (remember) {
-    try {
-      localStorage.setItem('theme', theme);
-    } catch {
-      /* private mode: the choice just isn't remembered */
-    }
-  }
   /* a crossfade is not motion, so reduced motion keeps it */
   if ('startViewTransition' in document) {
     document.startViewTransition(commit);
@@ -45,31 +49,32 @@ function subscribe(onChange: () => void) {
 const current = (): Theme =>
   document.documentElement.dataset.theme === 'night' ? 'night' : 'day';
 
+/** Turns day into night on time while the page is open, unless a theme was chosen. */
+export function useThemeClock() {
+  useEffect(() => {
+    const every = setInterval(() => {
+      const chosen = /(?:^|; )theme=/.test(document.cookie);
+      if (!chosen && current() !== byClock()) apply(byClock());
+    }, 60_000);
+    return () => clearInterval(every);
+  }, []);
+}
+
 export function ThemeToggle() {
   const theme = useSyncExternalStore(subscribe, current, () => null);
 
-  useEffect(() => {
-    const media = matchMedia('(prefers-color-scheme: dark)');
-    const follow = (e: MediaQueryListEvent) => {
-      try {
-        if (localStorage.getItem('theme')) return;
-      } catch {
-        /* storage blocked: keep following */
-      }
-      apply(e.matches ? 'night' : 'day', false);
-    };
-    media.addEventListener('change', follow);
-    return () => media.removeEventListener('change', follow);
-  }, []);
-
-  const toggle = () => apply(current() === 'night' ? 'day' : 'night', true);
+  const toggle = () => {
+    const chosen = current() === 'night' ? 'day' : 'night';
+    document.cookie = `theme=${chosen}; path=/; max-age=${YEAR}; samesite=lax`;
+    apply(chosen);
+  };
 
   const label =
     theme === null
-      ? 'Switch between day and night'
+      ? m.switch_theme()
       : theme === 'night'
-        ? 'Switch to day'
-        : 'Switch to night';
+        ? m.switch_to_day()
+        : m.switch_to_night();
 
   return (
     <button

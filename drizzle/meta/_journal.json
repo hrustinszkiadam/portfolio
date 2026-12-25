@@ -15,6 +15,20 @@
       "when": 1798155035029,
       "tag": "0001_first-projects",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798196810686,
+      "tag": "0002_content",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1798196810830,
+      "tag": "0003_first-content",
+      "breakpoints": true
     }
   ]
 }

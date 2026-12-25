@@ -1,30 +1,38 @@
-import { SECTIONS } from '../content';
+import type { Section } from '../db/content';
 import { Emblem } from './emblem';
+import { m } from '../paraglide/messages';
+import { LanguageToggle } from './language';
 import { ThemeToggle } from './theme';
 
 /* the progress road, one bend per stretch between stops */
 const ROAD = 'M0 6Q12.5 1 25 6T50 6T75 6T100 6';
 
 /** The bar that stays with you on the road: where you are, and where to go. */
-export function Compass({ stop }: { stop: number }) {
+export function Compass({
+  stop,
+  sections,
+}: {
+  stop: number;
+  sections: Section[];
+}) {
   return (
     <div className='compass'>
       <a
         href='#main'
         className='compass-home font-serif'
-        aria-label='Adam Hrustinszki, back to the top'
+        aria-label={m.back_to_top({ name: m.name() })}
       >
-        <span aria-hidden>AH</span>
+        <span aria-hidden>{m.initials()}</span>
         <span
           className='compass-name'
           aria-hidden
           translate='no'
         >
-          Adam Hrustinszki
+          {m.name()}
         </span>
       </a>
-      <nav aria-label='Sections'>
-        {SECTIONS.map(({ id, label }, i) => (
+      <nav aria-label={m.sections()}>
+        {sections.map(({ id, label }, i) => (
           <a
             key={id}
             href={`#${id}`}
@@ -34,7 +42,10 @@ export function Compass({ stop }: { stop: number }) {
           </a>
         ))}
       </nav>
-      <ThemeToggle />
+      <div className='toggles'>
+        <LanguageToggle />
+        <ThemeToggle />
+      </div>
       <div
         className='walked'
         aria-hidden
@@ -45,7 +56,7 @@ export function Compass({ stop }: { stop: number }) {
         >
           <path d={ROAD} />
         </svg>
-        {SECTIONS.map(({ id }, i) => (
+        {sections.map(({ id }, i) => (
           <b
             key={id}
             className='waypoint'

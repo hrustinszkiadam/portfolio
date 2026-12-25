@@ -11,70 +11,23 @@ import mono from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-no
 import appleTouchIcon from '../assets/apple-touch-icon.png?url';
 import peaks from '../assets/props/peaks-day.webp?url';
 import favicon from '../assets/favicon.svg?no-inline';
-import { OG_IMAGE, SITE_URL } from '../site';
+import { SITE_URL } from '../site';
 import type { ReactNode } from 'react';
+import { useLanguagePulse } from '../components/language';
 import { NotFound } from '../components/not-found';
-import { THEME_COLOURS, THEME_SCRIPT } from '../components/theme';
-import {
-  AWARDS,
-  EMPLOYER,
-  GITHUB,
-  LANGUAGES,
-  LINKEDIN,
-  TOOL_GROUPS,
-} from '../content';
-
-const title = 'Adam Hrustinszki';
-const description =
-  'Adam Hrustinszki, fullstack web developer in Hungary, representing Hungary in web development at EuroSkills Düsseldorf 2027.';
+import { THEME_COLORS, THEME_SCRIPT, useThemeClock } from '../components/theme';
+import { m } from '../paraglide/messages';
+import { getLocale } from '../paraglide/runtime';
 
 export const Route = createRootRoute({
+  beforeLoad: () => ({ locale: getLocale() }),
   head: () => ({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title },
-      { name: 'description', content: description },
-      { name: 'theme-color', content: THEME_COLOURS.day },
-      { property: 'og:title', content: title },
-      { property: 'og:description', content: description },
-      { property: 'og:url', content: SITE_URL },
-      { property: 'og:type', content: 'website' },
-      { property: 'og:site_name', content: title },
-      { property: 'og:locale', content: 'en_US' },
-      { property: 'og:image', content: OG_IMAGE },
-      { property: 'og:image:width', content: '1200' },
-      { property: 'og:image:height', content: '630' },
-      {
-        property: 'og:image:alt',
-        content: `${title}, fullstack web developer`,
-      },
-      { name: 'twitter:card', content: 'summary_large_image' },
-      { name: 'twitter:title', content: title },
-      { name: 'twitter:description', content: description },
-      { name: 'twitter:image', content: OG_IMAGE },
-      { name: 'author', content: title },
-      {
-        'script:ld+json': {
-          '@context': 'https://schema.org',
-          '@type': 'Person',
-          name: title,
-          alternateName: 'Hrustinszki Ádám',
-          jobTitle: 'Fullstack web developer',
-          url: SITE_URL,
-          image: OG_IMAGE,
-          address: { '@type': 'PostalAddress', addressCountry: 'HU' },
-          sameAs: [GITHUB, LINKEDIN],
-          worksFor: {
-            '@type': 'Organization',
-            name: EMPLOYER.name,
-            alternateName: EMPLOYER.english,
-          },
-          knowsLanguage: LANGUAGES.map(({ code }) => code),
-          award: Object.values(AWARDS),
-          knowsAbout: TOOL_GROUPS.flatMap(({ tools }) => tools),
-        },
-      },
+      { title: m.name() },
+      { name: 'theme-color', content: THEME_COLORS.day },
+      { name: 'author', content: m.name() },
     ],
     links: [
       { rel: 'stylesheet', href: css },
@@ -109,9 +62,12 @@ export const Route = createRootRoute({
 });
 
 function RootDocument({ children }: { children: ReactNode }) {
+  const { locale } = Route.useRouteContext();
+  useLanguagePulse(locale);
+  useThemeClock();
   return (
     <html
-      lang='en'
+      lang={locale}
       className='antialiased'
       data-theme='day'
       // the inline script below may switch this to night before hydration
