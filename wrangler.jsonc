@@ -14,4 +14,13 @@
       "migrations_dir": "drizzle",
     },
   ],
+  "previews": {
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "www-preview",
+        "database_id": "eaf3eed3-b697-4a48-bff4-ac1cc8be32c2",
+      },
+    ],
+  },
 }

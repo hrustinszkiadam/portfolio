@@ -13,6 +13,7 @@ TanStack Start (React 19, file routes in `src/routes`) on Cloudflare Workers via
 - `pnpm format` / `pnpm lint:fix`: fix formatting and lint problems.
 - There are no tests.
 - Projects live in D1 (`src/db`, binding `DB`, table `projects`), not in the code. Edit them with `pnpm db:studio` (the live database; needs `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_DATABASE_ID` and `CLOUDFLARE_D1_TOKEN`). Schema changes: `pnpm db:generate`, then `db:migrate` (local). CI applies remote migrations.
+- `pnpm deploy:preview`: puts the current branch on its own preview URL (behind Cloudflare Access), with its own database (`www-preview`; run `pnpm db:migrate:preview` first after a schema change). The live site is not touched.
 
 ## Workflow rules (from the user)
 

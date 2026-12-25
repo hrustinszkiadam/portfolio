@@ -7,6 +7,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "deploy": "pnpm build && wrangler deploy",
+    "deploy:preview": "pnpm build && wrangler preview",
     "cf-typegen": "wrangler types",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -19,6 +20,7 @@
     "check": "pnpm format:check && pnpm lint && pnpm typecheck",
     "postinstall": "wrangler types",
     "db:migrate:remote": "wrangler d1 migrations apply www --remote",
+    "db:migrate:preview": "wrangler d1 migrations apply www-preview --remote --config wrangler.preview-migrations.jsonc",
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
