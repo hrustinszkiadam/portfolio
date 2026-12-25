@@ -3,7 +3,7 @@
 from math import cos, pi, radians, sin
 
 import numpy as np
-from mathutils import Matrix, Vector
+from mathutils import Vector
 
 import road
 from road import at, blob, box, gem, lathe, loft, part, pebbles, prism, tube
@@ -144,8 +144,56 @@ def flower(x, y, z, s=0.05, mat="bloom-blue", stem=0.2):
 
 # ---------------------------------------------------------------- the ruin
 
-HALF, SPRING, R, THICK = 2.5, 2.95, 3.6, 0.78
+
+def block(x0, x1, y0, y1, z0, z1, mat="ruin", seed=0, chip=0.0, bevel=0.1, ink=0.85, rough=0.025):
+    """A massive stone; `chip` knocks that many metres off one of its upper front corners."""
+    hit = seed % 2
+    way = (chip if hit == 0 else -chip, chip * 0.6, -chip * 0.8)
+
+    def corner(i, j, k):
+        p = ((x0, x1)[i], (y0, y1)[j], (z0, z1)[k])
+        if chip and i == hit and j == 0 and k == 1:
+            return tuple(a + b for a, b in zip(p, way))
+        return p
+
+    cut_stone(corner, mat, bevel=bevel, ink=ink, rough=rough, seed=seed)
+
+
+def mortar(y, lines):
+    """A few dark joints on a flat wall that faces -Y at `y`: (x0, x1, z) courses."""
+    for i, (x0, x1, z) in enumerate(lines):
+        box(x0, x1, y - 0.03, y + 0.02, z, z + 0.06, "crag", ink=0.0)
+        x = x0 + (x1 - x0) * (0.25 + 0.5 * (i % 2))
+        box(x, x + 0.055, y - 0.03, y + 0.02, z - 0.62, z, "crag", ink=0.0)
+
+
+def drape(x, y, z, w, h, seed=0, leaves=7):
+    """Ivy spilling over an edge at (x, z) on a face toward -Y: a mat, and tails that taper."""
+    g = np.random.default_rng(seed)
+    mat = [(-0.62, 0.0), (-0.38, 0.2), (-0.08, 0.1), (0.16, 0.24), (0.45, 0.08), (0.6, -0.06), (0.3, -0.22), (0.05, -0.12), (-0.2, -0.3), (-0.45, -0.16)]
+    prism([(x + u * w, z + v * w * 0.8) for u, v in mat], y - 0.12, y - 0.06, "leaf-dark", ink=0.5)
+    for i, (dx, k, half) in enumerate(((-0.28, 1.0, 0.24), (0.1, 0.62, 0.2), (0.38, 0.36, 0.14))):
+        cx, hw, drop = x + dx * w, half * w, h * k * g.uniform(0.85, 1.05)
+        lean = g.uniform(-0.12, 0.12) * w
+        side = [(-1.0, 0.0), (-0.62, 0.28), (-0.82, 0.38), (-0.36, 0.66), (-0.48, 0.74), (0.0, 1.0), (0.3, 0.7), (0.2, 0.6), (0.7, 0.42), (0.52, 0.32), (1.0, 0.0)]
+        prism([(cx + u * hw + lean * t, z - t * drop) for u, t in side], y - 0.08 + 0.02 * i, y - 0.04 + 0.02 * i, "leaf-dark" if i == 1 else "leaf", ink=0.45)
+        for j in range(max(2, leaves // 3)):
+            t = (j + g.uniform(0.2, 0.8)) / max(2, leaves // 3)
+            p = (cx + lean * t + (1 if (i + j) % 2 else -1) * hw * (1 - t) * 0.85, y - 0.13, z - t * drop)
+            leaf(p, 0.19 * g.uniform(0.8, 1.3), "moss" if (i + j) % 3 == 0 else "leaf" if j % 2 else "leaf-dark", g.uniform(-1.3, 1.3))
+
+
+def rubble(spots, seed):
+    """Fallen blocks (x, y, half length, half height, turn, lean), sunk in the turf."""
+    g = np.random.default_rng(seed)
+    for i, (x, y, w, h, turn, lean) in enumerate(spots):
+        with at(x, y, h * 0.45, turn=turn, lean=lean):
+            block(-w, w, -h * 1.1, h * 1.1, -h, h, "ruin-dim" if i % 3 == 1 else "ruin", seed=seed + i, chip=min(w, h) * float(g.uniform(0.3, 0.7)), rough=0.05, ink=1.0)
+
+
+HALF, SPRING, R, THICK = 2.7, 3.3, 3.375, 0.8
 OFF = R - HALF
+APEX = float(np.arccos(OFF / R))
 
 
 def arc(side, radius, a):
@@ -158,152 +206,106 @@ def voussoir(side, a0, a1, mat, deep, seed, out=0.0, drop=0.0):
         x, z = arc(side, R - 0.02 + (THICK + out) * i, (a0, a1)[k])
         return (x, (-deep, deep)[j], z - drop)
 
-    cut_stone(corner, mat, bevel=0.075, ink=0.75, rough=0.012, seed=seed)
+    cut_stone(corner, mat, bevel=0.09, ink=0.8, rough=0.018, seed=seed)
 
 
 def pier(side):
-    cx = side * 3.1
-    stone(cx - 0.82, cx + 0.82, -0.82, 0.82, -1.2, 0.42, "ruin-dim", bevel=0.14, ink=1.0, rough=0.02, seed=3)
-    z, g = 0.42, np.random.default_rng(10 + side)
-    for n, h in enumerate((0.84, 0.65, 0.74)):
-        w = 0.62 + g.uniform(-0.02, 0.03)
-        # a split course: the joint moves from one course to the next
-        split = cx + side * (-0.12, 0.2, -0.25)[n]
-        for k, (a, b) in enumerate(((cx - w, split), (split, cx + w))):
-            stone(a + 0.015, b - 0.015, -w - g.uniform(0, 0.04), w, z + 0.03, z + h, "ruin-dim" if (n + k + side) % 4 == 0 else "ruin", bevel=0.085, ink=0.75, rough=0.014, seed=n * 7 + k)
-        # what shows in the joints
-        box(cx - w + 0.06, cx + w - 0.06, -w + 0.06, w - 0.06, z - 0.03, z + h, "crag", ink=0.0)
+    """A broad pier on a stepped plinth, with a sloped buttress on its outer side."""
+    cx = side * 3.55
+    block(cx - 1.2, cx + 1.2, -1.25, 1.25, -1.2, 0.34, "ruin-dim", seed=3 + side, ink=1.0, chip=0.2)
+    block(cx - 1.02, cx + 1.02, -1.08, 1.08, 0.34, 0.74, "ruin", seed=5 + side, ink=0.9)
+    z = 0.74
+    for n, h in enumerate((1.05, 0.68, 0.83)):
+        split = cx + side * (-0.22, 0.34, -0.05)[n]
+        for k, (a, b) in enumerate(((cx - 0.87, split), (split, cx + 0.87))):
+            block(a + 0.012, b - 0.012, -0.95 - 0.04 * ((n + k) % 2), 0.95, z + 0.025, z + h, "ruin-dim" if (n + k + side) % 4 == 0 else "ruin", seed=n * 7 + k + side * 3 + 20, chip=0.22 if (n * 2 + k + side) % 3 == 0 else 0.0)
         z += h
-    stone(cx - 0.84, cx + 0.84, -0.84, 0.84, z + 0.02, SPRING + 0.05, "ruin", bevel=0.1, ink=1.0, rough=0.01, seed=8)
+    block(cx - 1.08, cx + 1.08, -1.14, 1.14, z + 0.01, SPRING + 0.05, "ruin", seed=9 + side, chip=0.16, ink=1.0)
+    # the buttress, in two weathered steps
+    for x0, x1, h, top, seed in ((0.86, 1.75, 1.6, 2.15, 30), (0.86, 1.36, 2.5, 3.0, 31)):
+        pts = [(cx + side * x0, -0.3), (cx + side * x1, -0.3), (cx + side * x1, h), (cx + side * x0, top)]
+        prism(pts, -0.6 - (0.04 if seed == 30 else 0), 0.6, "ruin" if seed == 30 else "ruin-dim", ink=0.9)
 
 
-def snapped(a0, lower, upper, mat, deep, seed):
+def snapped(a0, lower, upper, mat, deep, seed, side=-1):
     """The last voussoir, broken off on a slant."""
 
     def corner(i, j, k):
         a = a0 if k == 0 else (lower, upper)[i]
-        x, z = arc(-1, R - 0.02 + THICK * i, a)
+        x, z = arc(side, R - 0.02 + THICK * i, a)
         return (x, (-deep, deep)[j], z)
 
-    cut_stone(corner, mat, bevel=0.07, ink=1.0, rough=0.04, seed=seed)
+    cut_stone(corner, mat, bevel=0.08, ink=1.0, rough=0.04, seed=seed)
 
 
 def arch():
-    # mirrored so the turret stands clear of the page's text on the left
-    road.STACK.append(road.STACK[-1] @ Matrix.Scale(-1, 4, (1, 0, 0)))
     ruin()
-    road.STACK.pop()
 
 
 def ruin():
+    """The gate the waterway crossed the road on: the arch stands, its ends have broken away."""
+    from road_ruins import FACE, channel_top, tiles
+
     pier(-1)
     pier(1)
-    apex = np.arccos(OFF / R)
-    cuts = np.linspace(0, apex - radians(9), 7)
-    for n, (a, b) in enumerate(zip(cuts, cuts[1:])):
-        voussoir(-1, a + 0.006, b - 0.006, "ruin-dim" if n in (2, 5) else "ruin", (0.68 if n < 4 else 0.55) + (n % 2) * (0.04 if n < 4 else 0.05), n)
-    # the crown, reaching past the apex with nothing left to meet it
-    crown = [cuts[-1], radians(69.5), radians(76.5)]
-    voussoir(-1, crown[0] + 0.004, crown[1] - 0.004, "ruin", 0.66, 30, out=0.1)
-    voussoir(-1, crown[1] + 0.004, crown[2] - 0.004, "ruin-dim", 0.58, 31, out=-0.01)
-    snapped(crown[2] + 0.004, radians(79), radians(85), "ruin", 0.62, 32)
+    cuts = np.linspace(0, APEX - radians(5), 6)
+    for side in (-1, 1):
+        for n, (a, b) in enumerate(zip(cuts, cuts[1:])):
+            voussoir(side, a + 0.005, b - 0.005, "ruin-dim" if (n * 2 + side) % 5 == 0 else "ruin", 0.82 + (n % 2) * 0.06, n + side * 11 + 40, out=(n % 2) * 0.14)
+    # the keystone, proud of the ring, with the one blue sign left on it
+    k0, k1 = arc(-1, R - 0.3, cuts[-1]), arc(1, R - 0.3, cuts[-1])
+    top = SPRING + R * sin(APEX) + THICK + 0.3
+    prism([k0, k1, (0.66, top), (-0.66, top)], -1.02, 1.02, "ruin", ink=1.0)
+    for r, y, mat in ((0.4, -1.06, "crag"), (0.28, -1.09, "tile")):
+        cz = (top + k0[1]) / 2
+        prism([(0, cz - r * 1.35), (r, cz), (0, cz + r * 1.35), (-r, cz)], y, y + 0.08, mat, ink=0.0)
 
-    right = np.linspace(0, radians(48), 5)
-    for n, (a, b) in enumerate(zip(right, right[1:])):
-        voussoir(1, a + 0.006, b - 0.006, "ruin-dim" if n == 1 else "ruin", 0.58, 20 + n, out=-0.09 * n, drop=0.02 * n)
+    floor = top - 0.05
+    for side in (-1, 1):
+        over = [arc(side, R + THICK - 0.1, (APEX - radians(7)) * i / 6) for i in range(7)]
+        prism([(side * 0.55, floor), (side * 0.55, over[-1][1])] + over[::-1] + [(side * 4.4, SPRING + 0.04), (side * 4.4, floor)], -FACE, FACE, "ruin", ink=0.9)
+    mortar(-FACE, ((-4.4, -2.9, 4.7), (-4.4, -2.0, 5.9), (2.7, 4.4, 5.3), (1.9, 3.3, 6.4)))
 
-    # left turret and the wall that ties it to the arch
-    spandrel = [arc(-1, R + THICK - 0.06, radians(a)) for a in (16, 30, 44, 56)]
-    prism(spandrel + [(-1.5, 6.05), (-2.2, 6.0), (-2.3, 6.35), (-2.9, 6.3), (-2.9, spandrel[0][1])], -0.42, 0.42, "ruin", ink=0.9)
-    # course lines carried across the flat wall beside the turret
-    for z, x1 in ((4.78, -2.0), (5.62, -1.75)):
-        box(-2.9, x1, -0.45, -0.4, z, z + 0.055, "crag", ink=0.0)
-    for x, z0, z1 in ((-2.55, 3.97, 4.78), (-2.3, 4.83, 5.62)):
-        box(x, x + 0.045, -0.45, -0.4, z0, z1, "crag", ink=0.0)
-    z = SPRING + 0.05
-    for n, h in enumerate((0.95, 0.86, 0.84, 0.62)):
-        stone(-3.76 + n * 0.02, -2.84 - n * 0.02, -0.56, 0.56, z + 0.035, z + h, "ruin-dim" if n == 2 else "ruin", bevel=0.085, ink=0.85, rough=0.012, seed=40 + n)
-        box(-3.7, -2.9, -0.5, 0.5, z - 0.03, z + h, "crag", ink=0.0)
+    # the tile band, mostly lost: whole only about the keystone
+    tiles(-2.1, -0.72, -FACE - 0.02, floor - 0.42, h=0.28, seed=4, lost=0.12)
+    tiles(0.72, 1.5, -FACE - 0.02, floor - 0.42, h=0.28, seed=6, lost=0.1)
+    tiles(2.7, 3.4, -FACE - 0.02, floor - 0.42, h=0.28, seed=8, lost=0.45)
+
+    # left: the channel ends in a torn edge; right: a turret still stands
+    channel_top(-3.9, 1.9, floor, deep=0.8, seed=11, broken=(0,))
+    for x0, x1, z0, z1, seed in ((-4.95, -4.25, 5.2, 6.05, 51), (-4.7, -3.95, 6.05, 6.75, 52), (-4.55, -3.6, 6.75, floor, 53)):
+        block(x0, x1, -0.66, 0.66, z0, z1, "ruin" if seed != 52 else "ruin-dim", seed=seed, chip=0.24, rough=0.07)
+
+    cx, z = 3.3, floor
+    for n, h in enumerate((0.74, 0.6, 0.5)):
+        w = 1.14 - n * 0.06
+        block(cx - w, cx + w, -0.9 + n * 0.02, 0.9, z + 0.02, z + h, "ruin-dim" if n == 1 else "ruin", seed=60 + n, chip=0.14 if n == 1 else 0.0)
         z += h
-    lancet = [(-3.46, 4.9), (-3.14, 4.9), (-3.14, 5.6), (-3.2, 5.82), (-3.3, 6.0), (-3.4, 5.82), (-3.46, 5.6)]
-    prism([(-3.3 + (u + 3.3) * 1.45, 5.4 + (v - 5.4) * 1.12) for u, v in lancet], -0.6, -0.5, "ruin-dim", ink=0.5)
-    prism(lancet, -0.64, -0.55, "dark", ink=0.3)
-    stone(-3.9, -2.68, -0.72, 0.72, z, z + 0.26, "ruin", bevel=0.1, ink=1.0)
-    z += 0.26
-    for s in (-1, 1):
-        prism([(-3.82, z), (-2.76, z), (-3.29, z + 0.62)], s * 0.66 - 0.05, s * 0.66 + 0.05, "ruin", ink=0.8)
-    lathe([(0.66, z), (0.06, z + 1.2), (0, z + 1.34)], "ruin-dim", seg=4, smooth=False, cx=-3.29, turn=pi / 4)
-    blob((-3.29, 0, z + 1.36), 0.11, "ruin", ink=0.8)
+    lancet = [(-0.24, -0.6), (0.24, -0.6), (0.24, 0.25), (0.14, 0.55), (0, 0.72), (-0.14, 0.55), (-0.24, 0.25)]
+    mid = floor + 0.95
+    prism([(cx + u * 1.5, mid + v * 0.95) for u, v in lancet], -0.95, -0.86, "ruin-dim", ink=0.6)
+    prism([(cx + u, mid + v * 0.8) for u, v in lancet], -0.99, -0.9, "dark", ink=0.0)
+    block(cx - 1.22, cx + 1.22, -1.06, 1.06, z, z + 0.32, "ruin", seed=66, ink=1.0)
+    z += 0.32
+    lathe([(1.2, z), (0.5, z + 0.6), (0.1, z + 1.2), (0, z + 1.32)], "ruin-dim", seg=4, smooth=False, cx=cx, turn=pi / 4)
+    blob((cx, 0, z + 1.35), 0.17, "ruin", ink=0.8)
 
-    # the broken shoulder on the right
-    for x0, x1, z0, z1, seed in ((3.02, 3.72, 3.0, 3.85, 50), (2.98, 3.4, 3.85, 4.5, 51), (3.42, 3.68, 3.85, 4.12, 52)):
-        stone(x0, x1, -0.52, 0.52, z0, z1, "ruin" if seed != 51 else "ruin-dim", bevel=0.08, ink=0.9, rough=0.07, seed=seed)
+    # what came down, under where it was
+    rubble(((-5.55, -0.75, 0.66, 0.44, 24, 14), (-4.7, -1.75, 0.42, 0.3, -38, -18), (-6.45, 0.3, 0.45, 0.36, -12, 38), (-3.1, -1.75, 0.24, 0.18, 62, 8), (-5.5, 1.3, 0.55, 0.42, 40, -12), (5.6, -0.8, 0.34, 0.26, -24, 20)), 70)
+    pebbles(((-6.3, -1.3, 0.2), (-4.0, -1.4, 0.13), (5.2, -1.3, 0.16), (-7.1, -0.5, 0.14)), 70, "ruin-dim")
 
-    # what came down
-    with at(3.95, -1.15, 0.22, turn=24, lean=14):
-        stone(-0.5, 0.5, -0.38, 0.38, -0.34, 0.34, "ruin", bevel=0.1, ink=1.0, rough=0.05, seed=60)
-    with at(4.85, -0.55, 0.12, turn=-38, lean=-21):
-        stone(-0.36, 0.36, -0.3, 0.3, -0.3, 0.26, "ruin-dim", bevel=0.09, ink=1.0, rough=0.06, seed=61)
-    with at(3.3, -1.65, 0.05, turn=62, tilt=16):
-        stone(-0.28, 0.28, -0.36, 0.36, -0.16, 0.18, "ruin", bevel=0.07, ink=0.9, rough=0.04, seed=62)
-    with at(4.3, 0.7, 0.3, turn=12, lean=52):
-        stone(-0.62, 0.62, -0.34, 0.34, -0.26, 0.3, "ruin", bevel=0.1, ink=1.0, rough=0.05, seed=63)
-    pebbles(((-4.15, -0.7, 0.22), (-3.75, -1.02, 0.13), (2.55, -1.05, 0.14), (4.55, -1.35, 0.18), (5.3, -0.1, 0.14)), 70, "ruin-dim")
-
-    # moss on every ledge that sees the rain, and ivy
-    for c, r, n, seed in (
-        ((-3.66, -0.45, 6.5), 0.36, 4, 1),
-        ((-2.3, -0.2, 6.38), 0.42, 5, 2),
-        ((-1.55, -0.3, 6.1), 0.3, 3, 3),
-        ((-0.55, -0.35, 7.2), 0.45, 5, 4),
-        ((0.05, -0.15, 7.36), 0.3, 3, 5),
-        ((3.2, -0.3, 4.55), 0.4, 5, 6),
-        ((3.62, -0.4, 3.98), 0.27, 3, 7),
-        ((2.2, -0.45, 5.58), 0.22, 3, 8),
-        ((3.85, -1.2, 0.62), 0.33, 4, 9),
-        ((-3.6, -0.75, 0.46), 0.36, 4, 10),
-        ((4.45, 0.6, 0.66), 0.28, 3, 11),
-    ):
+    drape(-3.9, -0.99, floor + 0.35, 1.3, 2.7, seed=2, leaves=11)
+    drape(1.55, -0.9, floor + 0.3, 1.0, 1.7, seed=5)
+    drape(4.1, -1.0, floor + 2.75, 0.8, 1.6, seed=7, leaves=5)
+    creeper(-1.12, [(4.45, 0.4), (4.05, 1.3), (4.3, 2.3), (3.9, 3.2)], seed=4, size=0.2, spread=0.26)
+    for x, z, length, seed in ((-1.45, floor - 0.3, 1.3, 1), (-3.2, floor, 1.9, 4)):
+        strand(x, -0.98, z, length, seed)
+    for c, r, n, seed in (((-4.6, -0.5, 6.85), 0.46, 4, 1), ((-2.2, -0.75, floor + 0.55), 0.42, 4, 4), ((2.3, -0.9, floor + 0.3), 0.36, 3, 5), ((-4.7, -1.0, 0.45), 0.5, 4, 10), ((4.55, -0.75, 0.55), 0.45, 4, 11), ((4.9, -0.3, 2.35), 0.34, 3, 6)):
         clump(c, r, seed, n)
-    for x, z, length, seed in ((0.36, 6.3, 1.7, 1), (0.08, 6.35, 0.85, 2), (-0.66, 6.3, 0.6, 3), (-1.75, 6.0, 1.35, 4), (-2.3, 6.3, 0.9, 5), (2.12, 5.5, 1.25, 6)):
-        strand(x, -0.7, z, length, seed)
-    creeper(-0.72, [(-3.85, 0.2), (-3.5, 1.4), (-3.72, 2.5), (-3.55, 3.3)], seed=2, size=0.17, spread=0.26)
-    creeper(-0.6, [(-3.55, 3.3), (-3.75, 4.4), (-3.55, 5.0)], seed=3, size=0.14, spread=0.17)
-    creeper(-0.7, [(3.75, 0.3), (3.45, 1.5), (3.6, 2.8), (3.2, 3.6), (3.35, 4.45)], seed=4, size=0.17, spread=0.24)
-    for x, y, s, seed in ((-4.0, -0.95, 0.3, 1), (-2.4, -0.85, 0.22, 2), (2.3, -0.9, 0.24, 3), (4.6, -0.95, 0.3, 4), (3.6, -1.7, 0.2, 5)):
+    for x, y, s, seed in ((-4.9, -1.3, 0.4, 1), (-2.45, -1.2, 0.26, 2), (2.4, -1.25, 0.26, 3), (4.8, -1.25, 0.36, 4), (-6.2, -1.0, 0.3, 5)):
         tuft(x, y, s, seed)
-    for i, (x, y, z) in enumerate(((-3.95, -1.0, 0.34), (-3.82, -1.06, 0.26), (-4.12, -0.96, 0.24), (4.5, -1.6, 0.3), (4.66, -1.55, 0.22))):
-        flower(x, y, z, 0.07, "bloom-white" if i % 2 else "bloom-blue", stem=z + 0.05)
-
-
-def pillar_broken():
-    stone(-0.72, 0.72, -0.72, 0.72, -1.2, 0.3, "stone-dim", bevel=0.11, ink=1.0)
-    stone(-0.57, 0.57, -0.57, 0.57, 0.3, 0.56, bevel=0.08)
-    lathe([(0.46, 0.56), (0.41, 0.66), (0.4, 1.66)], "stone", seg=8, smooth=False, turn=pi / 8)
-    lathe([(0.43, 1.68), (0.39, 2.45)], "stone", seg=8, smooth=False, turn=pi / 8 + 0.12)
-    for z in (1.67, 0.66):
-        lathe([(0.45, z - 0.05), (0.45, z + 0.04)], "stone-dim", seg=8, smooth=False, turn=pi / 8, ink=0.4)
-    # the break: a slanting, toothed top
-    tops = [3.35, 3.05, 2.72, 2.95, 2.58, 2.5, 2.86, 2.78]
-    ring = lambda r, z: [(r * cos(2 * pi * i / 8 + pi / 8 + 0.12), r * sin(2 * pi * i / 8 + pi / 8 + 0.12), z(i)) for i in range(8)]
-    loft([ring(0.39, lambda i: 2.45), ring(0.38, lambda i: tops[i]), ring(0.15, lambda i: tops[i] - 0.2)], "stone")
-    for i in (0, 2, 5):
-        a = 2 * pi * i / 8 + pi / 4 + 0.06
-        box(cos(a) * 0.4 - 0.022, cos(a) * 0.4 + 0.022, sin(a) * 0.4 - 0.022, sin(a) * 0.4 + 0.022, 0.75, 1.55, "stone-dim", ink=0.0)
-    with at(1.25, -0.35, 0.3, turn=-28):
-        tube([(-0.45, 0, 0), (0.45, 0, 0.02)], 0.39, "stone", seg=8, smooth=False, ink=1.0)
-        for s in (-1, 1):
-            tube([(s * 0.452, 0, s * 0.01), (s * 0.47, 0, s * 0.01)], 0.24, "stone-dim", seg=8, smooth=False, ink=0.0)
-        clump((-0.1, 0, 0.38), 0.3, 21, 4)
-    with at(0.55, -1.0, 0.08, turn=40, tilt=20):
-        stone(-0.24, 0.24, -0.2, 0.2, -0.14, 0.16, "stone-dim", rough=0.05, seed=2)
-    clump((-0.18, -0.2, 2.9), 0.28, 22, 4)
-    clump((-0.55, -0.45, 0.58), 0.3, 23, 4)
-    ivy(0.43, [(-85, 0.4), (-20, 1.15), (-80, 1.85), (-25, 2.6)], seed=9)
-    strand(-0.36, -0.42, 2.85, 0.8, 7, size=0.1)
-    pebbles(((-0.95, -0.4, 0.17), (1.55, 0.4, 0.14), (0.1, -1.1, 0.1)), 30, "stone-dim")
-    tuft(-0.75, -0.75, 0.28, 8)
-    tuft(1.7, -0.6, 0.24, 9)
+    for i, (x, y, z) in enumerate(((-4.3, -1.45, 0.34), (-4.15, -1.52, 0.26), (4.3, -1.45, 0.3), (4.48, -1.4, 0.22))):
+        flower(x, y, z, 0.08, "bloom-white" if i % 2 else "bloom-blue", stem=z + 0.05)
 
 
 def fold(angles, radius, depth, z, cx=0.0, cy=0.0):
@@ -743,7 +745,6 @@ def cairn():
 
 BUILD = {
     "arch": arch,
-    "pillar-broken": pillar_broken,
     "statue": statue,
     "chest": chest,
     "puff": puff,

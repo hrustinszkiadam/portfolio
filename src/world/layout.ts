@@ -103,9 +103,8 @@ export const PLACES: Place[] = [
   ...rail('fence', 160, 4, 4),
 
   place('chest', 213, 3.2, 58, 1.3),
-  place('arch', 217, -0.2, 0, 0.9),
+  place('arch', 217, -0.2, 0, 0.8),
   place('statue', 214, 5, 28),
-  place('pillar-broken', 224, 4.8, -55, 0.85),
   place('cairn', 290.4, 3),
   place('log', 294.6, -1.6, 60),
   place('journal', 293.9, 1.9, 14),
@@ -397,31 +396,21 @@ function cleared(list: TreePlace[]) {
   });
 }
 
-/* What is left of the old waterway (blender/road_ruins.py) */
+/* What is left of the old waterway (blender/road_ruins.py); the ground heights
+   built into `line` belong to this spot and turn */
 PLACES.push(
-  place('span-far', 100, 40, 16),
-  place('channel', 55, 9.2, 24, 0.85),
-  place('pier', 92, -9.5, -14),
-  place('channel', 141, -5, 90, 0.75),
-  place('blocks-b', 190, -6.4, 30),
-  place('basin', 186, 7.6),
-  place('span', 236, 15, -4),
-  place('blocks-a', 238, -6, -16),
-  place('blocks-b', 232, 5.4, -40),
-  place('pier', 284, -13, -20, 0.9),
-  place('tower', 274, 10, 18),
-  place('blocks-a', 271, 6.4, 35),
+  place('line', 99.5, 17.5, -35),
+  place('span', 236, 15, -20),
+  place('tower', 274, 10, 14),
 );
 
 /* where no tree grows, for a ruin to stand and be seen: [d, d, side, side] */
 const OPEN = [
   [30, 104, 27, 56],
   [80, 104, -16, -4],
-  [182, 190, 3, 12],
-  [168, 186, 8, 11],
+  [68, 116, 2, 48],
   [202, 244, 8, 22],
   [266, 282, 4, 16],
-  [276, 287, -18, -9],
 ];
 const open = ({ d, side }: TreePlace) =>
   OPEN.some(([d0, d1, s0, s1]) => d > d0 && d < d1 && side > s0 && side < s1);
