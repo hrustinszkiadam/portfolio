@@ -57,7 +57,7 @@ TanStack Start (React 19, file routes in `src/routes`) on Cloudflare Workers via
 - **Cheap tricks to keep:** on lower tiers `backcloth.ts` paints the sky ahead in strips, a few per frame, and the shaders read noise from a baked picture (`noise()` in `glsl.ts`) instead of hashing.
 - **The turn:** between the first screen and the road the camera turns round, scrubbed by scroll. `use-walk.ts` slides the painting out and the world in side by side, with the slim tree of `near-tree.tsx` on the line between them; `panorama.ts` is the lake valley seen only then.
 - **The end:** past `#contact` the walk goes on to stop 5, the Lantern Shore (`shore.ts`), which has no text. The castle over the lake is the citadel, a different and larger one than on the first screen. The ruins along the road are the remains of one old waterway.
-- **The landscape** pauses its animations while off screen (`use-rest.ts`).
+- **The landscape** pauses its animations while off screen (`data-held`), but only once the scroll rests: during the turn, don't restyle or hide the painting, and don't add or remove a transform, as each stalls it.
 
 ### 3D (`blender/`, `props.json`)
 

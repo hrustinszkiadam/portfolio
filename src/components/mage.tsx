@@ -698,7 +698,9 @@ function Casting({ slope }: { slope: number }) {
         x={-30}
         y={1}
       />
-      <Spell slope={slope} />
+      <g className='mage-spell'>
+        <Spell slope={slope} />
+      </g>
       <g className='mage-breathe'>
         <CloakBack />
         <StandingLegs />

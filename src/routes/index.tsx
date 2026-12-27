@@ -6,7 +6,6 @@ import { LanguageToggle } from '../components/language';
 import { Scenery } from '../components/scenery';
 import { ThemeToggle } from '../components/theme';
 import { useParallax } from '../components/use-parallax';
-import { useRest } from '../components/use-rest';
 import { getContent } from '../db/content';
 import { m } from '../paraglide/messages';
 import { OG_IMAGE, SITE_URL } from '../site';
@@ -84,9 +83,7 @@ function Home() {
   const { year, content: written } = Route.useLoaderData();
   const content = written[locale];
   const root = useRef<HTMLDivElement>(null);
-  const hero = useRef<HTMLDivElement>(null);
   useParallax(root);
-  useRest(hero);
 
   return (
     <div
@@ -100,10 +97,7 @@ function Home() {
         {m.skip_to_content()}
       </a>
       <main id='main'>
-        <div
-          ref={hero}
-          className='hero relative flex min-h-svh flex-col pt-[env(safe-area-inset-top)]'
-        >
+        <div className='hero relative flex min-h-svh flex-col pt-[env(safe-area-inset-top)]'>
           <Scenery />
           <header className='chrome enter relative z-10 mx-auto flex w-full max-w-[72em] items-center justify-between px-[1.5em] py-[1.25em] md:px-[2.5em]'>
             <a

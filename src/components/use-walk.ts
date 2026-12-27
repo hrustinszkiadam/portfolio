@@ -22,6 +22,8 @@ const STEP = 1.3;
 const MEET = 0.03;
 const PART = 0.66;
 const HOLD = 0.12;
+/* ms without scrolling before the painting is paused or resumed */
+const REST = 400;
 /* ms. A slow Windows machine needs 25 s to compile the shaders */
 const LOADING = 60_000;
 const RESTORING = 4000;
@@ -74,7 +76,6 @@ export function useWalk(journey: RefObject<HTMLDivElement | null>) {
     const inner = find('.stage-inner');
     const backdrop = find('.backdrop');
     const view = find('.view');
-    const near = find('.near');
     const tree = find('.near-tree');
     const compass = find('.compass');
     const walked = find('.walked');
@@ -113,6 +114,7 @@ export function useWalk(journey: RefObject<HTMLDivElement | null>) {
     let stood = 0;
     let dip = 0;
     let frame = 0;
+    let resting = 0;
     let gone = false;
     let asked = false;
     /* the current try at a world, or the world that came of it */
@@ -216,7 +218,6 @@ export function useWalk(journey: RefObject<HTMLDivElement | null>) {
        one; every sheet moves less than the line, so its own edge stays covered */
     const pan = (p: number) => {
       const passing = p > MEET && p < PART;
-      near.style.visibility = passing ? 'visible' : '';
       const line = lineAt(p);
       /* the stage slides off to the left and what is in it back again, which
          clips it without repainting anything */
@@ -224,10 +225,12 @@ export function useWalk(journey: RefObject<HTMLDivElement | null>) {
       stage.style.transform = cut ? `translate3d(${-cut}px, 0, 0)` : '';
       inner.style.transform = cut ? `translate3d(${cut}px, 0, 0)` : '';
       uncovered = openAt(p);
-      if (passing)
-        tree.style.transform = `translate3d(${line - treeWide / 2}px, 0, 0)`;
+      /* it waits just off screen, already painted; a few leaves reach past its box */
+      const beyond = passing ? 0 : (p > MEET ? 0.2 : -0.2) * treeWide;
+      tree.style.transform = `translate3d(${line - treeWide / 2 + beyond}px, 0, 0)`;
+      /* never without a transform: Safari repaints what gains or loses one */
       for (const { element, speed } of sheets)
-        element.style.translate = line > 0 ? `${line * speed}px 0` : '';
+        element.style.translate = `${Math.max(line, 0) * speed}px 0`;
     };
 
     /* p from 0 to 1 turns the visitor from the first screen round to the road */
@@ -243,14 +246,21 @@ export function useWalk(journey: RefObject<HTMLDivElement | null>) {
       stage.style.opacity = p > (still ? 0.5 : MEET) ? '1' : '0';
       if (!still) {
         pan(p);
-        /* once covered the hero is moved off screen, so its sky stops */
-        top.style.transform = seen ? 'translateY(-300vh)' : '';
-      }
-      top.style.visibility = seen ? 'hidden' : '';
+        /* put away a screen past the turn, not in it: Safari paints it again when
+           it comes back */
+        const far = scrollY > start + stepOver + innerHeight;
+        top.style.transform = `translateY(${far ? '-300vh' : 0})`;
+      } else top.style.visibility = seen ? 'hidden' : '';
       root.toggleAttribute('data-bar', seen);
       root.toggleAttribute('data-arrived', p === 1);
-      /* the painting holds still while it is turned away from */
-      top.toggleAttribute('data-turning', !still && p > 0 && !seen);
+      top.toggleAttribute('data-turning', !still && p > 0);
+      /* the painting has hundreds of animations, and pausing or resuming them all
+         drops frames, so that waits until the scroll rests */
+      clearTimeout(resting);
+      resting = window.setTimeout(
+        () => top.toggleAttribute('data-held', seen),
+        REST,
+      );
       turned = still ? 1 : p;
       world.current?.turn(turned, uncovered);
       /* running before it is uncovered, so a frame is ready */
@@ -258,6 +268,7 @@ export function useWalk(journey: RefObject<HTMLDivElement | null>) {
     };
 
     const update = () => {
+      cancelAnimationFrame(frame);
       frame = 0;
       step(clamp((scrollY - start) / stepOver, 0, 1));
       at = along(knots, scrollY);
@@ -420,9 +431,11 @@ export function useWalk(journey: RefObject<HTMLDivElement | null>) {
     const loadOnScroll = () => {
       if (scrollY > 0 && (scrollY >= start + stepOver || !inSoftware())) load();
     };
+    /* at once and not in the next frame callback, which the world's own may come
+       before: it would then draw the turn a frame behind the painting */
     const scrolled = () => {
       loadOnScroll();
-      soon();
+      update();
     };
 
     /* a cold load of /#contact scrolls before the sections know their places,
@@ -476,6 +489,7 @@ export function useWalk(journey: RefObject<HTMLDivElement | null>) {
       for (const type of INPUTS) removeEventListener(type, taken);
       clearTimeout(dip);
       cancelAnimationFrame(frame);
+      clearTimeout(resting);
       resized.disconnect();
       viewResized.disconnect();
       themed.disconnect();
@@ -486,6 +500,7 @@ export function useWalk(journey: RefObject<HTMLDivElement | null>) {
       top.style.transform = '';
       top.style.visibility = '';
       top.removeAttribute('data-turning');
+      top.removeAttribute('data-held');
       for (const element of chrome) {
         element.style.opacity = '';
         element.style.visibility = '';

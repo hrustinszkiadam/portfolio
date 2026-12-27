@@ -811,6 +811,9 @@ export async function createWorld(
     },
     onFrame: (call) => {
       listener = call;
+      /* the page redraws itself on the first frame, so before the turn it is told
+         at once: that would otherwise fall on the first scroll */
+      if (uncovered === 0) render(0);
     },
     peek: (share) => {
       peek = share;

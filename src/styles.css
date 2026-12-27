@@ -1369,6 +1369,10 @@ button {
    whatever stands still shares a few of them. Forty full screens of texture at
    three pixels to one is more than a phone's graphics card can carry */
 @media (pointer: coarse) {
+  /* the turn slides it as one, which would otherwise repaint it every frame */
+  .scenery {
+    will-change: transform;
+  }
   .layer {
     /* as large as scale(1.05) makes it */
     inset: -3.5% -2.5% -1.5%;
@@ -1451,15 +1455,13 @@ button {
   position: absolute;
   inset: 0;
 }
-.near {
-  visibility: hidden;
-}
 .near-tree {
   position: absolute;
   inset: 0 auto auto 0;
   width: 60lvh;
   height: 100%;
   overflow: visible;
+  transform: translateX(-120%);
   will-change: transform;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2324,17 +2326,19 @@ button {
   margin-top: 0.75rem;
 }
 
-.resting *,
-.resting *::before,
-.resting *::after,
-[data-turning] *,
-[data-turning] *::before,
-[data-turning] *::after {
+[data-held] *,
+[data-held] *::before,
+[data-held] *::after {
   animation-play-state: paused !important;
 }
-/* blending the grain over a moving painting is the page's largest cost, so it
-   fades out for the turn */
-[data-turning] .scenery::after {
+/* the turn's largest costs fade out for it: blending the grain over a moving
+   painting, and his spell of nearly two hundred sparks, each a layer of its own
+   to the browser */
+.mage-spell {
+  transition: opacity 0.25s;
+}
+[data-turning] .scenery::after,
+[data-turning] .mage-spell {
   opacity: 0;
   visibility: hidden;
   transition:
