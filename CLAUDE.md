@@ -58,6 +58,7 @@ TanStack Start (React 19, file routes in `src/routes`) on Cloudflare Workers via
 - **The turn:** between the first screen and the road the camera turns round, scrubbed by scroll. `use-walk.ts` slides the painting out and the world in side by side, with the slim tree of `near-tree.tsx` on the line between them; `panorama.ts` is the lake valley seen only then.
 - **The end:** past `#contact` the walk goes on to stop 5, the Lantern Shore (`shore.ts`), which has no text. The castle over the lake is the citadel, a different and larger one than on the first screen. The ruins along the road are the remains of one old waterway.
 - **The landscape** pauses its animations while off screen (`data-held`), but only once the scroll rests: during the turn, don't restyle or hide the painting, and don't add or remove a transform, as each stalls it.
+- **Safari in the turn:** it paints a layer again when its opacity reaches exactly 0 or 1, when `visibility` or `inert` changes and when it comes back from off screen, and the title's halo makes that slow. Nothing may repaint while the turn moves; to check, compare the `paintCount` of the layers in Web Inspector before and after.
 
 ### 3D (`blender/`, `props.json`)
 

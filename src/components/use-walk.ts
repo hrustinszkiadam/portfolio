@@ -22,6 +22,9 @@ const STEP = 1.3;
 const MEET = 0.03;
 const PART = 0.66;
 const HOLD = 0.12;
+/* px of the near tree's empty margin left on screen while it waits at the right
+   edge: Safari throws away the picture of what is wholly off screen */
+const TREE_WAITS = 4;
 /* ms without scrolling before the painting is paused or resumed */
 const REST = 400;
 /* ms. A slow Windows machine needs 25 s to compile the shaders */
@@ -219,16 +222,15 @@ export function useWalk(journey: RefObject<HTMLDivElement | null>) {
     const pan = (p: number) => {
       const passing = p > MEET && p < PART;
       const line = lineAt(p);
-      /* the stage slides off to the left and what is in it back again, which
-         clips it without repainting anything */
-      const cut = passing ? wide - clamp(line, 0, wide) : 0;
-      stage.style.transform = cut ? `translate3d(${-cut}px, 0, 0)` : '';
-      inner.style.transform = cut ? `translate3d(${cut}px, 0, 0)` : '';
       uncovered = openAt(p);
-      /* it waits just off screen, already painted; a few leaves reach past its box */
-      const beyond = passing ? 0 : (p > MEET ? 0.2 : -0.2) * treeWide;
-      tree.style.transform = `translate3d(${line - treeWide / 2 + beyond}px, 0, 0)`;
-      /* never without a transform: Safari repaints what gains or loses one */
+      /* the stage slides off to the left and what is in it back again, which
+         clips it without repainting anything. Never without a transform: Safari
+         then drops the layer and paints the stage anew in every frame */
+      const cut = uncovered > 0 ? wide * (1 - uncovered) : 0;
+      stage.style.transform = `translate3d(${-cut}px, 0, 0)`;
+      inner.style.transform = `translate3d(${cut}px, 0, 0)`;
+      const left = passing ? line - treeWide / 2 : wide - TREE_WAITS;
+      tree.style.transform = `translate3d(${left}px, 0, 0)`;
       for (const { element, speed } of sheets)
         element.style.translate = `${Math.max(line, 0) * speed}px 0`;
     };
@@ -238,14 +240,12 @@ export function useWalk(journey: RefObject<HTMLDivElement | null>) {
       /* reduced motion: the two still pictures simply cross over */
       const seen = p >= (still ? 0.5 : PART);
       const faded = still ? 1 : 1 - smooth(0, 0.16, p);
-      for (const element of chrome) {
-        element.style.opacity = String(faded);
-        /* faded out, it must not take clicks or focus either */
-        element.style.visibility = faded === 0 ? 'hidden' : '';
-      }
-      stage.style.opacity = p > (still ? 0.5 : MEET) ? '1' : '0';
+      /* Safari repaints what becomes fully opaque or fully clear */
+      for (const element of chrome)
+        element.style.opacity = String(clamp(faded, 0.001, 0.999));
+      if (!still) pan(p);
+      stage.style.opacity = (still ? seen : uncovered > 0) ? '1' : '0';
       if (!still) {
-        pan(p);
         /* put away a screen past the turn, not in it: Safari paints it again when
            it comes back */
         const far = scrollY > start + stepOver + innerHeight;
@@ -254,13 +254,14 @@ export function useWalk(journey: RefObject<HTMLDivElement | null>) {
       root.toggleAttribute('data-bar', seen);
       root.toggleAttribute('data-arrived', p === 1);
       top.toggleAttribute('data-turning', !still && p > 0);
-      /* the painting has hundreds of animations, and pausing or resuming them all
-         drops frames, so that waits until the scroll rests */
+      /* what drops frames waits until the scroll rests: pausing or resuming the
+         painting's hundreds of animations, and keeping clicks and focus from what
+         has faded out */
       clearTimeout(resting);
-      resting = window.setTimeout(
-        () => top.toggleAttribute('data-held', seen),
-        REST,
-      );
+      resting = window.setTimeout(() => {
+        top.toggleAttribute('data-held', seen);
+        for (const element of chrome) element.inert = faded === 0;
+      }, REST);
       turned = still ? 1 : p;
       world.current?.turn(turned, uncovered);
       /* running before it is uncovered, so a frame is ready */
@@ -503,7 +504,7 @@ export function useWalk(journey: RefObject<HTMLDivElement | null>) {
       top.removeAttribute('data-held');
       for (const element of chrome) {
         element.style.opacity = '';
-        element.style.visibility = '';
+        element.inert = false;
       }
       for (const { element } of sheets) element.style.translate = '';
       clearTimeout(retry);

@@ -1376,7 +1376,8 @@ button {
   .layer {
     /* as large as scale(1.05) makes it */
     inset: -3.5% -2.5% -1.5%;
-    overflow: clip;
+    /* Safari does not make a layer smaller for clip */
+    overflow: hidden;
     transform: none;
     will-change: auto;
   }
@@ -1408,6 +1409,11 @@ button {
   /* its shimmer repaints, which must not reach the hills behind it */
   .lake-life {
     will-change: transform;
+  }
+  /* Safari repaints their whole sheet for each frame, even for what is hidden */
+  [data-turning] .lake-life *,
+  [data-turning] .mage * {
+    animation-play-state: paused;
   }
   .theme-toggle {
     backdrop-filter: none;
@@ -1455,6 +1461,10 @@ button {
   position: absolute;
   inset: 0;
 }
+.stage,
+.stage-inner {
+  will-change: transform;
+}
 .near-tree {
   position: absolute;
   inset: 0 auto auto 0;
@@ -1483,6 +1493,10 @@ button {
     position: sticky;
     top: var(--hero-top, 0px);
     z-index: 0;
+  }
+  /* they fade out for the turn */
+  .hero > :not(.scenery) {
+    will-change: opacity;
   }
   .journey {
     margin-top: -100svh;
